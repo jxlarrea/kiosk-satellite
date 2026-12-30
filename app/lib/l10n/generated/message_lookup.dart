@@ -3639,6 +3639,42 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'mediaSonosAdded': (s) => s.mediaSonosAdded,
   'mediaSonosNoRooms': (s) => s.mediaSonosNoRooms,
   'mediaSonosNoAddress': (s) => s.mediaSonosNoAddress,
+  'settingSendspinVisualizerTitle': (s) => s.settingSendspinVisualizerTitle,
+  'settingSendspinVisualizerDescription': (s) =>
+      s.settingSendspinVisualizerDescription,
+  'settingSendspinVisualizerStyleTitle': (s) =>
+      s.settingSendspinVisualizerStyleTitle,
+  'settingSendspinVisualizerStyleDescription': (s) =>
+      s.settingSendspinVisualizerStyleDescription,
+  'settingSendspinVisualizerColorsTitle': (s) =>
+      s.settingSendspinVisualizerColorsTitle,
+  'settingSendspinVisualizerColorsDescription': (s) =>
+      s.settingSendspinVisualizerColorsDescription,
+  'mediaVisualizerColorsAlbum': (s) => s.mediaVisualizerColorsAlbum,
+  'mediaVisualizerColorsCustom': (s) => s.mediaVisualizerColorsCustom,
+  'settingSendspinVisualizerColorTitle': (s) =>
+      s.settingSendspinVisualizerColorTitle,
+  'settingSendspinVisualizerColorDescription': (s) =>
+      s.settingSendspinVisualizerColorDescription,
+  'settingSendspinVisualizerIntensityTitle': (s) =>
+      s.settingSendspinVisualizerIntensityTitle,
+  'settingSendspinVisualizerIntensityDescription': (s) =>
+      s.settingSendspinVisualizerIntensityDescription,
+  'settingSendspinVisualizerShowArtTitle': (s) =>
+      s.settingSendspinVisualizerShowArtTitle,
+  'settingSendspinVisualizerShowArtDescription': (s) =>
+      s.settingSendspinVisualizerShowArtDescription,
+  'settingSendspinVisualizerButtonTitle': (s) =>
+      s.settingSendspinVisualizerButtonTitle,
+  'settingSendspinVisualizerButtonDescription': (s) =>
+      s.settingSendspinVisualizerButtonDescription,
+  'settingSendspinVisualizerMicrophoneTitle': (s) =>
+      s.settingSendspinVisualizerMicrophoneTitle,
+  'settingSendspinVisualizerMicrophoneDescription': (s) =>
+      s.settingSendspinVisualizerMicrophoneDescription,
+  'mediaVisualizerOtherSpeakers': (s) => s.mediaVisualizerOtherSpeakers,
+  'mediaVisualizerHint': (s) => s.mediaVisualizerHint,
+  'mediaVisualizerUnavailable': (s) => s.mediaVisualizerUnavailable,
   'settingsMenuHomeAssistant': (s) => s.settingsMenuHomeAssistant,
   'settingsMenuHomeAssistantSummary': (s) => s.settingsMenuHomeAssistantSummary,
   'settingsMenuVoiceSatellite': (s) => s.settingsMenuVoiceSatellite,

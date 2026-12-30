@@ -44980,6 +44980,279 @@
       }
     }
   },
+  "settingSendspinVisualizerTitle": "Bật trình hiển thị nhạc",
+  "@settingSendspinVisualizerTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerDescription": "Vẽ hình theo nhạc trên Đang phát khi nhạc đang phát.",
+  "@settingSendspinVisualizerDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerStyleTitle": "Trình hiển thị nhạc",
+  "@settingSendspinVisualizerStyleTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label, page title and the name of the button on Now Playing. A visualizer is a moving picture that follows the music.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerStyleDescription": "Plugin có thể thêm các kiểu khác.",
+  "@settingSendspinVisualizerStyleDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorsTitle": "Màu sắc",
+  "@settingSendspinVisualizerColorsTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorsDescription": "Lấy từ ảnh bìa album hoặc từ một màu bạn chọn.",
+  "@settingSendspinVisualizerColorsDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerColorsAlbum": "Ảnh bìa album",
+  "@mediaVisualizerColorsAlbum": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Choice of the Colors setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerColorsCustom": "Tùy chỉnh",
+  "@mediaVisualizerColorsCustom": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Choice of the Colors setting: a color the user picks.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorTitle": "Màu",
+  "@settingSendspinVisualizerColorTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorDescription": "Các sắc độ khác được tạo từ màu này.",
+  "@settingSendspinVisualizerColorDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerIntensityTitle": "Cường độ",
+  "@settingSendspinVisualizerIntensityTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerIntensityDescription": "Mức độ chuyển động theo nhạc.",
+  "@settingSendspinVisualizerIntensityDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerShowArtTitle": "Hiện ảnh bìa album",
+  "@settingSendspinVisualizerShowArtTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerShowArtDescription": "Giữ một ảnh bìa nhỏ trên màn hình khi trình hiển thị nhạc không hiện ảnh bìa.",
+  "@settingSendspinVisualizerShowArtDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerButtonTitle": "Hiện nút trình hiển thị nhạc",
+  "@settingSendspinVisualizerButtonTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerButtonDescription": "Bật và tắt trình hiển thị nhạc từ Đang phát. Nhấn giữ để chọn kiểu khác.",
+  "@settingSendspinVisualizerButtonDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerMicrophoneTitle": "Nghe bằng micrô",
+  "@settingSendspinVisualizerMicrophoneTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerMicrophoneDescription": "Theo nhạc trong phòng khi nhạc phát trên loa khác. Nhạc nhỏ được tự động khuếch đại. Khi tắt, Đang phát hiển thị ảnh bìa album.",
+  "@settingSendspinVisualizerMicrophoneDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerOtherSpeakers": "Nhạc trên loa khác",
+  "@mediaVisualizerOtherSpeakers": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Section heading.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerHint": "Vẽ hình theo nhạc trên Đang phát",
+  "@mediaVisualizerHint": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Summary of the Visualizer page.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerUnavailable": "Trình hiển thị nhạc của plugin không khả dụng",
+  "@mediaVisualizerUnavailable": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Name shown for a chosen visualizer whose plugin is not installed or not running.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
   "settingsMenuHomeAssistant": "Home Assistant",
   "@settingsMenuHomeAssistant": {
     "context": "Settings:Menu",

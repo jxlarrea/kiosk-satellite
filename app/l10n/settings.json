@@ -1479,6 +1479,38 @@
     "title": "settingSendspinLyricsOffsetTitle",
     "description": "settingSendspinLyricsOffsetDescription"
   },
+  "sendspin.visualizer": {
+    "title": "settingSendspinVisualizerTitle",
+    "description": "settingSendspinVisualizerDescription"
+  },
+  "sendspin.visualizer_style": {
+    "title": "settingSendspinVisualizerStyleTitle",
+    "description": "settingSendspinVisualizerStyleDescription"
+  },
+  "sendspin.visualizer_colors": {
+    "title": "settingSendspinVisualizerColorsTitle",
+    "description": "settingSendspinVisualizerColorsDescription"
+  },
+  "sendspin.visualizer_color": {
+    "title": "settingSendspinVisualizerColorTitle",
+    "description": "settingSendspinVisualizerColorDescription"
+  },
+  "sendspin.visualizer_intensity": {
+    "title": "settingSendspinVisualizerIntensityTitle",
+    "description": "settingSendspinVisualizerIntensityDescription"
+  },
+  "sendspin.visualizer_show_art": {
+    "title": "settingSendspinVisualizerShowArtTitle",
+    "description": "settingSendspinVisualizerShowArtDescription"
+  },
+  "sendspin.visualizer_button": {
+    "title": "settingSendspinVisualizerButtonTitle",
+    "description": "settingSendspinVisualizerButtonDescription"
+  },
+  "sendspin.visualizer_microphone": {
+    "title": "settingSendspinVisualizerMicrophoneTitle",
+    "description": "settingSendspinVisualizerMicrophoneDescription"
+  },
   "dlna.enabled": {
     "title": "settingDlnaEnabledTitle",
     "description": "settingDlnaEnabledDescription"

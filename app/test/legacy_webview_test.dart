@@ -61,6 +61,6 @@ void main() {
             'useHybridComposition wired to defs.legacyWebView',
       );
     }
-    expect(total, 5);
+    expect(total, 6);
   });
 }

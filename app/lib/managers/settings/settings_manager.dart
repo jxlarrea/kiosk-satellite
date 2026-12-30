@@ -36,6 +36,10 @@ class SettingsManager extends Manager {
   /// name. Supplied by the plugin runtime.
   Map<String, String> Function() pluginVoiceSkins = () => const {};
 
+  /// The music visualizers running plugins offer, by the Visualizer
+  /// setting's value.
+  Map<String, String> Function() pluginVisualizers = () => const {};
+
   /// The native dashboard skins plugins bring, by the Skin setting's value.
   Map<String, String> Function() pluginDashboardSkins = () => const {};
   List<String>? _cameraStreamResolutions;
@@ -274,6 +278,10 @@ class SettingsManager extends Manager {
                 ...pluginVoiceSkins().keys,
                 if (isPluginVoiceSkin(get(def))) get(def) as String,
               },
+              if (def.key == sendspinVisualizerStyle.key) ...{
+                ...pluginVisualizers().keys,
+                if (isPluginVisualizer(get(def))) get(def) as String,
+              },
               if (def.key == nativeDashboardsTheme.key) ...{
                 ...pluginDashboardSkins().keys,
                 if (isPluginDashboardSkin(get(def))) get(def) as String,
@@ -322,6 +330,11 @@ class SettingsManager extends Manager {
                 ? pluginVoiceSkins()[value] ??
                       (isPluginVoiceSkin(value)
                           ? 'Unavailable plugin skin'
+                          : null)
+                : def.key == sendspinVisualizerStyle.key
+                ? pluginVisualizers()[value] ??
+                      (isPluginVisualizer(value)
+                          ? 'Unavailable plugin visualizer'
                           : null)
                 : def.key == nativeDashboardsTheme.key
                 ? pluginDashboardSkins()[value] ??
@@ -1314,6 +1327,8 @@ class SettingsManager extends Manager {
                   (isVoiceSkinSetting(def.key) && isPluginVoiceSkin(value)) ||
                   (def.key == nativeDashboardsTheme.key &&
                       isPluginDashboardSkin(value)) ||
+                  (def.key == sendspinVisualizerStyle.key &&
+                      isPluginVisualizer(value)) ||
                   (def.key == librarySource.key &&
                       PluginPlayers.isPick(value))):
         await set(def, value, source: source);
@@ -1422,6 +1437,11 @@ class SettingsManager extends Manager {
               get(def) as String: 'Unavailable plugin screensaver',
             if (isVoiceSkinSetting(def.key)) ...pluginVoiceSkins(),
             if (def.key == nativeDashboardsTheme.key) ...pluginDashboardSkins(),
+            if (def.key == sendspinVisualizerStyle.key) ...pluginVisualizers(),
+            if (def.key == sendspinVisualizerStyle.key &&
+                isPluginVisualizer(get(def)) &&
+                !pluginVisualizers().containsKey(get(def)))
+              get(def) as String: 'Unavailable plugin visualizer',
             if (def.key == librarySource.key) ...pluginLibraries(),
             if (def.key == voiceAmazonLocale.key)
               for (final locale in PryonCatalog.locales)

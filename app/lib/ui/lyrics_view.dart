@@ -106,25 +106,7 @@ class _LyricsViewState extends State<LyricsView> {
     _sync();
   }
 
-  /// Where the track is now, from the last reported position plus the wall
-  /// time since it was reported. Mirrors the floating player's progress.
-  Duration _position() {
-    final now = widget.container.sendspin.nowPlaying.value;
-    if (now == null) return Duration.zero;
-    var ms = (now['positionMs'] as num?)?.toInt() ?? 0;
-    final receivedAt = (now['receivedAt'] as num?)?.toInt();
-    if (now['playing'] == true && receivedAt != null) {
-      ms += DateTime.now().millisecondsSinceEpoch - receivedAt;
-    }
-    // The user's nudge. Positive runs the lyrics ahead of the music, which
-    // is what a reader wants: the line has to be read before it is sung,
-    // and LRC timestamps mark where a line STARTS being sung.
-    final offset = widget.container.settings
-        .get(defs.sendspinLyricsOffset)
-        .toDouble();
-    ms += (offset * 1000).round();
-    return Duration(milliseconds: ms < 0 ? 0 : ms);
-  }
+  Duration _position() => lyricPosition(widget.container);
 
   void _sync() {
     _tick?.cancel();
@@ -247,4 +229,31 @@ class _LyricsViewState extends State<LyricsView> {
       },
     );
   }
+}
+
+/// Where the track is now, from the last reported position plus the wall
+/// time since it was reported. Mirrors the floating player's progress.
+Duration lyricPosition(AppContainer container) {
+  final now = container.sendspin.nowPlaying.value;
+  if (now == null) return Duration.zero;
+  var ms = (now['positionMs'] as num?)?.toInt() ?? 0;
+  final receivedAt = (now['receivedAt'] as num?)?.toInt();
+  if (now['playing'] == true && receivedAt != null) {
+    ms += DateTime.now().millisecondsSinceEpoch - receivedAt;
+  }
+  // The user's nudge. Positive runs the lyrics ahead of the music, which
+  // is what a reader wants: the line has to be read before it is sung,
+  // and LRC timestamps mark where a line STARTS being sung.
+  final offset = container.settings.get(defs.sendspinLyricsOffset).toDouble();
+  ms += (offset * 1000).round();
+  return Duration(milliseconds: ms < 0 ? 0 : ms);
+}
+
+/// The synchronized line being sung, empty before the first one and with no
+/// lyrics.
+String currentLyric(AppContainer container) {
+  final lines = container.sendspin.lyrics.value;
+  if (lines.isEmpty) return '';
+  final index = currentLyricIndex(lines, lyricPosition(container));
+  return index < 0 ? '' : lines[index].text;
 }

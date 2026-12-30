@@ -44980,6 +44980,279 @@
       }
     }
   },
+  "settingSendspinVisualizerTitle": "Увімкнути візуалізатор",
+  "@settingSendspinVisualizerTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerDescription": "Малює музику в «Зараз грає», поки вона звучить.",
+  "@settingSendspinVisualizerDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerStyleTitle": "Візуалізатор",
+  "@settingSendspinVisualizerStyleTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label, page title and the name of the button on Now Playing. A visualizer is a moving picture that follows the music.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerStyleDescription": "Плагіни можуть додати інші.",
+  "@settingSendspinVisualizerStyleDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorsTitle": "Кольори",
+  "@settingSendspinVisualizerColorsTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorsDescription": "З обкладинки альбому або з вибраного вами кольору.",
+  "@settingSendspinVisualizerColorsDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerColorsAlbum": "Обкладинка альбому",
+  "@mediaVisualizerColorsAlbum": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Choice of the Colors setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerColorsCustom": "Власний",
+  "@mediaVisualizerColorsCustom": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Choice of the Colors setting: a color the user picks.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorTitle": "Колір",
+  "@settingSendspinVisualizerColorTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorDescription": "Інші відтінки утворюються з нього.",
+  "@settingSendspinVisualizerColorDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerIntensityTitle": "Інтенсивність",
+  "@settingSendspinVisualizerIntensityTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerIntensityDescription": "Наскільки сильно він рухається разом із музикою.",
+  "@settingSendspinVisualizerIntensityDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerShowArtTitle": "Показувати обкладинку альбому",
+  "@settingSendspinVisualizerShowArtTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerShowArtDescription": "Залишає на екрані маленьку обкладинку, коли візуалізатор її не показує.",
+  "@settingSendspinVisualizerShowArtDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerButtonTitle": "Показувати кнопку візуалізатора",
+  "@settingSendspinVisualizerButtonTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerButtonDescription": "Вмикає та вимикає візуалізатор у «Зараз грає». Утримуйте її, щоб вибрати інший.",
+  "@settingSendspinVisualizerButtonDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerMicrophoneTitle": "Слухати через мікрофон",
+  "@settingSendspinVisualizerMicrophoneTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerMicrophoneDescription": "Стежить за музикою в кімнаті, коли вона грає на іншій колонці. Тиха музика підсилюється автоматично. Коли вимкнено, «Зараз грає» показує обкладинку альбому.",
+  "@settingSendspinVisualizerMicrophoneDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerOtherSpeakers": "Музика на інших колонках",
+  "@mediaVisualizerOtherSpeakers": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Section heading.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerHint": "Малювати музику в «Зараз грає»",
+  "@mediaVisualizerHint": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Summary of the Visualizer page.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerUnavailable": "Недоступний візуалізатор плагіна",
+  "@mediaVisualizerUnavailable": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Name shown for a chosen visualizer whose plugin is not installed or not running.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
   "settingsMenuHomeAssistant": "Home Assistant",
   "@settingsMenuHomeAssistant": {
     "context": "Settings:Menu",

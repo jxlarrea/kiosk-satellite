@@ -885,8 +885,10 @@ void main() {
     await settings.set(defs.sendspinPlayerActive, true);
     expect(await ids(), contains('now_playing'));
     expect(await ids(), contains('now_playing_alongside_screensaver'));
+    expect(await ids(), contains('visualizer'));
     await settings.set(defs.sendspinPlayerActive, false);
     expect(await ids(), isNot(contains('now_playing')));
+    expect(await ids(), isNot(contains('visualizer')));
   });
 
   group('the Voice Satellite sensor', () {
@@ -1258,6 +1260,7 @@ void main() {
         'screensaver_schedule',
         'screensaver_widgets',
         'now_playing_alongside_screensaver',
+        'visualizer',
         'hold_mode',
         'dashboard_rotation',
         'camera_enabled',
@@ -1633,6 +1636,13 @@ void main() {
       lines,
       contains('settings: set screensaver.enabled = false [esphome]'),
     );
+  });
+
+  test('the Visualizer switch turns it on and off', () async {
+    await surface.handleCommand('visualizer', true);
+    expect(settings.get(defs.sendspinVisualizer), isTrue);
+    await surface.handleCommand('visualizer', false);
+    expect(settings.get(defs.sendspinVisualizer), isFalse);
   });
 
   test('the widgets switch turns screensaver widgets on and off', () async {

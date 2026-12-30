@@ -32,6 +32,15 @@ public interface PluginHost {
         default void onClosed(String reason) {}
     }
 
+    /** SDK 1, playback.audio. Frames from openPlaybackAudio, delivered one at a time on an audio thread of the plugin's own. */
+    interface PlaybackAudioListener {
+        /**
+         * The sound being heard now. A frame that arrives while this call still runs is skipped. Frames stop shortly
+         * after the music does and start again with it.
+         */
+        void onFrame(AudioFrame frame);
+    }
+
     /** SDK 1, host.read, host.control, screensaver.mode or voice.speak. Asynchronous documented KS commands. */
     default void executeCommand(String command, Map<String, Object> arguments, CommandCallback callback) { throw new UnsupportedOperationException("SDK 1 required"); }
     /** SDK 1, host.read or voice.speak. Events arrive through onEvent("ks." + event, payload). */
@@ -115,6 +124,27 @@ public interface PluginHost {
      * not the device owner. Each change is written to the plugin's log.
      */
     default void writeDeviceSetting(String namespace, String key, String value) { throw new UnsupportedOperationException("Device owner access is unavailable"); }
+    /**
+     * SDK 1, playback.audio. Receive the music this device plays as levels, spectrum and beats: its own Sendspin
+     * speaker, AirPlay and plugin players. Options: bands 16 to 256 (default 64), fps 10 to 60 (default 60), waveform
+     * and fft (default false). Nothing is measured while nobody listens, so close it when you no longer need it. A
+     * second call replaces the first.
+     */
+    default void openPlaybackAudio(Map<String, Object> options, PlaybackAudioListener listener) { throw new UnsupportedOperationException("Playback audio is unavailable"); }
+    /** SDK 1, playback.audio. Stop the frames. */
+    default void closePlaybackAudio() { throw new UnsupportedOperationException("Playback audio is unavailable"); }
+    /**
+     * SDK 1, visualizer. Register a music visualizer drawn by an Android view, which the user can pick for Now Playing.
+     * Does not turn it on. The factory runs each time Now Playing shows it. Publishing the same key again replaces it.
+     */
+    default void publishVisualizer(String key, String title, VisualizerSpec spec, VisualizerFactory factory) { throw new UnsupportedOperationException("Visualizers are unavailable"); }
+    /**
+     * SDK 1, visualizer. Register a music visualizer drawn by a page under assets/, for WebGL or canvas. The page gets
+     * window.ksVisualizer and sets its onstage, ontrack, onplaying and onaudio handlers. It has no network access.
+     */
+    default void publishVisualizerAsset(String key, String title, String entry, VisualizerSpec spec) { throw new UnsupportedOperationException("Visualizers are unavailable"); }
+    /** SDK 1, visualizer. Remove a visualizer. Now Playing shows Halo if it was picked. */
+    default void removeVisualizer(String key) { throw new UnsupportedOperationException("Visualizers are unavailable"); }
     /** SDK 1, screensaver. Register self-contained HTML as a stock screensaver mode. Does not activate it. */
     default void publishScreensaver(String key, String title, String html) { throw new UnsupportedOperationException("Screensavers are unavailable"); }
     /** SDK 1, screensaver. Register an HTML path relative to assets/ with scalar JSON data. Assets load on demand. */

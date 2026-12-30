@@ -95,6 +95,7 @@ import 'media_picker.dart';
 import 'theme.dart';
 import 'toast.dart';
 import 'voice_settings.dart';
+import 'visualizer/visualizer_picker.dart';
 import 'ground_control_settings.dart';
 import 'ground_control_tag.dart';
 import 'mic_level_meter.dart';
@@ -3309,6 +3310,17 @@ class _CategoryContentState extends State<_CategoryContent> {
   /// key and handed to every render of the category, the pages below it
   /// included, so a replacement follows its row onto its page.
   Map<String, Widget> _rowReplacements(AppContainer container) => {
+    // Picked from pictures. Mirrored on the remote (rows.js).
+    if (widget.category == 'Sendspin')
+      sendspinVisualizerStyle.key: SearchLandingTarget(
+        id: sendspinVisualizerStyle.key,
+        child: VisualizerRow(
+          container: container,
+          onChanged: () {
+            if (mounted) setState(() {});
+          },
+        ),
+      ),
     // The buttons this kiosk puts on the screen of the kiosk it calls, in
     // the plugin list editor. Mirrored on the remote (intercom.js).
     if (widget.category == 'Intercom')

@@ -272,6 +272,10 @@ const settingOptionMessageIds = <String, Map<String, String>>{
     "horizontal": "mediaLayoutHorizontal",
     "art_only": "mediaLayoutArtOnly"
   },
+  "sendspin.visualizer_colors": {
+    "album": "mediaVisualizerColorsAlbum",
+    "custom": "mediaVisualizerColorsCustom"
+  },
   "sendspin.fullscreen_photo_fill": {
     "default": "mediaDefaultFill",
     "off": "mediaFillOff",

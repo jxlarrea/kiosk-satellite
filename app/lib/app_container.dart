@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'ui/native_dashboard/dashboard_skins.dart';
 import 'ui/native_dashboard/skins_worn.dart';
+import 'ui/visualizer/visualizer_picture.dart';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
@@ -93,6 +94,7 @@ import 'managers/screensaver/immich_manager.dart';
 import 'managers/screensaver/screensaver_manager.dart';
 import 'managers/browser/dashboard_page.dart';
 import 'managers/sendspin/sendspin_manager.dart';
+import 'managers/sendspin/visualizer_manager.dart';
 import 'managers/service/service_manager.dart';
 import 'managers/sound/sound_manager.dart';
 import 'managers/settings/echo_defaults.dart';
@@ -219,6 +221,14 @@ class AppContainer {
     noiseLevel = NoiseLevelManager(bus, commands, log, settings: settings);
     adaptiveVolume = AdaptiveVolumeManager(bus, commands, log, settings);
     sendspin = SendspinManager(bus, commands, log, settings);
+    visualizer = VisualizerManager(
+      bus,
+      commands,
+      log,
+      settings,
+      nowPlaying: sendspin.nowPlaying,
+      origin: () => sendspin.musicOrigin,
+    );
     dlna = DlnaManager(bus, commands, log, settings);
     airplay = AirPlayManager(bus, commands, log, settings);
     btProxy = BtProxyManager(bus, commands, log, settings);
@@ -406,6 +416,11 @@ class AppContainer {
     screensaver.dashboardPageInUse = () => browser.pageNeeded.value;
     homeAssistant.pageInUse = () => browser.pageNeeded.value;
     settings.pluginVoiceSkins = () => plugins.voiceSkinOptions;
+    settings.pluginVisualizers = () => plugins.visualizerOptions;
+    visualizer.plugins = plugins.visualizers;
+    visualizer.picture = (style) => isPluginVisualizer(style)
+        ? plugins.visualizerThumbnail(style)
+        : visualizerPicturePng(style);
     settings.pluginDashboardSkins = () => dashboardSkins.names;
     // Native dashboard skins from the plugins that are on, read again when
     // a plugin is installed, updated, turned on or off.
@@ -853,6 +868,7 @@ class AppContainer {
   late final NoiseLevelManager noiseLevel;
   late final AdaptiveVolumeManager adaptiveVolume;
   late final SendspinManager sendspin;
+  late final VisualizerManager visualizer;
   late final DlnaManager dlna;
   late final AirPlayManager airplay;
   late final BtProxyManager btProxy;
@@ -1254,6 +1270,9 @@ class AppContainer {
     // After noiseLevel, whose windows it counts.
     adaptiveVolume,
     sendspin,
+    // After sendspin, whose track it draws. After wakeWord, whose mute it
+    // follows.
+    visualizer,
     dlna,
     // After sendspin: the surfaces it drives follow an AirPlay session.
     airplay,

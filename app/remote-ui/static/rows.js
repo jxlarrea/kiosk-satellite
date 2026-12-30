@@ -47,6 +47,7 @@ import {
   toastsShownText,
   wakeSourcesText,
 } from './pickers.js';
+import { pictureRow } from './picture_picker.js';
 import { loadSettings, refreshRealMacNote, syncSubpages, updateCelestialLocationRow, updateCelestialPermissionRows, updateWebGeolocationRows, updateClockNightAdminRows, updateOnvifEventsRows, updatePersonSensorRows, updateRtspRows } from './settings.js';
 import { dashboardField } from './dashboard_picker.js';
 import { describeGestureAction, loadPluginActionNames } from './gestures.js';
@@ -2351,6 +2352,13 @@ export function settingRow(s) {
     bindUpdate(inp, () => {
       inp.value = s.type === 'password' ? '' : s.value ?? '';
       if (s.type === 'password') inp.placeholder = s.value === '__set__' ? deviceText('•••••• (set)') : deviceText('Not set');
+    });
+  }
+  if (s.key === 'sendspin.visualizer_style') {
+    return pictureRow(row, s.key, s.value, {
+      missing: 'Unavailable plugin visualizer',
+      text: mediaText,
+      command: (id) => ['getVisualizerPicture', { id }],
     });
   }
   return row;

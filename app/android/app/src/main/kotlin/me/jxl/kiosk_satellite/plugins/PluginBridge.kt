@@ -28,7 +28,10 @@ import me.jxl.kiosk.plugins.OverlaySpec
 import me.jxl.kiosk.plugins.PlayerListener
 import me.jxl.kiosk.plugins.PluginHost
 import me.jxl.kiosk.plugins.PluginViewFactory
+import me.jxl.kiosk.plugins.VisualizerFactory
+import me.jxl.kiosk.plugins.VisualizerSpec
 import me.jxl.kiosk_satellite.Headless
+import me.jxl.kiosk_satellite.visualizer.PlaybackAudio
 import org.json.JSONObject
 
 /** Process-owned runtime for explicitly installed, trusted SDK 1 plugins. */
@@ -158,6 +161,47 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             if (screensaverPending.compareAndSet(false, true)) main.postDelayed(screensaverUpdate, 250)
         }
         fun closeScreensavers() { screensavers.close(); main.removeCallbacks(screensaverUpdate) }
+        val visualizers = PluginVisualizers<VisualizerFactory>(packageDir)
+        fun visualizerSnapshot(): List<Map<String, Any>> = visualizers.snapshot().map { item ->
+            val sound = item + mapOf("session" to token, "microphone" to ("microphone" in manifest.capabilities))
+            if (item.containsKey("entry")) sound + mapOf(
+                "assetDirectory" to File(packageDir, "assets").canonicalPath,
+                "assetOrigin" to "https://ks-plugin-$token.invalid"
+            ) else sound
+        }
+        private val visualizerPending = AtomicBoolean(false)
+        private val visualizerUpdate = Runnable {
+            visualizerPending.set(false)
+            if (alive.get()) emit("visualizers", mapOf("id" to id, "session" to token, "visualizers" to visualizerSnapshot()), alive)
+        }
+        fun notifyVisualizers() {
+            if (visualizerPending.compareAndSet(false, true)) main.postDelayed(visualizerUpdate, 250)
+        }
+        fun closeVisualizers() { visualizers.close(); main.removeCallbacks(visualizerUpdate); closePlayback() }
+        private var playbackListener: PlaybackAudio.Listener? = null
+        private var playbackThread: java.util.concurrent.ExecutorService? = null
+        @Synchronized fun openPlayback(request: PluginPlaybackAudioRequest, listener: PluginHost.PlaybackAudioListener) {
+            check(alive.get()) { "Plugin session has ended" }
+            closePlayback()
+            val thread = Executors.newSingleThreadExecutor { task -> Thread(task, "plugin-$id-audio").apply { isDaemon = true } }
+            playbackThread = thread
+            playbackListener = PlaybackAudio.Listener(
+                request.bands, request.fps, request.waveform, request.fft, microphone = false, microphoneSound = false,
+                post = { task -> try { thread.execute(task); true } catch (_: java.util.concurrent.RejectedExecutionException) { false } },
+                onFrame = { frame ->
+                    try { if (alive.get()) listener.onFrame(frame) } catch (error: Throwable) {
+                        closePlayback()
+                        pluginFailed(this, error)
+                    }
+                },
+            ).also { PlaybackAudio.add(it) }
+        }
+        @Synchronized fun closePlayback() {
+            playbackListener?.let { PlaybackAudio.remove(it) }
+            playbackListener = null
+            playbackThread?.shutdown()
+            playbackThread = null
+        }
         val players = PluginPlayers()
         private val playersPending = AtomicBoolean(false)
         private val playersUpdate = Runnable {
@@ -643,6 +687,29 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 screensavers.publishView(key, title, factory, touch, alarms, closes)
                 notifyScreensavers()
             }
+            override fun openPlaybackAudio(options: Map<String, Any>, listener: PluginHost.PlaybackAudioListener) {
+                check(alive.get() && "playback.audio" in manifest.capabilities) { "SDK 1 playback.audio access is required" }
+                openPlayback(PluginPlaybackAudioRequest.parse(options), listener)
+            }
+            override fun closePlaybackAudio() {
+                check(alive.get() && "playback.audio" in manifest.capabilities) { "SDK 1 playback.audio access is required" }
+                closePlayback()
+            }
+            override fun publishVisualizer(key: String, title: String, spec: VisualizerSpec, factory: VisualizerFactory) {
+                check(alive.get() && "visualizer" in manifest.capabilities) { "SDK 1 visualizer access is required" }
+                visualizers.publishView(key, title, spec, factory)
+                notifyVisualizers()
+            }
+            override fun publishVisualizerAsset(key: String, title: String, entry: String, spec: VisualizerSpec) {
+                check(alive.get() && "visualizer" in manifest.capabilities) { "SDK 1 visualizer access is required" }
+                visualizers.publishAsset(key, title, entry, spec)
+                notifyVisualizers()
+            }
+            override fun removeVisualizer(key: String) {
+                check(alive.get() && "visualizer" in manifest.capabilities) { "SDK 1 visualizer access is required" }
+                visualizers.remove(key)
+                notifyVisualizers()
+            }
             override fun publishPlayer(key: String, title: String, listener: PlayerListener) {
                 check(alive.get() && "player" in manifest.capabilities) { "SDK 1 player access is required" }
                 val replaced = players.publish(key, title, listener)
@@ -1054,7 +1121,10 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         } catch (_: java.util.concurrent.RejectedExecutionException) { /* The session ended. */ }
     }
 
-    private fun microphoneFailed(session: Session, error: Throwable) {
+    private fun microphoneFailed(session: Session, error: Throwable) = pluginFailed(session, error)
+
+    /** The plugin threw from a callback of its own. KS disables it. */
+    private fun pluginFailed(session: Session, error: Throwable) {
         worker.execute {
             if (session.alive.get() && sessions[session.id] === session) {
                 fail(session.id, error)
@@ -1105,6 +1175,18 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         },
         measured = { size -> emit("overlaySize", size) },
         drawn = { view -> emit("overlayDrawn", mapOf("view" to view)) },
+    )
+
+    internal val visualizerViews = PluginVisualizerViews(
+        look = overlayViews,
+        lookup = { id, token, key, generation ->
+            sessions[id]?.takeIf { it.alive.get() && it.token == token }?.let { session ->
+                session.visualizers.view(key, generation)?.let { (spec, factory) ->
+                    PluginVisualizerViews.Source(spec, factory, "microphone" in session.manifest.capabilities)
+                }
+            }
+        },
+        failed = { id, token, error -> sessions[id]?.takeIf { it.token == token }?.let { pluginFailed(it, error) } },
     )
 
     internal val pluginViews = PluginViewHost(
@@ -1220,6 +1302,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                         "initialize" -> { initialize(); snapshot() }
                         "list" -> snapshot()
                         "voiceSkinThumbnail" -> voiceSkinThumbnail(id(args))
+                        "visualizerThumbnail" -> visualizerThumbnail(id(args), args["key"] as? String ?: "")
                         "icon" -> icon(id(args))
                         "dashboardAsset" -> dashboardAsset(id(args), args["name"] as? String ?: throw IllegalArgumentException("Missing asset name"))
                         "shizukuState" -> shizuku.state()
@@ -1496,6 +1579,11 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
     private fun voiceSkinThumbnail(id: String): ByteArray? =
         manifest(id).voiceSkinThumbnail?.let { picture(id, it, "voiceSkinThumbnail") }
 
+    /** The picture of a visualizer a running plugin published, or null when it has none. */
+    private fun visualizerThumbnail(id: String, key: String): ByteArray? =
+        sessions[id]?.visualizers?.snapshot()?.firstOrNull { it["key"] == key }?.get("thumbnail")
+            ?.let { picture(id, it as String, "Visualizer thumbnail") }
+
     /** An installed plugin's icon, or null when it names none. Running or not. */
     private fun icon(id: String): ByteArray? = manifest(id).icon?.let { picture(id, it, "icon") }
 
@@ -1543,6 +1631,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                 .put("statusError", sessions[id]?.statusError ?: false)
                 .put("entities", org.json.JSONArray(sessions[id]?.entities?.snapshot() ?: emptyList<Any>()))
                 .put("screensavers", org.json.JSONArray(sessions[id]?.screensaverSnapshot() ?: emptyList<Any>()))
+                .put("visualizers", org.json.JSONArray(sessions[id]?.visualizerSnapshot() ?: emptyList<Any>()))
                 .put("charts", org.json.JSONArray(sessions[id]?.charts?.snapshot() ?: emptyList<Any>()))
                 .put("cardData", org.json.JSONObject(sessions[id]?.cardData?.snapshot() ?: emptyMap<String, Any?>()))
                 .put("cardRenderers", org.json.JSONArray(sessions[id]?.let { cardTextures.keys(it.token) } ?: emptyList<String>()))
@@ -1631,7 +1720,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             // Shizuku stays for stopSession, which opens it to each plugin's stop() and then drains it.
             sessions.forEach { (id, session) ->
                 session.alive.set(false)
-                session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.views.close(); session.closeSetup()
+                session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closeVisualizers(); session.closePlayers(); session.overlays.close(); session.views.close(); session.closeSetup()
                 emit("hideWindow", mapOf("id" to id))
             }
             for (id in sessions.keys.toList()) {
@@ -1840,7 +1929,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         val session = sessions.remove(id) ?: return
         session.alive.set(false)
         session.stopping = true
-        session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closePlayers(); session.overlays.close(); session.views.close(); session.closeSetup()
+        session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closeVisualizers(); session.closePlayers(); session.overlays.close(); session.views.close(); session.closeSetup()
         session.subscriptions.clear()
         endCamera(session, null, "closed", notifyApp = true)
         endMicrophone(session, null, "closed", notifyApp = true)

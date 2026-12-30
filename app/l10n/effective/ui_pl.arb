@@ -44980,6 +44980,279 @@
       }
     }
   },
+  "settingSendspinVisualizerTitle": "Włącz wizualizator",
+  "@settingSendspinVisualizerTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerDescription": "Rysuje muzykę na ekranie „Teraz odtwarzane”, gdy jest odtwarzana.",
+  "@settingSendspinVisualizerDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerStyleTitle": "Wizualizator",
+  "@settingSendspinVisualizerStyleTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label, page title and the name of the button on Now Playing. A visualizer is a moving picture that follows the music.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerStyleDescription": "Wtyczki mogą dodać kolejne.",
+  "@settingSendspinVisualizerStyleDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorsTitle": "Kolory",
+  "@settingSendspinVisualizerColorsTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorsDescription": "Z okładki albumu lub z jednego wybranego koloru.",
+  "@settingSendspinVisualizerColorsDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerColorsAlbum": "Okładka albumu",
+  "@mediaVisualizerColorsAlbum": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Choice of the Colors setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerColorsCustom": "Własny",
+  "@mediaVisualizerColorsCustom": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Choice of the Colors setting: a color the user picks.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorTitle": "Kolor",
+  "@settingSendspinVisualizerColorTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerColorDescription": "Pozostałe odcienie są na nim oparte.",
+  "@settingSendspinVisualizerColorDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerIntensityTitle": "Intensywność",
+  "@settingSendspinVisualizerIntensityTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerIntensityDescription": "Jak mocno porusza się w rytm muzyki.",
+  "@settingSendspinVisualizerIntensityDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerShowArtTitle": "Pokazuj okładkę albumu",
+  "@settingSendspinVisualizerShowArtTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerShowArtDescription": "Zostawia na ekranie małą okładkę, gdy wizualizator jej nie pokazuje.",
+  "@settingSendspinVisualizerShowArtDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerButtonTitle": "Pokazuj przycisk wizualizatora",
+  "@settingSendspinVisualizerButtonTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerButtonDescription": "Włącza i wyłącza wizualizator na ekranie „Teraz odtwarzane”. Przytrzymaj go, aby wybrać inny.",
+  "@settingSendspinVisualizerButtonDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerMicrophoneTitle": "Słuchaj przez mikrofon",
+  "@settingSendspinVisualizerMicrophoneTitle": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "settingSendspinVisualizerMicrophoneDescription": "Podąża za muzyką w pokoju, gdy gra na innym głośniku. Cicha muzyka jest automatycznie wzmacniana. Gdy ta opcja jest wyłączona, ekran „Teraz odtwarzane” pokazuje okładkę albumu.",
+  "@settingSendspinVisualizerMicrophoneDescription": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerOtherSpeakers": "Muzyka na innych głośnikach",
+  "@mediaVisualizerOtherSpeakers": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Section heading.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerHint": "Rysuj muzykę na ekranie „Teraz odtwarzane”",
+  "@mediaVisualizerHint": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Summary of the Visualizer page.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
+  "mediaVisualizerUnavailable": "Niedostępny wizualizator z wtyczki",
+  "@mediaVisualizerUnavailable": {
+    "context": "Settings > Media Player > Visualizer",
+    "description": "Name shown for a chosen visualizer whose plugin is not installed or not running.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Visualizer"
+      ],
+      "remoteAdmin": [
+        "Media Player > Visualizer"
+      ]
+    }
+  },
   "settingsMenuHomeAssistant": "Home Assistant",
   "@settingsMenuHomeAssistant": {
     "context": "Settings:Menu",

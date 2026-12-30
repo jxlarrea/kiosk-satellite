@@ -241,6 +241,50 @@ class PluginManager extends Manager implements FleetPluginHost {
   bool screensaverAlarms(String mode) =>
       screensaverTouch(mode) && screensavers.value[mode]?['alarms'] == true;
 
+  /// The music visualizers running plugins published, by the Visualizer
+  /// setting's value.
+  final visualizers = ValueNotifier<Map<String, Map<String, Object?>>>({});
+  Map<String, String> get visualizerOptions => {
+    for (final entry in visualizers.value.entries)
+      entry.key: '${entry.value['title']}',
+  };
+
+  void _setVisualizers(String id, List value) {
+    final next = {...visualizers.value}
+      ..removeWhere((_, item) => item['pluginId'] == id);
+    for (final raw in value.whereType<Map>()) {
+      next['plugin:$id:${raw['key']}'] = {
+        ...Map<String, Object?>.from(raw),
+        'pluginId': id,
+      };
+    }
+    if (jsonEncode(next) == jsonEncode(visualizers.value)) return;
+    final options = jsonEncode(visualizerOptions);
+    visualizers.value = next;
+    if (!_disposed && options != jsonEncode(visualizerOptions)) {
+      bus.publish(SettingOptionsChanged(defs.sendspinVisualizerStyle.key));
+    }
+  }
+
+  /// The picture of the plugin visualizer [style] names, or null for none.
+  Future<Uint8List?> visualizerThumbnail(String style) {
+    final item = visualizers.value[style];
+    if (item == null || item['thumbnail'] is! String) {
+      return Future.value(null);
+    }
+    final key = 'visualizer:$style@${item['session']}@${item['generation']}';
+    return _thumbnails[key] ??= channel
+        .invokeMethod<Uint8List>('visualizerThumbnail', {
+          'id': item['pluginId'],
+          'key': item['key'],
+        })
+        .timeout(const Duration(seconds: 10))
+        .catchError((Object _) {
+          _thumbnails.remove(key);
+          return null;
+        });
+  }
+
   /// Enabled plugins that offer a voice skin, by the Skin setting's value.
   /// A disabled plugin cannot draw its skin, so it is not offered.
   Map<String, String> get voiceSkinOptions => {
@@ -799,6 +843,15 @@ class PluginManager extends Manager implements FleetPluginHost {
             _setScreensavers(
               data['id'] as String,
               data['screensavers'] as List,
+            );
+          }
+        case 'visualizers':
+          final data = call.arguments as Map;
+          if (_runtimeSessions[data['id']] == data['session'] &&
+              data['session'] != null) {
+            _setVisualizers(
+              data['id'] as String,
+              data['visualizers'] as List,
             );
           }
         case 'players':
@@ -2027,6 +2080,13 @@ class PluginManager extends Manager implements FleetPluginHost {
             : const [],
       );
       item.remove('screensavers');
+      _setVisualizers(
+        item['id'] as String,
+        enabled.value && item['running'] == true
+            ? item['visualizers'] as List? ?? const []
+            : const [],
+      );
+      item.remove('visualizers');
       final data = item.remove('charts');
       final cardData = item.remove('cardData');
       final renderers = item.remove('cardRenderers');
@@ -2100,6 +2160,12 @@ class PluginManager extends Manager implements FleetPluginHost {
             .map((s) => s['pluginId'] as String)
             .toSet()) {
       if (!items.any((p) => p['id'] == id)) _setScreensavers(id, const []);
+    }
+    for (final id
+        in visualizers.value.values
+            .map((s) => s['pluginId'] as String)
+            .toSet()) {
+      if (!items.any((p) => p['id'] == id)) _setVisualizers(id, const []);
     }
     for (final id in charts.value.keys.toList()) {
       if (!items.any((p) => p['id'] == id)) {
@@ -2382,6 +2448,7 @@ class PluginManager extends Manager implements FleetPluginHost {
     setup.dispose();
     PluginPlayers.published.removeListener(_publishLibraryOptions);
     screensavers.dispose();
+    visualizers.dispose();
     installed.dispose();
     windows.dispose();
     overlays.dispose();

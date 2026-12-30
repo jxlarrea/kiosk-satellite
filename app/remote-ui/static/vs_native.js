@@ -2,7 +2,7 @@ import { t, voiceText, voiceVadOption } from './localization.js';
 import { api, cmd, state } from './core.js';
 import { pickRow, playerSpec } from './entity_picker.js';
 import { loadPermissions, readOnlyRow } from './device.js';
-import { SUBPAGE_ICONS } from './icons.js';
+import { pictureRow } from './picture_picker.js';
 import { banner, messageBox, modalShell, selectLoading, showToast } from './widgets.js';
 import { watchUpdates } from './live.js';
 import { toggleRow } from './audio.js';
@@ -186,113 +186,6 @@ async function ttsOutputRow(row, current) {
 
 function settingValue(key) {
   return (state.settings || []).find((s) => s.key === key)?.value;
-}
-
-/* Skin or Assistant 2 skin (key): the current skin's name in a dropdown's
-   box, opening a grid of every skin as a screenshot of its overlay, the
-   device's picker. Keeps the row's own (localized) title and option labels
-   and its key. */
-function skinRow(row, key, current) {
-  const title = row.querySelector('.name')?.textContent || voiceText('Skin');
-  const desc = row.querySelector('.desc')?.textContent || '';
-  // A plugin's skin reads as the plugin's name. One no longer installed
-  // says so in the kiosk's language.
-  const skinName = (id, label) => id.startsWith('plugin:') && label === 'Unavailable plugin skin'
-    ? voiceText('Unavailable plugin skin') : label;
-  let skins = [...(row.querySelector('select')?.options || [])]
-    .map((o) => ({ id: o.value, name: skinName(o.value, o.textContent) }));
-  if (!skins.length) return;
-  const builtIn = skins.filter((k) => !k.id.startsWith('plugin:'));
-  const nameOf = (id) => skins.find((k) => k.id === id)?.name || id;
-  // Plugins come and go while the page is open: the list is read again
-  // each time the picker opens. Built-in skins keep their localized names.
-  const refresh = async () => {
-    try {
-      const data = await api('/api/settings').then((r) => r.json());
-      const def = (data.settings || []).find((x) => x.key === key);
-      if (!Array.isArray(def?.options)) return;
-      skins = [...builtIn, ...def.options.filter((id) => `${id}`.startsWith('plugin:'))
-        .map((id) => ({ id, name: skinName(id, `${def.optionLabels?.[id] || id}`) }))];
-      current = `${def.value ?? current}`;
-      box.textContent = nameOf(current);
-    } catch (_) {}
-  };
-  const picker = readOnlyRow(title, desc, '', false);
-  picker.dataset.key = key;
-  picker.style.cursor = 'pointer';
-  const box = document.createElement('button');
-  box.type = 'button';
-  box.className = 'select-box';
-  box.textContent = nameOf(current);
-  box.setAttribute('aria-haspopup', 'dialog');
-  picker.lastElementChild.replaceWith(box);
-  const open = async () => {
-    await refresh();
-    const picked = await openSkinPicker(title, skins, current);
-    if (!picked || picked === current) return;
-    current = picked;
-    box.textContent = nameOf(picked);
-    api('/api/settings', { method: 'PATCH', body: JSON.stringify({ [key]: picked }) })
-      .catch(() => null);
-  };
-  // The box's own clicks and keys arrive here too.
-  picker.addEventListener('click', open);
-  picker.updateSetting = () => {
-    current = `${settingValue(key) ?? current}`;
-    box.textContent = nameOf(current);
-    return true;
-  };
-  row.replaceWith(picker);
-}
-
-function openSkinPicker(title, skins, current) {
-  return new Promise((resolve) => {
-    const shell = modalShell({ title, width: 640, onDismiss: () => close(null) });
-    const close = (id) => { shell.close(); resolve(id); };
-    shell.foot.remove();
-    const grid = document.createElement('div');
-    grid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:14px; padding:4px 2px';
-    for (const skin of skins) {
-      const tile = document.createElement('button');
-      tile.type = 'button';
-      tile.style.cssText = 'display:flex; flex-direction:column; gap:6px; padding:0; border:0; background:none; color:inherit; text-align:start; cursor:pointer; font:inherit';
-      const picked = skin.id === current;
-      const frame = `display:block; width:100%; aspect-ratio:16/10; border-radius:12px; box-sizing:border-box; border:${picked ? '3px solid var(--primary)' : '1px solid var(--divider)'}`;
-      let img;
-      if (skin.id.startsWith('plugin:')) {
-        // A plugin's skin: the picture it ships, or the plugin mark.
-        img = document.createElement('div');
-        img.innerHTML = SUBPAGE_ICONS.Plugins;
-        img.style.cssText = `${frame}; display:flex; align-items:center; justify-content:center; background:var(--surface-2); color:var(--muted); overflow:hidden`;
-        const glyph = img.firstElementChild;
-        glyph.setAttribute('width', '40');
-        glyph.setAttribute('height', '40');
-        const box = img;
-        cmd('getPluginVoiceSkinThumbnail', { id: skin.id.slice('plugin:'.length) }, { timeoutMs: 15000 })
-          .then((r) => {
-            if (!r?.ok || !r.data?.data) return;
-            const picture = document.createElement('img');
-            picture.src = `data:${r.data.mime};base64,${r.data.data}`;
-            picture.alt = skin.name;
-            picture.style.cssText = 'display:block; width:100%; height:100%; object-fit:cover';
-            box.replaceChildren(picture);
-          }).catch(() => null);
-      } else {
-        img = document.createElement('img');
-        img.src = `voice_skins/${skin.id}.webp`;
-        img.alt = skin.name;
-        img.loading = 'lazy';
-        img.style.cssText = `${frame}; object-fit:cover`;
-      }
-      const name = document.createElement('div');
-      name.textContent = skin.name;
-      name.style.cssText = 'font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis';
-      tile.append(img, name);
-      tile.addEventListener('click', () => close(skin.id));
-      grid.appendChild(tile);
-    }
-    shell.body.appendChild(grid);
-  });
 }
 
 /* Home Assistant's selects on the kiosk's device, as dropdowns that write
@@ -680,7 +573,14 @@ export async function renderNativeVs(root, byKey) {
     }
     for (const key of ['voice.skin', 'voice.skin_2']) {
       const skin = panel('Appearance')?.querySelector(`[data-key="${key}"]`);
-      if (skin) skinRow(skin, key, byKey[key]?.value || '');
+      if (skin) {
+        pictureRow(skin, key, byKey[key]?.value || '', {
+          missing: 'Unavailable plugin skin',
+          text: voiceText,
+          source: (id) => `voice_skins/${id}.webp`,
+          command: (id) => ['getPluginVoiceSkinThumbnail', { id: id.slice('plugin:'.length) }],
+        });
+      }
     }
     renderCompanionPanel(panel('Companion screens'));
     const reactive = panel('Appearance')?.querySelector('[data-key="voice.reactive_bar"]');

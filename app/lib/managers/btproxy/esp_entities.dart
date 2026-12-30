@@ -316,6 +316,8 @@ class EspEntitySurface {
           'mdi:view-split-vertical',
           defs.sendspinFullscreenSplit,
         ),
+        // Now Playing's music visualizer, listed with its switch too.
+        'visualizer': ('Visualizer', 'mdi:waveform', defs.sendspinVisualizer),
         'hold_mode': ('Hold mode', 'mdi:pause-circle-outline', defs.haHoldMode),
         // Rotation alone, unlike Hold mode: the screensaver and screen off
         // still run while it is off (issue #1247).
@@ -1244,7 +1246,8 @@ class EspEntitySurface {
                     e.key != 'screensaver_face')) &&
             (proximityPresent || e.key != 'screensaver_proximity') &&
             (e.key != 'flashlight' || _flashlightListed) &&
-            (e.key != 'now_playing_alongside_screensaver' ||
+            ((e.key != 'now_playing_alongside_screensaver' &&
+                    e.key != 'visualizer') ||
                 nowPlayingListed) &&
             (e.key != 'vs_mute_timers' || _timersNative) &&
             (!e.key.startsWith('vs_') || _voiceNative))
@@ -1620,6 +1623,7 @@ class EspEntitySurface {
     'screensaver_active',
     'now_playing',
     'now_playing_alongside_screensaver',
+    'visualizer',
     'postpone_screensaver',
     'screensaver_next_slide',
     'screensaver_previous_slide',

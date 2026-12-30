@@ -97,16 +97,7 @@ internal class PluginOverlayViews(
                 override fun getView(): View = frame
                 override fun dispose() {}
             }
-        val dark = themeArgs?.get("dark") as? Boolean ?: true
-        val themed = ContextThemeWrapper(context,
-            if (dark) android.R.style.Theme_DeviceDefault_NoActionBar else android.R.style.Theme_DeviceDefault_Light_NoActionBar)
-        // The kiosk's UI scale goes into the density, so dp and sp lengths
-        // in the plugin's views, layouts and KsTheme all grow with it.
-        if (scale != 1f) {
-            themed.applyOverrideConfiguration(Configuration().apply {
-                densityDpi = Math.round(context.resources.configuration.densityDpi * scale)
-            })
-        }
+        val themed = themed(context, themeArgs, scale)
         val hosted = Hosted(id, session, factory, frame, themed, themeArgs)
         live.add(hosted)
         val theme = theme(themed, themeArgs)
@@ -136,7 +127,22 @@ internal class PluginOverlayViews(
         }
     }
 
-    private fun theme(context: Context, args: Map<*, *>?): KsTheme {
+    /** The context a plugin's view is built with, in the kiosk's theme and at its UI scale. */
+    fun themed(context: Context, themeArgs: Map<*, *>?, scale: Float): Context {
+        val dark = themeArgs?.get("dark") as? Boolean ?: true
+        val themed = ContextThemeWrapper(context,
+            if (dark) android.R.style.Theme_DeviceDefault_NoActionBar else android.R.style.Theme_DeviceDefault_Light_NoActionBar)
+        // The kiosk's UI scale goes into the density, so dp and sp lengths
+        // in the plugin's views, layouts and KsTheme all grow with it.
+        if (scale != 1f) {
+            themed.applyOverrideConfiguration(Configuration().apply {
+                densityDpi = Math.round(context.resources.configuration.densityDpi * scale)
+            })
+        }
+        return themed
+    }
+
+    fun theme(context: Context, args: Map<*, *>?): KsTheme {
         val colors = (args?.get("colors") as? Map<*, *>)?.entries
             ?.mapNotNull { (role, value) -> (role as? String)?.let { name -> (value as? Number)?.let { name to it.toInt() } } }
             ?.toMap() ?: emptyMap()

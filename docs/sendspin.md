@@ -166,6 +166,21 @@ Synchronized lyrics for every player source, on a page of their own.
 | Fallback to Music Assistant | on | Shown with LRCLIB as the source. If LRCLIB is unreachable, Music Assistant is asked instead, when a connection is configured. Useful for devices that have no internet access: the lyrics then come from Music Assistant on the local network. A track LRCLIB has no lyrics for is not retried there. |
 | Lyrics timing | +0.3s | Adjusts lyric line synchronization relative to audio. Positive values display lyric lines earlier. |
 
+### Visualizer
+
+A picture that moves with the music on the full screen Now Playing view. See [The visualizer](#the-visualizer).
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| Enable visualizer | off | The master switch. Home Assistant has it as the **Visualizer** switch. |
+| Visualizer | Halo | **Halo** or **Ridge**, picked from pictures. Visualizers from plugins follow under their own names. If the plugin stops, Now Playing shows Halo until it runs again. |
+| Colors | Album art | **Album art** takes the colors from the cover. **Custom** uses the color you pick below. |
+| Color | blue | Shown with **Custom**. The other shades follow from it. |
+| Intensity | 100% | How much it moves with the music, from 50% to 200%. |
+| Show album art | on | Keeps a small cover on screen with a visualizer that does not show one, such as Ridge. |
+| Show visualizer button | off | Adds a button to Now Playing next to the library and close buttons. Tap it to turn the visualizer on or off. Hold it to pick another. |
+| Listen with the microphone | off | Follows the music in the room when it plays on another speaker. See [Music on another speaker](#music-on-another-speaker). |
+
 ## Following Another Player
 
 By default, the floating player card and Now Playing view control the kiosk's native Sendspin output. Setting **Player source** to an external source redirects the interface to track and control another player on the network. The **Player** dropdown populates based on the chosen source:
@@ -320,6 +335,25 @@ Enabling the lyrics toggle splits the screen to display synchronized lyric lines
 The words come from the **Lyrics source** on the Lyrics page: LRCLIB's public database by default, or Music Assistant's providers. With LRCLIB as the source and **Fallback to Music Assistant** on, a device that cannot reach LRCLIB asks Music Assistant instead.
 
 The **Lyrics timing** setting applies a global offset (defaulting to +0.3 seconds early) to ensure lyrics display slightly ahead of vocal execution for better readability. Embedded `[offset:]` file tags are applied on top of this setting. Plain, un-timed text lyrics are suppressed.
+
+### The visualizer
+
+Turn on **Enable visualizer** under **Settings > Media Player > Visualizer** to draw the music on Now Playing.
+
+- **Halo** grows lines from the edge of the album art, with the low sounds at the bottom and the high ones at the top. The cover moves with the bass and each beat sends out a ring.
+- **Ridge** is a landscape of lines that rolls toward you, with the newest sound in front. A small cover stays next to the title.
+
+It works in every layout mode, with the lyrics or the queue open and alongside a screensaver. The title, lyrics and buttons keep their own space and the drawing stays clear of them. Alongside a screensaver with **Hide album art** on, Halo has no cover to grow from, so the panel stays the way it is without a visualizer. A panel too small for both the cover and the lyrics shows only the lyrics.
+
+The levels adjust to the song, so quiet and loud tracks fill the same space and the volume makes no difference. When the music pauses, the drawing settles and stops. On slower devices it draws fewer frames a second to keep the rest of the view smooth.
+
+[Plugins](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/visualizers.md) can add more visualizers. They show **Adds Music Visualizers** on their page.
+
+#### Music on another speaker
+
+The visualizer follows music that this kiosk plays: its Sendspin speaker, AirPlay and plugins that play through the kiosk. When Now Playing follows a player on another speaker, the kiosk has nothing to measure and shows the album art as usual.
+
+Turn on **Listen with the microphone** to follow the music in the room instead. The kiosk uses the same microphone capture as the wake word, only while a visualizer is on screen and the music plays. Quiet music is boosted automatically. The sound is measured on the kiosk and never saved or sent anywhere. Muting the microphone, a web page using it or [Battery Saver](battery-saver.md) pausing background audio brings back the album art.
 
 ## Voice Assistant Interplay
 

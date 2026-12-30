@@ -740,6 +740,8 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                     else -> buf.copyOf(read)
                 }
                 if (chunk.isEmpty()) continue
+                // Ahead of the cleaning below, which takes music for noise.
+                me.jxl.kiosk_satellite.visualizer.PlaybackAudio.offerMicrophone(chunk)
                 val tap = rtspAudioTap
                 var humanOut: ByteArray? = null
                 // When KS-AEC runs in dual-tap mode, chunk receives the phoneme-preserving

@@ -132,6 +132,7 @@ class HeadlessSettings {
         return const {
               'Floating Player',
               'Now Playing',
+              'Visualizer',
               'Lyrics',
               'Music Library',
             }.contains(def.subpage) ||

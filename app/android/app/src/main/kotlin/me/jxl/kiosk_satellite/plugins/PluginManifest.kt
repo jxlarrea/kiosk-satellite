@@ -52,14 +52,14 @@ class PluginManifest(val json: JSONObject) {
         require(value is String && value.matches(APP_VERSION)) { "Invalid minAppVersion" }
         value
     }
-    /** Overlays, views and screensavers are all a device without a screen would load such a plugin for, unless it says otherwise. */
-    val needsScreen get() = !headless && ("overlay" in capabilities || "screensaver" in capabilities || "view" in capabilities)
+    /** Overlays, views, visualizers and screensavers are all a device without a screen would load such a plugin for, unless it says otherwise. */
+    val needsScreen get() = !headless && ("overlay" in capabilities || "screensaver" in capabilities || "view" in capabilities || "visualizer" in capabilities)
 
     init {
         require(json.getInt("schemaVersion") == 1) { "Unsupported manifest schema" }
         require(apiVersion == 1) { "This plugin needs a different SDK version" }
         require(minAndroidSdk >= 24) { "Minimum Android SDK must be at least 24" }
-        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "voice.speak", "vision.match", "voice.match", "camera", "barcode", "microphone", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin", "dashboard.card", "dashboard.template", "view") }) { "Unsupported plugin capability" }
+        require(capabilities.all { it in setOf("overlay", "native", "entities", "host.read", "host.control", "shizuku", "screensaver", "noise", "ha", "voice.skin", "voice.text", "voice.speak", "vision.match", "voice.match", "camera", "barcode", "microphone", "ma", "screensaver.mode", "player", "device.owner", "dashboard.skin", "dashboard.card", "dashboard.template", "view", "visualizer", "playback.audio") }) { "Unsupported plugin capability" }
         validateDashboard()
         validateViews()
         // The room's noise level and the conversation's words are host reads, opted into on their own.

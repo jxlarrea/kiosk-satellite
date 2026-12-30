@@ -15,6 +15,10 @@ import 'resized_image.dart';
 import 'theme.dart';
 import 'thumb_cache.dart';
 import 'toast.dart';
+import 'visualizer/halo.dart';
+import 'visualizer/now_playing_visualizer.dart';
+import 'visualizer/visualizer_marks.dart';
+import 'visualizer/visualizer_picker.dart';
 
 import '../app_container.dart';
 import '../core/app_locales.dart';
@@ -306,6 +310,9 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
   /// than dropping to the plain look and back for the beat it takes.
   bool _panelShown = false;
 
+  /// Where this view's layouts leave room for the visualizer.
+  final _marks = VisualizerMarks();
+
   /// What this view last reported to [SendspinManager.fullscreenLayout].
   NowPlayingLayout? _published;
 
@@ -341,10 +348,16 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
           e.key == defs.sendspinFullscreenDoubleTap.key ||
           e.key == defs.sendspinFullscreenCloseButton.key ||
           e.key == defs.sendspinFullscreenSplitHideArt.key ||
-          e.key == defs.sendspinFullscreenSplitHideLyrics.key) {
+          e.key == defs.sendspinFullscreenSplitHideLyrics.key ||
+          e.key == defs.sendspinVisualizerShowArt.key ||
+          e.key == defs.sendspinVisualizerButton.key ||
+          e.key == defs.sendspinVisualizer.key) {
         _onLayoutChanged();
       }
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) => c.visualizer.opened());
+    c.visualizer.showing.addListener(_onLayoutChanged);
+    c.visualizer.revision.addListener(_onLayoutChanged);
     // The entity list going from empty to populated (or back) changes the
     // whole layout, not just the row, so the view rebuilds with it.
     c.glance.entities.addListener(_onLayoutChanged);
@@ -376,7 +389,10 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
     c.users.activeUser.removeListener(_onLayoutChanged);
     c.users.revision.removeListener(_onLayoutChanged);
     c.screensaver.faceLocked.removeListener(_onLayoutChanged);
+    c.visualizer.showing.removeListener(_onLayoutChanged);
+    c.visualizer.revision.removeListener(_onLayoutChanged);
     _settingsSub?.cancel();
+    _marks.dispose();
     super.dispose();
   }
 
@@ -477,6 +493,11 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
         c.users.canOpenMusicLibrary &&
         c.musicLibrary.available.isNotEmpty &&
         !c.screensaver.faceLocked.value;
+    final showVisualizerButton =
+        controls &&
+        !widget.alongsideScreensaver &&
+        c.settings.get(defs.sendspinVisualizerButton) &&
+        !c.screensaver.faceLocked.value;
     // The queue panel (controls only: its button lives there) and the
     // lyrics share one slot, the queue winning while it is open. Either
     // takes whatever spare axis the panel has: a second column on a
@@ -512,6 +533,19 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
     final stacked = havePanel && !landscape && screen.height >= 620;
     final panelOnly =
         havePanel && widget.alongsideScreensaver && !sideBySide && !stacked;
+    // The visualizer goes around the cover ([around]) or takes the cover's
+    // place, with a small cover beside the title ([across]). Lyrics alone
+    // in a small panel leave it no room, and one that goes around the cover
+    // needs a cover.
+    final visualizing =
+        c.visualizer.showing.value &&
+        !panelOnly &&
+        !(hideCover && c.visualizer.drawsCover);
+    final around = visualizing && c.visualizer.drawsCover;
+    final across = visualizing && !around;
+    final coverAspect = art == null ? 1.0 : _artAspect;
+    final smallCover =
+        across && !hideCover && c.settings.get(defs.sendspinVisualizerShowArt);
     // The At a Glance row joins the plain layout only (issue #209): the
     // panel layouts already spend every free pixel on the words.
     final glance =
@@ -562,6 +596,45 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
             centred: stacked && !horizontal,
           );
 
+    // The cover with the visualizer around it. It moves with the beat. A
+    // plugin draws the cover itself, so it only gets the place.
+    Widget coverWithRoom(Size cover, Widget child) => SizedBox.fromSize(
+      size: _withRoom(cover),
+      child: VisualizerMark(
+        marks: _marks,
+        place: VisualizerPlace.focus,
+        child: Center(
+          child: c.visualizer.pluginStyle == null
+              ? _PulsingCover(marks: _marks, size: cover, child: child)
+              : VisualizerMark(
+                  marks: _marks,
+                  place: VisualizerPlace.cover,
+                  child: SizedBox.fromSize(size: cover),
+                ),
+        ),
+      ),
+    );
+
+    // The part of the view a visualizer without the cover gets to itself.
+    Widget visualizerRoom() =>
+        VisualizerMark(marks: _marks, place: VisualizerPlace.focus);
+
+    // The small cover, the title and the artist in a row under it.
+    Widget trackRow({
+      required double coverSize,
+      required double titleSize,
+      required double artistSize,
+    }) => _TrackRow(
+      art: art,
+      aspect: coverAspect,
+      trackKey: '$title|$_artUrl',
+      title: title,
+      artist: artist,
+      coverSize: smallCover ? coverSize : 0,
+      titleSize: titleSize,
+      artistSize: artistSize,
+    );
+
     // Title, artist and album on lines of their own, for the layouts with
     // room for all three.
     Widget trackDetails(Key key, {List<Shadow>? shadows}) => Column(
@@ -604,20 +677,32 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
     Widget horizontalContent() {
       Widget details() =>
           trackDetails(const ValueKey('horizontal-track-details'));
+      Widget withRoom(Size cover, Widget child) =>
+          around ? coverWithRoom(cover, child) : child;
 
       final horizontalPadding = (screen.width * 0.04).clamp(32.0, 48.0);
       // Only the close button needs clearance. The speaker pill floats
       // over the content, artwork included, briefly after interaction.
       final verticalPadding = showClose ? 64.0 : 24.0;
-      Widget half(String key, Widget child, {bool centered = true}) => Expanded(
+      Widget half(
+        String key,
+        Widget child, {
+        bool centered = true,
+        bool roomy = false,
+      }) => Expanded(
         child: SizedBox.expand(
           key: ValueKey(key),
           child: Padding(
             padding: EdgeInsets.fromLTRB(
-              horizontalPadding,
-              verticalPadding + MediaQuery.paddingOf(context).top,
-              horizontalPadding,
-              (centered ? verticalPadding : 24) +
+              roomy ? 6 : horizontalPadding,
+              (roomy ? 12 : verticalPadding) +
+                  MediaQuery.paddingOf(context).top,
+              roomy ? 6 : horizontalPadding,
+              (roomy
+                      ? 12
+                      : centered
+                      ? verticalPadding
+                      : 24) +
                   MediaQuery.paddingOf(context).bottom,
             ),
             child: child,
@@ -625,73 +710,112 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
         ),
       );
 
-      return Row(
+      final halves = Row(
         children: [
-          half(
-            'horizontal-artwork-half',
-            LayoutBuilder(
-              builder: (context, box) {
-                final detailsHeight = havePanel
-                    ? titleSize * 2.3 + artistSize * 2.8 + 16 + gap * 0.5
-                    : 0.0;
-                final cover = nowPlayingCoverSize(
-                  art == null ? 1 : _artAspect,
-                  box.maxWidth,
-                  max(48.0, box.maxHeight - detailsHeight),
-                );
-                return Center(
-                  child: _fitted(
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          key: const ValueKey('horizontal-cover'),
-                          width: cover.width,
-                          height: cover.height,
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 700),
-                            child: art == null
-                                ? const Center(
-                                    key: ValueKey('horizontal-no-art'),
-                                    child: Icon(
-                                      Icons.music_note,
-                                      size: 96,
-                                      color: Colors.white24,
-                                    ),
-                                  )
-                                : ClipRRect(
-                                    key: ValueKey(_loadedArtUrl),
-                                    borderRadius: BorderRadius.circular(24),
-                                    child: Image(
-                                      image: resizedMemoryImage(
-                                        art,
-                                        width:
-                                            (cover.width *
-                                                    MediaQuery.devicePixelRatioOf(
-                                                      context,
-                                                    ))
-                                                .ceil(),
+          if (across)
+            half(
+              'horizontal-artwork-half',
+              havePanel
+                  ? Align(
+                      alignment: Alignment.bottomLeft,
+                      child: trackRow(
+                        coverSize: min(104, screen.height * 0.22),
+                        titleSize: titleSize * 0.75,
+                        artistSize: artistSize * 0.9,
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+              centered: false,
+            )
+          else
+            half(
+              'horizontal-artwork-half',
+              roomy: around,
+              LayoutBuilder(
+                builder: (context, box) {
+                  final detailsHeight = havePanel
+                      ? titleSize * 2.3 + artistSize * 2.8 + 16 + gap * 0.5
+                      : 0.0;
+                  final cover = around
+                      ? _coverInRoom(
+                          coverAspect,
+                          box.maxWidth,
+                          max(48.0, box.maxHeight - detailsHeight),
+                        )
+                      : nowPlayingCoverSize(
+                          coverAspect,
+                          box.maxWidth,
+                          max(48.0, box.maxHeight - detailsHeight),
+                        );
+                  final radius = around
+                      ? HaloModel.corner(cover.shortestSide)
+                      : 24.0;
+                  return Center(
+                    child: _fitted(
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          withRoom(
+                            cover,
+                            SizedBox(
+                              key: const ValueKey('horizontal-cover'),
+                              width: cover.width,
+                              height: cover.height,
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 700),
+                                child: art == null
+                                    ? around
+                                          ? const _NoCover(
+                                              key: ValueKey(
+                                                'horizontal-no-art',
+                                              ),
+                                            )
+                                          : const Center(
+                                              key: ValueKey(
+                                                'horizontal-no-art',
+                                              ),
+                                              child: Icon(
+                                                Icons.music_note,
+                                                size: 96,
+                                                color: Colors.white24,
+                                              ),
+                                            )
+                                    : ClipRRect(
+                                        key: ValueKey(_loadedArtUrl),
+                                        borderRadius: BorderRadius.circular(
+                                          radius,
+                                        ),
+                                        child: Image(
+                                          image: resizedMemoryImage(
+                                            art,
+                                            width:
+                                                (cover.width *
+                                                        MediaQuery.devicePixelRatioOf(
+                                                          context,
+                                                        ))
+                                                    .ceil(),
+                                          ),
+                                          width: double.infinity,
+                                          height: double.infinity,
+                                          fit: BoxFit.cover,
+                                          gaplessPlayback: true,
+                                        ),
                                       ),
-                                      width: double.infinity,
-                                      height: double.infinity,
-                                      fit: BoxFit.cover,
-                                      gaplessPlayback: true,
-                                    ),
-                                  ),
+                              ),
+                            ),
                           ),
-                        ),
-                        if (havePanel) ...[
-                          SizedBox(height: gap * 0.5),
-                          details(),
+                          if (havePanel) ...[
+                            SizedBox(height: gap * 0.5),
+                            details(),
+                          ],
                         ],
-                      ],
+                      ),
+                      width: box.maxWidth,
                     ),
-                    width: box.maxWidth,
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
           half(
             'horizontal-controls-half',
             LayoutBuilder(
@@ -722,6 +846,17 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
                       key: const ValueKey('horizontal-track-controls'),
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (smallCover) ...[
+                          _SmallCover(
+                            art: art,
+                            aspect: coverAspect,
+                            size: min(
+                              (short * 0.27).clamp(80.0, 216.0),
+                              box.maxHeight * 0.36,
+                            ),
+                          ),
+                          SizedBox(height: gap * 0.6),
+                        ],
                         details(),
                         if (controls) ...[SizedBox(height: gap), transport()],
                         if (glance)
@@ -742,6 +877,22 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
             centered: !havePanel,
           ),
         ],
+      );
+      if (!across) return halves;
+      return LayoutBuilder(
+        builder: (context, box) => Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              left: 0,
+              top: box.maxHeight * (havePanel ? 0.06 : 0.1),
+              width: box.maxWidth * 0.54,
+              height: box.maxHeight * (havePanel ? 0.6 : 0.7),
+              child: visualizerRoom(),
+            ),
+            halves,
+          ],
+        ),
       );
     }
 
@@ -765,31 +916,38 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
       return LayoutBuilder(
         builder: (context, full) {
           final area = padding.deflateRect(Offset.zero & full.biggest);
-          final coverSize = nowPlayingCoverSize(
-            art == null ? 1 : _artAspect,
-            max(0.0, area.width),
-            max(0.0, area.height),
-          );
+          final whole = safe.deflateRect(Offset.zero & full.biggest);
+          final coverSize = around
+              ? _coverInRoom(
+                  coverAspect,
+                  max(0.0, whole.width * 0.985),
+                  max(0.0, whole.height * 0.985),
+                )
+              : nowPlayingCoverSize(
+                  coverAspect,
+                  max(0.0, area.width),
+                  max(0.0, area.height),
+                );
           final cover = Rect.fromCenter(
-            center: area.center,
+            center: around ? whole.center : area.center,
             width: coverSize.width,
             height: coverSize.height,
           );
+          final radius = around
+              ? HaloModel.corner(coverSize.shortestSide)
+              : 24.0;
           // The details and transport keep the square a cover would take,
           // so a wide frame from a show does not stretch them across the
           // screen.
           final square = max(0.0, min(area.width, area.height));
           final controlsLeft = area.center.dx - square / 2;
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Positioned.fromRect(
-                rect: cover,
-                child: AnimatedSwitcher(
-                  key: const ValueKey('art-only-cover'),
-                  duration: const Duration(milliseconds: 700),
-                  child: art == null
-                      ? const Center(
+          final artwork = AnimatedSwitcher(
+            key: const ValueKey('art-only-cover'),
+            duration: const Duration(milliseconds: 700),
+            child: art == null
+                ? around
+                      ? const _NoCover(key: ValueKey('art-only-no-art'))
+                      : const Center(
                           key: ValueKey('art-only-no-art'),
                           child: Icon(
                             Icons.music_note,
@@ -797,27 +955,56 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
                             color: Colors.white24,
                           ),
                         )
-                      : ClipRRect(
-                          key: ValueKey(_loadedArtUrl),
-                          borderRadius: BorderRadius.circular(24),
-                          child: Image(
-                            image: resizedMemoryImage(
-                              art,
-                              width:
-                                  (coverSize.width *
-                                          MediaQuery.devicePixelRatioOf(
-                                            context,
-                                          ))
-                                      .ceil(),
-                            ),
-                            width: double.infinity,
-                            height: double.infinity,
-                            fit: BoxFit.cover,
-                            gaplessPlayback: true,
-                          ),
-                        ),
+                : ClipRRect(
+                    key: ValueKey(_loadedArtUrl),
+                    borderRadius: BorderRadius.circular(radius),
+                    child: Image(
+                      image: resizedMemoryImage(
+                        art,
+                        width:
+                            (coverSize.width *
+                                    MediaQuery.devicePixelRatioOf(context))
+                                .ceil(),
+                      ),
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.cover,
+                      gaplessPlayback: true,
+                    ),
+                  ),
+          );
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              if (across) ...[
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: full.maxHeight * (landscape ? 0.06 : 0.14),
+                  height: full.maxHeight * (landscape ? 0.76 : 0.6),
+                  child: visualizerRoom(),
                 ),
-              ),
+                if (smallCover)
+                  Positioned(
+                    left: 28 + safe.left,
+                    bottom: 28 + safe.bottom,
+                    child: _SmallCover(
+                      art: art,
+                      aspect: coverAspect,
+                      size: (short * 0.15).clamp(72.0, 120.0),
+                    ),
+                  ),
+              ] else
+                Positioned.fromRect(
+                  rect: around
+                      ? Rect.fromCenter(
+                          center: cover.center,
+                          width: _withRoom(coverSize).width,
+                          height: _withRoom(coverSize).height,
+                        )
+                      : cover,
+                  child: around ? coverWithRoom(coverSize, artwork) : artwork,
+                ),
               _TransientOnActivity(
                 container: c,
                 visibilityKey: const ValueKey('art-only-controls-visibility'),
@@ -895,6 +1082,13 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
       );
     }
 
+    // A wide bar: most of the screen, so the thumb has room to land and the
+    // times can read at a distance.
+    final controlsWidth = min(
+      max(artSize * 1.4, screen.width * 0.62),
+      screen.width - 32,
+    );
+
     Widget content() {
       if (panelOnly) {
         return Padding(
@@ -905,6 +1099,66 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
         // Art and words to one side, the panel to the other: a lyric needs
         // the height, and stacking it under a 360px cover leaves room for
         // about two lines.
+        final between = (screen.width * 0.04).clamp(12.0, 48.0);
+        if (visualizing) {
+          // The panel keeps its place and the visualizer gets everything
+          // beside it, out to the edge of the screen.
+          final left = (screen.width - edge * 2 - between) * 5 / 11 + edge;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: left,
+                child: around
+                    ? Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 12, 0, 0),
+                        child: Center(
+                          child: _trackPanel(
+                            art: art,
+                            title: title,
+                            artist: artist,
+                            artSize: 380,
+                            titleSize: titleSize * 0.75,
+                            artistSize: artistSize * 0.85,
+                            gap: 6,
+                            horizontalPadding: 16,
+                            room: coverWithRoom,
+                          ),
+                        ),
+                      )
+                    : Column(
+                        children: [
+                          SizedBox(height: screen.height * 0.05),
+                          Expanded(
+                            child: OverflowBox(
+                              alignment: Alignment.centerLeft,
+                              minWidth: left + between,
+                              maxWidth: left + between,
+                              child: visualizerRoom(),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Padding(
+                            padding: EdgeInsets.only(left: edge),
+                            child: trackRow(
+                              coverSize: (short * 0.14).clamp(56.0, 112.0),
+                              titleSize: titleSize * 0.75,
+                              artistSize: artistSize * 0.85,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+              SizedBox(width: between),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(0, 12, edge, 0),
+                  child: panel(),
+                ),
+              ),
+            ],
+          );
+        }
         return Padding(
           padding: EdgeInsets.fromLTRB(edge, 12, edge, 0),
           child: Row(
@@ -927,7 +1181,7 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
                   width: artSize * 0.85 * 1.5 * max(1.0, textScale),
                 ),
               ),
-              SizedBox(width: (screen.width * 0.04).clamp(12.0, 48.0)),
+              SizedBox(width: between),
               Expanded(flex: 6, child: panel()),
             ],
           ),
@@ -936,6 +1190,56 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
         // Portrait: cover and track up top, the panel filling everything
         // below them. Left as the plain centred view, a tall panel spends
         // its whole lower half on nothing.
+        if (visualizing) {
+          return Padding(
+            padding: const EdgeInsets.only(top: 40),
+            child: LayoutBuilder(
+              builder: (context, box) => Column(
+                children: [
+                  if (around)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: box.maxHeight * 0.56,
+                      ),
+                      child: _trackPanel(
+                        art: art,
+                        title: title,
+                        artist: artist,
+                        artSize: box.maxHeight * 0.42 / HaloModel.room,
+                        titleSize: titleSize * 0.8,
+                        artistSize: artistSize * 0.9,
+                        gap: 6,
+                        horizontalPadding: 24,
+                        room: coverWithRoom,
+                      ),
+                    )
+                  else ...[
+                    SizedBox(
+                      height: box.maxHeight * 0.33,
+                      child: visualizerRoom(),
+                    ),
+                    const SizedBox(height: 26),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: trackRow(
+                        coverSize: (short * 0.14).clamp(56.0, 112.0),
+                        titleSize: titleSize * 0.8,
+                        artistSize: artistSize * 0.95,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 14),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: panel(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
         return Padding(
           padding: EdgeInsets.fromLTRB(
             20,
@@ -970,6 +1274,51 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
           ),
         );
       } else {
+        if (around) {
+          return Padding(
+            // Clear of the buttons in the corners where the cover reaches
+            // as far out as they do.
+            padding: EdgeInsets.only(
+              top: landscape || widget.alongsideScreensaver ? 14 : 58,
+            ),
+            child: Center(
+              child: _trackPanel(
+                art: art,
+                title: title,
+                artist: artist,
+                artSize: landscape ? 380 : 620,
+                titleSize: titleSize,
+                artistSize: artistSize,
+                gap: 6,
+                horizontalPadding: 24,
+                room: coverWithRoom,
+              ),
+            ),
+          );
+        }
+        if (across) {
+          return Column(
+            children: [
+              SizedBox(
+                height:
+                    screen.height *
+                    (landscape || widget.alongsideScreensaver ? 0.05 : 0.16),
+              ),
+              Expanded(child: visualizerRoom()),
+              SizedBox(height: landscape ? 14 : 26),
+              SizedBox(
+                // In line with the seek bar under it.
+                width: controlsWidth,
+                child: trackRow(
+                  coverSize: (short * 0.14).clamp(56.0, 112.0),
+                  titleSize: titleSize * 0.8,
+                  artistSize: artistSize * 0.95,
+                ),
+              ),
+              if (!controls) SizedBox(height: screen.height * 0.05),
+            ],
+          );
+        }
         // A portrait screen with no lyrics or queue under the cover gives
         // it the full width, the height left after the track details
         // capping it on a short screen.
@@ -1031,12 +1380,7 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
                 container: c,
                 child: _NowPlayingControls(
                   container: c,
-                  // A wide bar: most of the screen, so the thumb has
-                  // room to land and the times can read at a distance.
-                  width: min(
-                    max(artSize * 1.4, screen.width * 0.62),
-                    screen.width - 32,
-                  ),
+                  width: controlsWidth,
                   scale: controlsScale,
                   maxHeight: screen.height * 0.5,
                   hideLyrics: hideLyrics,
@@ -1075,7 +1419,30 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
           ),
         ),
         // Blur + scrim so the backdrop reads as atmosphere, not content.
-        if (art != null) const ColoredBox(color: Color(0x99000000)),
+        if (art != null)
+          ColoredBox(
+            color: visualizing
+                ? const Color(0xB3000000)
+                : const Color(0x99000000),
+          ),
+        if (visualizing)
+          Positioned.fill(
+            child: NowPlayingVisualizer(
+              container: c,
+              marks: _marks,
+              art: art,
+              layout: horizontal
+                  ? 'horizontal'
+                  : artOnly
+                  ? 'art_only'
+                  : 'vertical',
+              panel: !_panelShown
+                  ? null
+                  : queue
+                  ? 'queue'
+                  : 'lyrics',
+            ),
+          ),
         // The layout above, the audio quality pills along the bottom edge.
         Column(
           children: [
@@ -1110,11 +1477,25 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
                     80,
                     screen.width -
                         (showClose ? 80 : 24) -
-                        (showLibrary ? 58 : 0),
+                        (showLibrary ? 58 : 0) -
+                        (showVisualizerButton ? 58 : 0),
                   ),
                   // It follows the text up but never shrinks below its
                   // touch target.
                   scale: max(1.0, textScale),
+                ),
+              ),
+            ),
+          ),
+        if (showVisualizerButton)
+          Positioned(
+            top: 12,
+            right: 12 + (showClose ? 58 : 0) + (showLibrary ? 58 : 0),
+            child: SafeArea(
+              child: transientInArtOnly(
+                _ControlTouch(
+                  container: c,
+                  child: VisualizerButton(container: c),
                 ),
               ),
             ),
@@ -1217,6 +1598,7 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
     required double gap,
     required double horizontalPadding,
     bool showCover = true,
+    Widget Function(Size cover, Widget child)? room,
   }) {
     return LayoutBuilder(
       builder: (context, box) {
@@ -1253,18 +1635,28 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
         final spare = max(0.0, box.maxHeight - titleHeight - artistHeight);
         final fittedGap = showCover ? min(gap, spare * 0.15) : 0.0;
         final artistGap = artist.isEmpty ? 0.0 : min(12.0, spare * 0.1);
-        final coverHeight = showCover
-            ? min(
-                art == null ? artSize * 0.45 : artSize,
-                max(0.0, spare - fittedGap - artistGap),
-              )
-            : 0.0;
-        final cover = nowPlayingCoverSize(
-          art == null ? 1 : _artAspect,
-          box.maxWidth,
-          coverHeight,
-        );
+        final coverRoom = max(0.0, spare - fittedGap - artistGap);
+        final Size cover;
+        if (room != null) {
+          final aspect = art == null ? 1.0 : _artAspect;
+          final fits = _coverInRoom(aspect, box.maxWidth, coverRoom);
+          cover = fits.height > artSize
+              ? Size(artSize * fits.width / fits.height, artSize)
+              : fits;
+        } else {
+          cover = nowPlayingCoverSize(
+            art == null ? 1 : _artAspect,
+            box.maxWidth,
+            showCover
+                ? min(art == null ? artSize * 0.45 : artSize, coverRoom)
+                : 0.0,
+          );
+        }
         final coverSize = cover.height;
+        final radius = room == null
+            ? 24.0
+            : HaloModel.corner(cover.shortestSide);
+        Widget withRoom(Widget child) => room?.call(cover, child) ?? child;
         return FittedBox(
           fit: BoxFit.scaleDown,
           child: SizedBox(
@@ -1278,22 +1670,26 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (art != null && coverSize > 0)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: Image(
-                        image: resizedMemoryImage(
-                          art,
-                          width:
-                              (cover.width *
-                                      MediaQuery.devicePixelRatioOf(context))
-                                  .ceil(),
+                    withRoom(
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(radius),
+                        child: Image(
+                          image: resizedMemoryImage(
+                            art,
+                            width:
+                                (cover.width *
+                                        MediaQuery.devicePixelRatioOf(context))
+                                    .ceil(),
+                          ),
+                          width: cover.width,
+                          height: cover.height,
+                          fit: BoxFit.cover,
+                          gaplessPlayback: true,
                         ),
-                        width: cover.width,
-                        height: cover.height,
-                        fit: BoxFit.cover,
-                        gaplessPlayback: true,
                       ),
                     )
+                  else if (room != null && coverSize > 0)
+                    withRoom(const _NoCover())
                   else if (coverSize > 0)
                     Icon(
                       Icons.music_note,
@@ -1336,6 +1732,191 @@ class _SendspinFullscreenViewState extends State<SendspinFullscreenView> {
       },
     );
   }
+}
+
+/// The space a cover of this size takes with the visualizer around it.
+Size _withRoom(Size cover) {
+  final more = cover.shortestSide * (HaloModel.room - 1);
+  return Size(cover.width + more, cover.height + more);
+}
+
+/// The largest cover of this shape that fits with the visualizer around it.
+Size _coverInRoom(double aspect, double maxWidth, double maxHeight) {
+  // Nearly square covers are cropped to a square, so the shape is asked
+  // for first.
+  final shape = nowPlayingCoverSize(aspect, 100, 100);
+  final room = _withRoom(shape);
+  return nowPlayingCoverSize(
+    aspect,
+    maxWidth * shape.width / room.width,
+    maxHeight * shape.height / room.height,
+  );
+}
+
+/// The cover a visualizer grows around. It moves with the beat on layers of
+/// its own, so nothing around it is painted again.
+class _PulsingCover extends StatelessWidget {
+  const _PulsingCover({
+    required this.marks,
+    required this.size,
+    required this.child,
+  });
+
+  final VisualizerMarks marks;
+  final Size size;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => VisualizerMark(
+    marks: marks,
+    place: VisualizerPlace.cover,
+    child: SizedBox.fromSize(
+      size: size,
+      child: RepaintBoundary(
+        child: ValueListenableBuilder(
+          valueListenable: marks.pulse,
+          builder: (context, pulse, child) =>
+              Transform.scale(scale: pulse, child: child),
+          child: RepaintBoundary(child: child),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Stands in for a missing cover, for the visualizer to have an outline to
+/// grow from.
+class _NoCover extends StatelessWidget {
+  const _NoCover({super.key});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) => DecoratedBox(
+      decoration: BoxDecoration(
+        color: const Color(0x14FFFFFF),
+        borderRadius: BorderRadius.circular(
+          HaloModel.corner(box.biggest.shortestSide),
+        ),
+      ),
+      child: Center(
+        child: Icon(
+          Icons.music_note,
+          size: box.biggest.shortestSide * 0.42,
+          color: Colors.white24,
+        ),
+      ),
+    ),
+  );
+}
+
+/// The cover while a visualizer has its place.
+class _SmallCover extends StatelessWidget {
+  const _SmallCover({
+    required this.art,
+    required this.aspect,
+    required this.size,
+  });
+
+  final Uint8List? art;
+  final double aspect;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final cover = nowPlayingCoverSize(aspect, size * 1.6, size);
+    final art = this.art;
+    return SizedBox.fromSize(
+      size: cover,
+      child: art == null
+          ? const _NoCover()
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(
+                HaloModel.corner(cover.shortestSide),
+              ),
+              child: Image(
+                image: resizedMemoryImage(
+                  art,
+                  width: (cover.width * MediaQuery.devicePixelRatioOf(context))
+                      .ceil(),
+                ),
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+              ),
+            ),
+    );
+  }
+}
+
+/// The small cover, the title and the artist in one row, under a visualizer
+/// that has the cover's place.
+class _TrackRow extends StatelessWidget {
+  const _TrackRow({
+    required this.art,
+    required this.aspect,
+    required this.trackKey,
+    required this.title,
+    required this.artist,
+    required this.coverSize,
+    required this.titleSize,
+    required this.artistSize,
+  });
+
+  final Uint8List? art;
+  final double aspect;
+  final String trackKey;
+  final String title;
+  final String artist;
+
+  /// 0 leaves the cover out.
+  final double coverSize;
+  final double titleSize;
+  final double artistSize;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 700),
+    layoutBuilder: (current, previous) => Stack(
+      alignment: AlignmentDirectional.centerStart,
+      children: [...previous, ?current],
+    ),
+    child: Row(
+      key: ValueKey(trackKey),
+      children: [
+        if (coverSize > 0) ...[
+          _SmallCover(art: art, aspect: aspect, size: coverSize),
+          SizedBox(width: coverSize * 0.18),
+        ],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: titleSize,
+                  fontWeight: FontWeight.w700,
+                  height: 1.15,
+                ),
+              ),
+              if (artist.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  artist,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Colors.white70, fontSize: artistSize),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// The Now Playing backdrop: the cover blurred once into a small image and

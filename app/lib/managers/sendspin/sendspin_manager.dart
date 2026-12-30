@@ -33,6 +33,7 @@ import 'session_player.dart';
 import 'sonos_client.dart';
 import 'sonos_player.dart';
 import 'svg_artwork.dart';
+import 'visualizer_manager.dart' show MusicOrigin;
 import 'volume_ducker.dart';
 
 /// The device as a synchronized Sendspin audio player.
@@ -936,6 +937,16 @@ class SendspinManager extends Manager {
       _remote is AirPlayPlayer ||
       _remote is PluginRemotePlayer;
 
+  /// Where the shown player's sound is made: by a player of this kiosk, by
+  /// a plugin's player, which may use the kiosk's audio output or not, or
+  /// somewhere the kiosk cannot measure it, such as another speaker or
+  /// another app.
+  MusicOrigin get musicOrigin => switch (_remote) {
+    null || AirPlayPlayer() => MusicOrigin.kiosk,
+    PluginRemotePlayer() => MusicOrigin.plugin,
+    _ => MusicOrigin.elsewhere,
+  };
+
   /// The Music Assistant connection the group volume goes through, with
   /// the player's own switch on: the queue watcher, which follows this
   /// device's player there, or the follower of a Music Assistant player.
@@ -1777,6 +1788,15 @@ class SendspinManager extends Manager {
         // the music it is tuned against.
         'sendspin.lyrics',
         'sendspin.lyrics_offset',
+        // What Now Playing draws, and nothing the player does.
+        'sendspin.visualizer',
+        'sendspin.visualizer_style',
+        'sendspin.visualizer_colors',
+        'sendspin.visualizer_color',
+        'sendspin.visualizer_intensity',
+        'sendspin.visualizer_show_art',
+        'sendspin.visualizer_button',
+        'sendspin.visualizer_microphone',
         // Menu entries the kiosk drawer draws, and nothing the player does.
         'sendspin.ma_shortcut',
         'sendspin.ma_auto_close',

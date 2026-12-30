@@ -18,6 +18,7 @@ import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.locks.ReentrantLock
 import me.jxl.kiosk_satellite.Equalizer
 import me.jxl.kiosk_satellite.TrackTap
+import me.jxl.kiosk_satellite.visualizer.PlaybackAudio
 
 /**
  * AudioTrack output for the native SendSpin engine.
@@ -73,6 +74,9 @@ class NativeAudioOutput {
 
     /** What the track plays, for the software echo canceller. */
     @Volatile private var tap: TrackTap? = null
+
+    /** The same sound for the visualizer and plugins. */
+    @Volatile private var playback: PlaybackAudio.Tap? = null
 
     /**
      * The speaker equalizer, run on what [write] sends ahead of the tap,
@@ -225,6 +229,7 @@ class NativeAudioOutput {
             tap = TrackTap(newTrack, sampleRate, channels, bitDepth / 8, clock = ::presentedFrames).also {
                 it.gain = mediaGain * duckGain
             }
+            playback = PlaybackAudio.open(sampleRate, channels, bitDepth / 8, ::presentedFrames)
             equalizer = Equalizer.Stream(sampleRate, channels)
             started = true
             Log.i(
@@ -316,7 +321,7 @@ class NativeAudioOutput {
                 continue
             }
             zeroWrites = 0
-            framesWritten.addAndGet((n / frameBytes).toLong())
+            val firstFrame = framesWritten.getAndAdd((n / frameBytes).toLong())
             lastWriteNs = System.nanoTime()
             // The caller's buffer moves with what the track took.
             if (pending != null) buffer.position(buffer.position() + n)
@@ -324,6 +329,11 @@ class NativeAudioOutput {
                 val written = (pending ?: buffer).duplicate()
                 written.position((pending ?: buffer).position() - n)
                 tap.wrote(written, n)
+            }
+            playback?.let { playback ->
+                val written = (pending ?: buffer).duplicate()
+                written.position((pending ?: buffer).position() - n)
+                playback.wrote(written, n, firstFrame)
             }
         }
         // Part of a slice is still waiting and the caller will send it
@@ -789,6 +799,8 @@ class NativeAudioOutput {
         val activeTap = tap
         tap = null
         activeTap?.close()
+        playback?.close()
+        playback = null
         started = false
         publishedFrames = 0
         publishedAtNs = 0

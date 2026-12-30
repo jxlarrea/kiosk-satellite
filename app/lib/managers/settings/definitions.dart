@@ -370,6 +370,7 @@ const Map<String, String> subpageHints = {
   'AirPlay': 'Play audio from an iPhone, iPad or Mac',
   'Floating Player': 'The small card over the dashboard',
   'Now Playing': 'Full-screen view while music plays',
+  'Visualizer': 'Draw the music on Now Playing',
   'Music Library': 'Browse music and play it on a speaker',
   'Lyrics': 'Synchronized lyrics, their source and timing',
   // ESPHome.
@@ -12287,6 +12288,133 @@ const sendspinFullscreenQueue = SettingDef<bool>(
   hidden: true,
 );
 
+// ── Visualizer ─────────────────────────────────────────────────────────
+// What Now Playing draws from the music. Off by default, and off it looks
+// the way it always did.
+
+const sendspinVisualizer = SettingDef<bool>(
+  key: 'sendspin.visualizer',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable visualizer',
+  description: 'Draws the music on Now Playing while it plays.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Visualizer',
+  dependsOn: 'sendspin.player_active',
+);
+
+/// A visualizer a plugin publishes: `plugin:`, the plugin's id and the
+/// visualizer's key. One that is not there is drawn as Halo.
+bool isPluginVisualizer(Object? value) =>
+    value is String &&
+    RegExp(
+      r'^plugin:[a-z][a-z0-9_-]{0,63}:[a-z][a-z0-9_]{0,39}$',
+    ).hasMatch(value);
+
+const sendspinVisualizerStyle = SettingDef<String>(
+  key: 'sendspin.visualizer_style',
+  type: SettingType.select,
+  defaultValue: 'halo',
+  title: 'Visualizer',
+  description: 'Plugins can add more.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Visualizer',
+  options: ['halo', 'ridge'],
+  optionLabels: {'halo': 'Halo', 'ridge': 'Ridge'},
+  dependsOn: 'sendspin.visualizer',
+);
+
+const sendspinVisualizerColors = SettingDef<String>(
+  key: 'sendspin.visualizer_colors',
+  type: SettingType.select,
+  defaultValue: 'album',
+  title: 'Colors',
+  description: 'Taken from the album art or one color you pick.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Visualizer',
+  options: ['album', 'custom'],
+  optionLabels: {'album': 'Album art', 'custom': 'Custom'},
+  dependsOn: 'sendspin.visualizer',
+);
+
+const sendspinVisualizerColor = SettingDef<String>(
+  key: 'sendspin.visualizer_color',
+  type: SettingType.string,
+  // Stored as "r,g,b"; both UIs render a real color picker for it.
+  defaultValue: '95,190,255',
+  title: 'Color',
+  description: 'The other shades follow from it.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Visualizer',
+  dependsOn: 'sendspin.visualizer_colors',
+  dependsOnValue: 'custom',
+);
+
+const sendspinVisualizerIntensity = SettingDef<num>(
+  key: 'sendspin.visualizer_intensity',
+  type: SettingType.number,
+  defaultValue: 100,
+  title: 'Intensity',
+  description: 'How much it moves with the music.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Visualizer',
+  min: 50,
+  max: 200,
+  step: 5,
+  unit: '%',
+  dependsOn: 'sendspin.visualizer',
+);
+
+const sendspinVisualizerShowArt = SettingDef<bool>(
+  key: 'sendspin.visualizer_show_art',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show album art',
+  description:
+      'Keeps a small cover on screen when the visualizer does not show one.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Now Playing',
+  dependsOn: 'sendspin.visualizer',
+);
+
+/// Not under Enable visualizer: the button is what turns it on.
+const sendspinVisualizerButton = SettingDef<bool>(
+  key: 'sendspin.visualizer_button',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Show visualizer button',
+  description:
+      'Turns the visualizer on and off from Now Playing. Hold it to pick '
+      'another.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Now Playing',
+  dependsOn: 'sendspin.player_active',
+);
+
+/// The followed player is another speaker, so the music reaches the kiosk
+/// through the room only.
+const sendspinVisualizerMicrophone = SettingDef<bool>(
+  key: 'sendspin.visualizer_microphone',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Listen with the microphone',
+  description:
+      'Follows the music in the room when it plays on another speaker. '
+      'Quiet music is boosted automatically. While this is off, Now '
+      'Playing shows the album art.',
+  category: 'Sendspin',
+  subpage: 'Visualizer',
+  section: 'Music on other speakers',
+  dependsOn: 'sendspin.visualizer',
+);
+
 /// Lyrics for every source, on the Lyrics page. The master switch: off,
 /// the Now Playing view has no lyrics button and fetches nothing.
 const sendspinLyricsEnabled = SettingDef<bool>(
@@ -18543,6 +18671,14 @@ const List<SettingDef<Object>> allSettings = [
   sendspinFullscreenOverrideBrightness,
   sendspinFullscreenSplitHideArt,
   sendspinFullscreenSplitHideLyrics,
+  sendspinVisualizer,
+  sendspinVisualizerStyle,
+  sendspinVisualizerColors,
+  sendspinVisualizerColor,
+  sendspinVisualizerIntensity,
+  sendspinVisualizerShowArt,
+  sendspinVisualizerButton,
+  sendspinVisualizerMicrophone,
   sendspinLyricsEnabled,
   sendspinLyricsSource,
   sendspinLyricsFallback,
