@@ -194,7 +194,7 @@ Certain settings remain unique to each kiosk regardless of the profile configura
 | Intercom encryption, hang up button, call buttons and camera on auto answer | `intercom.tls`, `intercom.hangup_key`, `intercom.hangup_key_ringing`, `intercom.call_buttons`, `intercom.auto_answer_camera` |
 | Alarms | `alarms.list`, `alarms.runtime` |
 | Shared timers | `voice.timers_share_with` |
-| Calendar | `calendar.hidden`, `calendar.todo_open` |
+| Calendar | `calendar.hidden`, `calendar.todo_open`, `calendar.week_panel_open` |
 | To-do | `todo.hidden`, `todo.sort`, `todo.show_completed`, `todo.last_list` |
 | Users & Roles | `users.default_profile`, `users.allowed_profiles` |
 | Hold mode and Lockdown Mode | `ha.hold_mode`, `lockdown.enabled` |

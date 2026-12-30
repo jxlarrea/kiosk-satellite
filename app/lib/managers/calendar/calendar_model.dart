@@ -265,6 +265,14 @@ DateTime weekStart(DateTime day, int firstWeekday) {
   return addDays(dateOnly(day), -((weekday - firstWeekday) % 7));
 }
 
+/// The ISO 8601 number of the week that starts on [start]: the number of the
+/// Monday to Sunday week most of its days are in, so a week that starts on
+/// Sunday has the number its working days have.
+int weekNumber(DateTime start) {
+  final thursday = addDays(start, (DateTime.thursday - start.weekday) % 7);
+  return daysBetween(DateTime(thursday.year), thursday) ~/ 7 + 1;
+}
+
 /// The first day of the grid the month view draws for [month]: the week
 /// that holds its first day.
 DateTime monthGridStart(DateTime month, int firstWeekday) =>

@@ -27,15 +27,29 @@ The calendar opens on the view set under **Default view**. **Today** returns to 
 | View | What it shows |
 | --- | --- |
 | Day | One lane per calendar with its avatar and name, an all-day row, then the hours with a line at the current time. Events that overlap in a lane sit side by side. |
-| Week | Seven columns of events, all-day events first. Today is raised with its date in a filled circle. Tap a day's header to open it in the Day view. |
+| Week | Seven day columns over the hours. Each event is placed and sized by its start and end time, with all-day events in a row at the top and a line at the current time on today. Events that overlap sit side by side. Tap a day's header to open it in the Day view. See [Week view](#week-view). |
 | Month | As many events per day as fit, then "+N more". A title too long for its line takes a second line when the day has room for it. Tap a day to open it. |
 | Schedule | Today on the left with the date, the weather, the next event and the rest of today. The coming two weeks are on the right. |
 
 Tap any event to see its details: who it is for, the date and time, how it repeats, the location and the description. With [Editing](#adding-and-changing-events) on, the details also have **Edit** and **Delete**.
 
-The chips centered in the top bar show one calendar each. Tap a chip to hide that calendar on this kiosk. Hidden calendars stay hidden until you tap the chip again, and the Up next widget leaves them out too. An event shared with a calendar that is still showing stays, without the hidden calendar's color.
+The chips centered in the top bar show one calendar each. In the Week view the side panel has a switch for each calendar instead. Tap a chip to hide that calendar on this kiosk. Hidden calendars stay hidden until you tap the chip again, and the Up next widget leaves them out too. An event shared with a calendar that is still showing stays, without the hidden calendar's color.
 
 On a short screen such as the Echo Show 5 and on a phone the chips show only each calendar's avatar. More calendars than fit scroll sideways. On a phone the Week view becomes a strip of the seven days over the chosen day's events, and the Month view a grid of dots over the chosen day's events.
+
+### Week view
+
+The current week opens around the current time. Other weeks open at 7:00, or earlier when an event starts before that. An event that runs past midnight shows on both days. The number after the month is the ISO week number.
+
+The side panel to the left of the hours has:
+
+- **Today** with the weather, the all-day events, the next event and the rest of the day. It stays on today while you look at another week.
+- A small month with the shown week marked. Tap a day to go to its week. The arrows look at other months without leaving the week.
+- A switch for each calendar. Touch and hold one to show only that calendar. **Show all** turns them all back on.
+
+The button in the panel's corner hides it, which gives the week the full width and brings the chips back to the top bar. The button next to the day headers shows it again. Each kiosk remembers whether the panel is open.
+
+The panel shows when the screen has room for it, such as a 1280x800 tablet in landscape. With the to-do lists open next to the calendar it needs a wider screen. When the columns are too narrow for the hours, such as on a tablet in portrait or on a short screen like the Echo Show 5, the Week view lists each day's events from top to bottom instead.
 
 ## Adding and changing events
 
@@ -43,8 +57,9 @@ The calendar is read only until you turn on **Allow adding and editing events** 
 
 With **Allow adding and editing events** on:
 
-- **New event** is in the top bar on a tablet and a + button there on a short screen such as the Echo Show 5. On a phone it is at the bottom right.
+- **New event** is in the top bar on a tablet, at the bottom of the Week view's side panel on a tall screen and a + button in the top bar on a short screen such as the Echo Show 5. On a phone it is at the bottom right.
 - In the Day view, tap an empty hour to place a new event slot in that calendar's lane, then tap the slot to start an event there at that hour. Lanes of calendars that take no new events have no slots.
+- In the Week view, tap an empty hour under a day the same way.
 - The event details have **Edit**.
 
 The form has the title, the calendars it goes on, **All day**, the start and the end, **Repeat**, the location and notes. Pick two or more calendars to put the event on each of them. It shows once, split between their colors, like any [shared event](#shared-events). Changing the calendars of an event you edit adds it to the new ones and takes it off the ones you clear. On a tablet the form is a dialog. On the Echo Show 5 it fills the screen in two columns, with **Cancel** and **Save** at the top. On a phone it is a full page.

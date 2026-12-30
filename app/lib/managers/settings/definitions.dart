@@ -15130,7 +15130,20 @@ const calendarTodoOpen = SettingDef<bool>(
   perDevice: true,
 );
 
-/// New event, the empty-hour slot in Day and Edit on an event. Off keeps
+/// The Week view's side panel is open, as its button left it on this kiosk.
+const calendarWeekPanelOpen = SettingDef<bool>(
+  key: 'calendar.week_panel_open',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Week side panel open',
+  description:
+      'The side panel is open beside the Week view\'s hours on this kiosk.',
+  category: 'Calendar',
+  hidden: true,
+  perDevice: true,
+);
+
+/// New event, the empty-hour slot in Day and Week and Edit on an event. Off keeps
 /// the calendar read only on the touch screen.
 const calendarAllowEdit = SettingDef<bool>(
   key: 'calendar.allow_edit',
@@ -18852,6 +18865,7 @@ const List<SettingDef<Object>> allSettings = [
   calendarShowTodo,
   calendarTodoLists,
   calendarTodoOpen,
+  calendarWeekPanelOpen,
   calendarAllowEdit,
   calendarAllowDelete,
   calendarFaceFocus,

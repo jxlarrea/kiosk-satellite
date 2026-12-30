@@ -39121,5 +39121,29 @@
     "translation": "27977ce3d1e08de763413714ae258a85f96fb0dc4765f6e78617711412e13c2b",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "calendarShowSidePanel": {
+    "source": "53638be0f2b0de5de2d0dc7a8ddbc14c1b9e09789fe0f51c3d8139ec33a9cf22",
+    "translation": "8447beaf4c66d873a580e62cd61b40261b6de6f89376e8bec92e200f7c5de081",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "calendarHideSidePanel": {
+    "source": "6a72e6bcdb35d70ea1181cfba9d42febcb2531673fdeaddd7f239c8fd8904429",
+    "translation": "78b8d3fe3c5929e996ad699386c579cbe6733fbc5d5a0e0dbb6b5024687721fa",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "calendarShowAll": {
+    "source": "642c5e71aeaa7bc49f6c64304e66a6c0f3f27a8ad0557c6c97b1e9531ae27b06",
+    "translation": "29db11ce80792a1e5a032aebfd8ebf5049a111853e05cfc640f2b2a11671611c",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "calendarWeekNumber": {
+    "source": "45516b8d72a926f550489ac64160e88576c785ef32046e87df3b1e39d62ef3ea",
+    "translation": "15dcdce7e33b4169fe7bea4cf0843b93cbd12b7ae1e42714e39295862786c7a8",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

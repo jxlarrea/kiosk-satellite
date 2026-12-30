@@ -216,6 +216,52 @@
       ]
     }
   },
+  "calendarWeekNumber": "Week {number}",
+  "@calendarWeekNumber": {
+    "context": "Calendar week",
+    "description": "The shown week's number, small after the month in the Week view's header. {number} is the ISO week number, 1 to 53.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Calendar"
+      ]
+    },
+    "placeholders": {
+      "number": {
+        "type": "String",
+        "description": "The week's number."
+      }
+    }
+  },
+  "calendarShowSidePanel": "Show the side panel",
+  "@calendarShowSidePanel": {
+    "context": "Calendar week",
+    "description": "Tooltip of the button in the Week view that brings back the side panel with today, a small month and the calendars.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Calendar"
+      ]
+    }
+  },
+  "calendarHideSidePanel": "Hide the side panel",
+  "@calendarHideSidePanel": {
+    "context": "Calendar week",
+    "description": "Tooltip of the button in the Week view's side panel that puts the panel away.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Calendar"
+      ]
+    }
+  },
+  "calendarShowAll": "Show all",
+  "@calendarShowAll": {
+    "context": "Calendar week",
+    "description": "Button over the calendars' switches in the Week view's side panel. Turns every calendar back on.",
+    "x-locations": {
+      "device": [
+        "Kiosk menu > Calendar"
+      ]
+    }
+  },
   "calendarEmptyTitle": "No calendars yet",
   "@calendarEmptyTitle": {
     "context": "Calendar",

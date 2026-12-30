@@ -251,6 +251,15 @@ void main() {
       expect(weekStart(monday, 6), DateTime(2026, 10, 17));
     });
 
+    test('the week number is the one most of its days have', () {
+      expect(weekNumber(DateTime(2027, 1, 11)), 2);
+      expect(weekNumber(DateTime(2026, 12, 28)), 53);
+      expect(weekNumber(DateTime(2027, 1, 4)), 1);
+      // The same week, started on Sunday and on Saturday.
+      expect(weekNumber(DateTime(2027, 1, 10)), 2);
+      expect(weekNumber(DateTime(2027, 1, 9)), 2);
+    });
+
     test('the month grid covers whole weeks', () {
       final october = DateTime(2026, 10, 5);
       expect(monthGridStart(october, 0), DateTime(2026, 9, 27));

@@ -359,6 +359,65 @@ void main() {
     expect(socket.subscriptions.length, count);
   });
 
+  test(
+    'spans apart get their own subscriptions, spans that touch one',
+    () async {
+      await build();
+      socket.events['calendar.leo'] = [soccer];
+      final week = Object(), today = Object();
+      calendar.watch(week, DateTime(2027, 6, 1), DateTime(2027, 6, 22));
+      calendar.watch(today, DateTime(2026, 10, 19), DateTime(2026, 10, 20));
+      await settle();
+      final leo = [
+        for (final s in socket.subscriptions)
+          if (s['entity_id'] == 'calendar.leo') s,
+      ];
+      expect(leo.map((s) => s['start']), [
+        DateTime(2026, 10, 19).toUtc().toIso8601String(),
+        DateTime(2027, 6, 1).toUtc().toIso8601String(),
+      ]);
+      expect(
+        leo.first['end'],
+        DateTime(2026, 10, 20).toUtc().toIso8601String(),
+      );
+      // An event both spans answer with comes out once.
+      expect(calendar.snapshot.value.events, hasLength(1));
+
+      socket.subscriptions.clear();
+      calendar.watch(week, DateTime(2026, 10, 20), DateTime(2026, 11, 3));
+      await settle();
+      expect(socket.subscriptions, hasLength(2));
+      expect(
+        socket.subscriptions.first['start'],
+        DateTime(2026, 10, 19).toUtc().toIso8601String(),
+      );
+      expect(
+        socket.subscriptions.first['end'],
+        DateTime(2026, 11, 3).toUtc().toIso8601String(),
+      );
+      await calendar.dispose();
+    },
+  );
+
+  test('polling asks for each span', () async {
+    await build(live: false);
+    socket.events['calendar.leo'] = [soccer];
+    calendar.watch(Object(), DateTime(2027, 6, 1), DateTime(2027, 6, 22));
+    calendar.watch(Object(), DateTime(2026, 10, 19), DateTime(2026, 10, 20));
+    await settle();
+    expect(socket.requests, hasLength(2));
+    expect(calendar.snapshot.value.events, hasLength(1));
+    await calendar.dispose();
+  });
+
+  test('show only one calendar, then all of them', () async {
+    await build();
+    await calendar.showOnly('calendar.sam');
+    expect(calendar.hidden.value, {'calendar.leo'});
+    await calendar.showOnly(null);
+    expect(calendar.hidden.value, isEmpty);
+  });
+
   test('an older Home Assistant is asked with calendar.get_events', () async {
     await build(live: false);
     socket.events['calendar.leo'] = [soccer];

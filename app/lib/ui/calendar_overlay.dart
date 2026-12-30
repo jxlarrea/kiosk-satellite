@@ -455,6 +455,55 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
+  /// The Week view's side panel: today, a small month and the calendars.
+  /// Its button puts it away and brings it back, and the kiosk keeps it.
+  bool get _weekPanelOpen => c.settings.get(defs.calendarWeekPanelOpen);
+
+  /// Today's events for the side panel, whatever week the grid shows.
+  final _todayHolder = Object();
+
+  /// What the Week view has room for: the hours, which every column needs
+  /// [_weekColumnMin] for, and the side panel beside them. A phone, a short
+  /// panel and a tablet in portrait stack the events instead.
+  ({bool hours, double? panel}) _weekFit(
+    BuildContext context, {
+    required bool todoBeside,
+  }) {
+    final size = MediaQuery.sizeOf(context);
+    if (_view != 'week' || calendarLayout(size) != CalendarLayout.roomy) {
+      return (hours: false, panel: null);
+    }
+    final width =
+        size.width -
+        MediaQuery.paddingOf(context).horizontal -
+        56 -
+        (todoBeside ? _todoWidth + 20 : 0);
+    double column(double w) => (w - _hourGutter - _WeekHours.gap * 6) / 7;
+    final panel = (size.width * .22).clamp(280.0, 360.0);
+    return (
+      hours: column(width) >= _weekColumnMin,
+      panel: column(width - panel - _weekPanelGap) >= _weekColumnBesidePanel
+          ? panel
+          : null,
+    );
+  }
+
+  static const _weekColumnMin = 110.0;
+
+  /// The columns give the side panel some of their width: a 1280 wide tablet
+  /// has it at a larger UI scale too.
+  static const _weekColumnBesidePanel = 96.0;
+  static const _weekPanelGap = 20.0;
+
+  /// A tablet's height, not a wall display's: the side panel closes up and
+  /// leaves New event in the header, so the calendars' switches show without
+  /// scrolling on an ordinary day.
+  bool _weekPanelDense(BuildContext context) =>
+      MediaQuery.sizeOf(context).height < 900;
+
+  void _toggleWeekPanel() =>
+      unawaited(c.settings.set(defs.calendarWeekPanelOpen, !_weekPanelOpen));
+
   void _closeTodo() {
     if (_todoOpen) setState(() => _todoOpen = false);
   }
@@ -474,6 +523,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
       if (e.key == defs.calendarAllowEdit.key ||
           e.key == defs.calendarAllowDelete.key) {
         setState(() {});
+      } else if (e.key == defs.calendarWeekPanelOpen.key) {
+        setState(() {});
+        _watch();
       } else if (e.key == defs.calendarShowTodo.key ||
           e.key == defs.calendarTodoLists.key ||
           e.key == defs.calendarTodoOpen.key) {
@@ -605,6 +657,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       cal.reopened.removeListener(_reopen);
     }
     cal.unwatch(this);
+    cal.unwatch(_todayHolder);
     if (_todoWatched) c.todo.unwatch(_todoHolder);
     cal.shownView.value = null;
     super.dispose();
@@ -616,6 +669,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     _midnight = Timer(addDays(now, 1).difference(now), () {
       if (!mounted) return;
       setState(() {});
+      _watch();
       _armMidnight();
     });
   }
@@ -660,6 +714,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final (from, to) = _range;
     final span = daysBetween(from, to);
     cal.watch(this, addDays(from, -span), addDays(to, span));
+    if (_view == 'week' &&
+        _weekPanelOpen &&
+        calendarLayout(MediaQuery.sizeOf(context)) == CalendarLayout.roomy) {
+      final today = dateOnly(DateTime.now());
+      cal.watch(_todayHolder, today, addDays(today, 1));
+    } else {
+      cal.unwatch(_todayHolder);
+    }
   }
 
   void _go(int step) {
@@ -862,12 +924,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     size.width >= _todoBeside;
                 final todoBeside = todoWide && _todoBesideOpen;
                 final todoSheet = _showTodo && !todoWide;
+                final week = _weekFit(context, todoBeside: todoBeside);
+                final weekPanel =
+                    week.panel != null &&
+                    _weekPanelOpen &&
+                    cal.enabled.isNotEmpty;
                 return Stack(
                   children: [
                     Positioned.fill(
                       child: _body(
                         context,
                         layout,
+                        week: week,
                         todoBeside: todoBeside,
                         todoButton: _showTodo && !narrow,
                         todoOpen: todoWide ? todoBeside : _todoOpen,
@@ -899,8 +967,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     // eyebrow and the close button, so the views get the
                     // room. Equal margins put them in the middle of the
                     // screen; a phone has no room for that, so they center
-                    // in the gap there.
-                    if (cal.enabled.isNotEmpty)
+                    // in the gap there. The Week view's side panel has a
+                    // switch for each calendar in their place.
+                    if (cal.enabled.isNotEmpty && !weekPanel)
                       Positioned(
                         top: compactTop ? 2 : 8,
                         left: narrow
@@ -1102,6 +1171,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget _body(
     BuildContext context,
     CalendarLayout layout, {
+    required ({bool hours, double? panel}) week,
     bool todoBeside = false,
     bool todoButton = false,
     bool todoOpen = false,
@@ -1116,10 +1186,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
     };
     final paint = CalendarPaint(context, cal);
     final events = visibleEvents(cal.snapshot.value.events, cal.hidden.value);
+    final weekPanel = _weekPanelOpen && cal.enabled.isNotEmpty
+        ? week.panel
+        : null;
     final view = cal.enabled.isEmpty
         ? const _Empty()
         : _views.contains(_view)
-        ? _viewFor(layout, paint, events)
+        ? _viewFor(layout, paint, events, week: week)
         : const SizedBox.shrink();
     final gap = short ? 10.0 : 14.0;
     return Padding(
@@ -1135,7 +1208,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
             onPrevious: () => _go(-1),
             onNext: () => _go(1),
             onToday: _today,
-            onNew: _canAdd && !narrow ? _newEvent : null,
+            detail: _view == 'week' && layout == CalendarLayout.roomy
+                ? l10n(context).calendarWeekNumber(
+                    '${weekNumber(weekStart(_anchor, _firstWeekday))}',
+                  )
+                : null,
+            // A tall side panel has its own.
+            onNew:
+                _canAdd &&
+                    !narrow &&
+                    (weekPanel == null || _weekPanelDense(context))
+                ? _newEvent
+                : null,
             onTodo: todoButton ? onTodo : null,
             todoOpen: todoOpen,
             todoChanges: Listenable.merge([c.todo.items, c.todo.lists]),
@@ -1171,8 +1255,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget _viewFor(
     CalendarLayout layout,
     CalendarPaint paint,
-    List<CalendarEvent> events,
-  ) {
+    List<CalendarEvent> events, {
+    required ({bool hours, double? panel}) week,
+  }) {
     final narrow = layout == CalendarLayout.narrow;
     final short = layout == CalendarLayout.short;
     final args = _ViewArgs(
@@ -1203,7 +1288,28 @@ class _CalendarScreenState extends State<CalendarScreen> {
       'day' => _DayLanes(args: args),
       'month' => _MonthGrid(args: args),
       'schedule' => _Schedule(args: args),
-      _ => _WeekColumns(args: args),
+      _ when !week.hours => _WeekColumns(args: args),
+      _ when week.panel == null => _WeekHours(args: args),
+      _ when !_weekPanelOpen => _WeekHours(
+        args: args,
+        onPanel: _toggleWeekPanel,
+      ),
+      _ => Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: week.panel,
+            child: _WeekPanel(
+              args: args,
+              onCollapse: _toggleWeekPanel,
+              dense: _weekPanelDense(context),
+              onNew: _canAdd && !_weekPanelDense(context) ? _newEvent : null,
+            ),
+          ),
+          const SizedBox(width: _weekPanelGap),
+          Expanded(child: _WeekHours(args: args)),
+        ],
+      ),
     };
   }
 }
@@ -1280,6 +1386,7 @@ class _Header extends StatelessWidget {
     required this.onPrevious,
     required this.onNext,
     required this.onToday,
+    this.detail,
     this.onNew,
     this.onTodo,
     this.todoOpen = false,
@@ -1294,6 +1401,9 @@ class _Header extends StatelessWidget {
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onToday;
+
+  /// After the title, small, where the row has room: the week's number.
+  final String? detail;
 
   /// New event after the switcher: a filled pill on a tablet, a filled
   /// disc on a short panel. Null when this kiosk takes no new events.
@@ -1336,6 +1446,10 @@ class _Header extends StatelessWidget {
       return width;
     }
 
+    final detailStyle = TextStyle(
+      fontSize: 16,
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     Widget titleText(String text) => Text(
       text,
       maxLines: 1,
@@ -1418,6 +1532,12 @@ class _Header extends StatelessWidget {
                     side.maxWidth;
                 final compactToday =
                     !fits(title.long, button) && !fits(title.short, button);
+                final showDetail =
+                    detail != null &&
+                    fits(
+                      title.long,
+                      button + 14 + measure(detail!, detailStyle),
+                    );
                 // The title takes what the arrows and Today leave, and the
                 // short form when the long one does not fit there.
                 final fitted = LayoutBuilder(
@@ -1433,6 +1553,13 @@ class _Header extends StatelessWidget {
                       Expanded(child: fitted)
                     else
                       Flexible(child: fitted),
+                    if (showDetail) ...[
+                      const SizedBox(width: 14),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(detail!, maxLines: 1, style: detailStyle),
+                      ),
+                    ],
                     SizedBox(width: gap),
                     ...nav(compactToday: compactToday),
                   ],
@@ -2130,8 +2257,9 @@ TextStyle _mutedStyle(BuildContext context, double size) => TextStyle(
 
 // ── Week ──────────────────────────────────────────────────────────────────
 
-/// Seven columns of stacked entries, not an hour grid: the Skylight week.
-/// Today stands on a raised surface with its date in a filled disc.
+/// Seven columns of stacked entries, the Skylight week, where the columns
+/// have no room for the hours ([_WeekHours]). Today stands on a raised
+/// surface with its date in a filled disc.
 class _WeekColumns extends StatelessWidget {
   const _WeekColumns({required this.args});
 
@@ -2221,7 +2349,63 @@ class _WeekDay extends StatelessWidget {
     final today = day == args.today;
     final short = args.short;
     final events = eventsOn(args.events, day);
-    final header = InkWell(
+    return Container(
+      padding: short
+          ? const EdgeInsets.fromLTRB(4, 6, 4, 4)
+          : const EdgeInsets.fromLTRB(8, 12, 8, 8),
+      // Every day is a soft panel, so the week reads as a week even with
+      // little on it. Today stands up from the others.
+      decoration: BoxDecoration(
+        color: today ? args.paint.raised : args.paint.panel,
+        border: today ? args.paint.raisedBorder : null,
+        borderRadius: BorderRadius.circular(short ? 14 : 20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _WeekDayHeader(args: args, day: day),
+          if (events.isEmpty && !weekEmpty)
+            Padding(
+              padding: EdgeInsets.fromLTRB(short ? 4 : 6, short ? 2 : 6, 4, 0),
+              child: Text(
+                l10n(context).calendarNothingPlanned,
+                style: _mutedStyle(context, short ? 12 : 13),
+              ),
+            ),
+          Expanded(
+            child: ScrollConfiguration(
+              behavior: const ScrollBehavior().copyWith(scrollbars: false),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final e in events) ...[
+                      _WeekTile(args: args, event: e, day: day),
+                      SizedBox(height: short ? 4 : 6),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A day of the week's number, weekday and forecast. A tap opens the day.
+class _WeekDayHeader extends StatelessWidget {
+  const _WeekDayHeader({required this.args, required this.day});
+
+  final _ViewArgs args;
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = day == args.today;
+    final short = args.short;
+    return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () => args.onDay(day),
       child: Padding(
@@ -2268,48 +2452,6 @@ class _WeekDay extends StatelessWidget {
             );
           },
         ),
-      ),
-    );
-    return Container(
-      padding: short
-          ? const EdgeInsets.fromLTRB(4, 6, 4, 4)
-          : const EdgeInsets.fromLTRB(8, 12, 8, 8),
-      // Every day is a soft panel, so the week reads as a week even with
-      // little on it. Today stands up from the others.
-      decoration: BoxDecoration(
-        color: today ? args.paint.raised : args.paint.panel,
-        border: today ? args.paint.raisedBorder : null,
-        borderRadius: BorderRadius.circular(short ? 14 : 20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          header,
-          if (events.isEmpty && !weekEmpty)
-            Padding(
-              padding: EdgeInsets.fromLTRB(short ? 4 : 6, short ? 2 : 6, 4, 0),
-              child: Text(
-                l10n(context).calendarNothingPlanned,
-                style: _mutedStyle(context, short ? 12 : 13),
-              ),
-            ),
-          Expanded(
-            child: ScrollConfiguration(
-              behavior: const ScrollBehavior().copyWith(scrollbars: false),
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final e in events) ...[
-                      _WeekTile(args: args, event: e, day: day),
-                      SizedBox(height: short ? 4 : 6),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -2473,6 +2615,746 @@ DateTime _startOn(CalendarEvent e, DateTime? day) {
   return day;
 }
 
+/// The week over the hours: seven columns, each event placed and sized by
+/// its times, under an all-day row. Today's column stands on the raised
+/// surface and has the line at the current time.
+class _WeekHours extends StatelessWidget {
+  const _WeekHours({required this.args, this.onPanel});
+
+  final _ViewArgs args;
+
+  /// Brings the side panel back. Null while it shows, or without the room.
+  final VoidCallback? onPanel;
+
+  /// Between the columns, and from a column's edge to its events.
+  static const gap = 4.0;
+  static const _inset = 5.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final paint = args.paint;
+    final start = weekStart(args.anchor, args.firstWeekday);
+    final days = [for (var i = 0; i < 7; i++) addDays(start, i)];
+    final current = days.contains(args.today);
+    final allDay = <List<CalendarEvent>>[];
+    final timed = <List<CalendarEvent>>[];
+    // Other weeks open at 7, or earlier for an event that starts earlier,
+    // with a little above it so the hour's label shows whole. An event
+    // carried over from the day before does not count.
+    var opensAt = 6.75;
+    for (final day in days) {
+      final all = <CalendarEvent>[], hours = <CalendarEvent>[];
+      for (final e in eventsOn(args.events, day)) {
+        if (e.allDay || _coversDay(e, day)) {
+          all.add(e);
+        } else {
+          hours.add(e);
+          if (!e.start.isBefore(day)) {
+            opensAt = math.min(
+              opensAt,
+              e.start.hour + e.start.minute / 60 - .25,
+            );
+          }
+        }
+      }
+      allDay.add(all);
+      timed.add(hours);
+    }
+    final empty =
+        allDay.every((l) => l.isEmpty) && timed.every((l) => l.isEmpty);
+    DateTime? focus;
+    for (final day in days) {
+      focus ??= args.focusOn(day);
+    }
+    final label = _AllDayLabel.of(context, short: false);
+    Widget row(
+      Widget Function(int i) cell, {
+      CrossAxisAlignment align = CrossAxisAlignment.start,
+      Widget? lead,
+    }) => Row(
+      crossAxisAlignment: align,
+      children: [
+        SizedBox(width: label.width, child: lead),
+        for (var i = 0; i < 7; i++) ...[
+          if (i > 0) const SizedBox(width: gap),
+          Expanded(child: cell(i)),
+        ],
+      ],
+    );
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: row(
+            (i) => DecoratedBox(
+              decoration: BoxDecoration(
+                color: days[i] == args.today ? paint.raised : paint.panel,
+                border: days[i] == args.today ? paint.raisedBorder : null,
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+            align: CrossAxisAlignment.stretch,
+          ),
+        ),
+        // Clear of the columns' rounded ends.
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              row(
+                (i) => Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
+                  child: _WeekDayHeader(args: args, day: days[i]),
+                ),
+                lead: onPanel == null
+                    ? null
+                    : Align(
+                        alignment: AlignmentDirectional.topStart,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: IconButton(
+                            onPressed: onPanel,
+                            tooltip: s.calendarShowSidePanel,
+                            icon: const _SidePanelIcon(),
+                          ),
+                        ),
+                      ),
+              ),
+              // A day with many all-day events scrolls the row rather than
+              // push the hours off.
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: 32,
+                  maxHeight: 112,
+                ),
+                child: Stack(
+                  children: [
+                    SingleChildScrollView(
+                      child: row(
+                        (i) => Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: _inset,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (final e in allDay[i])
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: _Tile(
+                                    colors: paint.strongs(e.calendars),
+                                    radius: 9,
+                                    height: 28,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                    ),
+                                    lit: args.lit(e),
+                                    onTap: () => args.onEvent(e),
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        e.summary,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: _titleStyle(context, 13),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        lead: Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: label,
+                        ),
+                      ),
+                    ),
+                    // A week with nothing on it says so once, clear of the
+                    // hours, which still take a new event.
+                    if (empty)
+                      Positioned.fill(
+                        left: label.width,
+                        child: Center(
+                          child: Container(
+                            height: 28,
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainerHigh,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              child: Text(
+                                s.calendarNothingThisWeek,
+                                maxLines: 1,
+                                style: _mutedStyle(context, 13),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 4),
+              Expanded(
+                child: _Timeline(
+                  // A new ring scrolls to its event, so it gets a fresh
+                  // state.
+                  key: ValueKey((start, current, focus)),
+                  day: start,
+                  days: days,
+                  today: current,
+                  focus: focus,
+                  opensAt: opensAt,
+                  hourHeight: 50,
+                  labelWidth: label.width,
+                  inset: _inset,
+                  events: const [],
+                  lanes: timed,
+                  gap: gap,
+                  build: (e, day, size) => _TimelineTile(
+                    args: args,
+                    event: e,
+                    day: day,
+                    height: size.height,
+                    width: size.width,
+                  ),
+                  onSlot: args.onNew == null
+                      ? null
+                      : (_, start) => args.onNew!(start, null),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A panel on the left of a screen.
+class _SidePanelIcon extends StatelessWidget {
+  const _SidePanelIcon();
+
+  @override
+  Widget build(BuildContext context) => Transform.flip(
+    flipX: true,
+    child: const Icon(Icons.view_sidebar_outlined, size: 22),
+  );
+}
+
+/// Beside the week's hours: today, whatever week they show, a small month to
+/// pick a week from and a switch for each calendar.
+class _WeekPanel extends StatelessWidget {
+  const _WeekPanel({
+    required this.args,
+    required this.onCollapse,
+    required this.onNew,
+    required this.dense,
+  });
+
+  final _ViewArgs args;
+  final VoidCallback onCollapse;
+
+  /// Null when this kiosk takes no new events, or has the button in the
+  /// header.
+  final VoidCallback? onNew;
+
+  /// Closer together, for a panel a tablet tall.
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final paint = args.paint;
+    const side = 20.0;
+    final line = Divider(height: dense ? 13 : 29);
+    return Material(
+      color: paint.raised,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: paint.raisedBorder?.top ?? BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: EdgeFade(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  side,
+                  dense ? 4 : 12,
+                  side,
+                  dense ? 8 : 16,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            s.calendarToday.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: .8,
+                              color: scheme.secondary,
+                            ),
+                          ),
+                        ),
+                        // Its icon on the edge the text below ends at.
+                        Transform.translate(
+                          offset: const Offset(11, 0),
+                          child: IconButton(
+                            onPressed: onCollapse,
+                            tooltip: s.calendarHideSidePanel,
+                            color: scheme.onSurfaceVariant,
+                            icon: const _SidePanelIcon(),
+                          ),
+                        ),
+                      ],
+                    ),
+                    ..._today(context),
+                    line,
+                    _MiniMonth(args: args, dense: dense),
+                    line,
+                    ..._calendars(context),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (onNew != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(side, 4, side, 16),
+              child: OutlinedButton.icon(
+                onPressed: onNew,
+                icon: const Icon(Icons.add, size: 20),
+                label: Text(s.calendarNewEvent, maxLines: 1),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _today(BuildContext context) {
+    final s = l10n(context);
+    final now = DateTime.now();
+    final today = args.today;
+    final (:next, :theirs, :later, :allDay) = _todayEvents(args, now);
+    final forecast = args.forecast(today);
+    return [
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          DateFormat.EEEE().add_d().format(today),
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: dense ? 32 : 36,
+            fontWeight: FontWeight.w300,
+            height: 1.05,
+            letterSpacing: -.5,
+          ),
+        ),
+      ),
+      if (forecast != null || allDay.isNotEmpty) ...[
+        SizedBox(height: dense ? 6 : 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (forecast != null) _Forecast(forecast: forecast, size: 14.5),
+            for (final e in allDay)
+              _AllDayChip(args: args, event: e, height: 26),
+          ],
+        ),
+      ],
+      SizedBox(height: dense ? 8 : 14),
+      if (next != null) ...[
+        _Tile(
+          colors: args.paint.softs(next.calendars),
+          radius: 14,
+          padding: EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: dense ? 7 : 10,
+          ),
+          lit: args.lit(next),
+          onTap: () => args.onEvent(next),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                [
+                  theirs
+                      ? s.calendarUpNextFor(args.focus.leadName)
+                      : s.calendarUpNext,
+                  calendarStartsIn(context, next.start, now),
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _mutedStyle(context, 12.5),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                next.summary,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: _titleStyle(context, 17),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                [
+                  calendarWhen(context, next, on: today),
+                  if (next.location.isNotEmpty) next.location,
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _mutedStyle(context, 13.5),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+      ],
+      if (later.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Text(
+            s.calendarNothingElseToday,
+            style: _mutedStyle(context, 14),
+          ),
+        ),
+      for (final e in later)
+        InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => args.onEvent(e),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              children: [
+                _Dot(colors: args.paint.bases(e.calendars)),
+                const SizedBox(width: 10),
+                Text(
+                  calendarTime(context, e.start),
+                  style: _mutedStyle(context, 13.5),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    e.summary,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _titleStyle(context, 14.5),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+    ];
+  }
+
+  List<Widget> _calendars(BuildContext context) {
+    final s = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final cal = args.cal;
+    final hidden = cal.hidden.value;
+    final sources = cal.enabled;
+    return [
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              s.calendarFieldCalendars.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                letterSpacing: .8,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.fromLTRB(8, 0, 3, 0),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: sources.any((c) => hidden.contains(c.entity))
+                ? () => unawaited(cal.showOnly(null))
+                : null,
+            child: Text(s.calendarShowAll, maxLines: 1),
+          ),
+        ],
+      ),
+      for (final source in sources)
+        _CalendarSwitch(
+          args: args,
+          source: source,
+          height: dense ? 38 : 42,
+          on: !hidden.contains(source.entity),
+        ),
+    ];
+  }
+}
+
+/// One calendar in the side panel: a tap shows or hides it on this kiosk, a
+/// long press shows only it.
+class _CalendarSwitch extends StatelessWidget {
+  const _CalendarSwitch({
+    required this.args,
+    required this.source,
+    required this.height,
+    required this.on,
+  });
+
+  final _ViewArgs args;
+  final CalendarSource source;
+  final double height;
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final cal = args.cal;
+    final entity = source.entity;
+    final focused = on && args.focus.has(entity);
+    return Semantics(
+      toggled: on,
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => unawaited(cal.setHidden(entity, on)),
+        onLongPress: () => unawaited(cal.showOnly(entity)),
+        child: SizedBox(
+          height: height,
+          child: Row(
+            children: [
+              CalendarRing(
+                color: focused ? args.paint.base(entity) : null,
+                // Every name on the same line as the ringed ones.
+                reserve: !args.focus.isEmpty,
+                child: CalendarAvatar(
+                  container: args.container,
+                  entity: entity,
+                  paint: args.paint,
+                  muted: !on,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        source.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: on
+                              ? scheme.onSurface
+                              : scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    if (focused) ...[
+                      const SizedBox(width: 6),
+                      CalendarFaceIcon(color: scheme.onSurfaceVariant),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              // The row takes the tap.
+              ExcludeSemantics(
+                child: IgnorePointer(
+                  child: SizedBox(
+                    height: 27,
+                    child: FittedBox(
+                      child: Switch(
+                        value: on,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        onChanged: (_) {},
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A month to pick a week from, the shown week marked. Its arrows look at
+/// other months without leaving the week.
+class _MiniMonth extends StatefulWidget {
+  const _MiniMonth({required this.args, required this.dense});
+
+  final _ViewArgs args;
+  final bool dense;
+
+  @override
+  State<_MiniMonth> createState() => _MiniMonthState();
+}
+
+class _MiniMonthState extends State<_MiniMonth> {
+  late var _month = _monthOf(widget.args.anchor);
+
+  static DateTime _monthOf(DateTime day) => DateTime(day.year, day.month);
+
+  @override
+  void didUpdateWidget(_MiniMonth old) {
+    super.didUpdateWidget(old);
+    if (old.args.anchor != widget.args.anchor) {
+      _month = _monthOf(widget.args.anchor);
+    }
+  }
+
+  void _go(int step) =>
+      setState(() => _month = DateTime(_month.year, _month.month + step));
+
+  @override
+  Widget build(BuildContext context) {
+    final s = l10n(context);
+    final scheme = Theme.of(context).colorScheme;
+    final args = widget.args;
+    final first = monthGridStart(_month, args.firstWeekday);
+    final shown = weekStart(args.anchor, args.firstWeekday);
+    Widget arrow(IconData icon, String tooltip, int step) => IconButton(
+      icon: Icon(icon, size: 20),
+      tooltip: tooltip,
+      color: scheme.onSurfaceVariant,
+      constraints: const BoxConstraints.tightFor(width: 40, height: 36),
+      padding: EdgeInsets.zero,
+      style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      onPressed: () => _go(step),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                toBeginningOfSentenceCase(
+                  (_month.year == args.today.year
+                          ? DateFormat('LLLL')
+                          : DateFormat.yMMMM())
+                      .format(_month),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _titleStyle(context, 15),
+              ),
+            ),
+            arrow(Icons.chevron_left, s.calendarPrevious, -1),
+            arrow(Icons.chevron_right, s.calendarNext, 1),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            for (var i = 0; i < 7; i++)
+              Expanded(
+                child: Text(
+                  DateFormat.E().format(addDays(first, i)),
+                  maxLines: 1,
+                  softWrap: false,
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.fade,
+                  style: _mutedStyle(context, 11.5),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        for (var w = 0; w < monthGridWeeks(_month, args.firstWeekday); w++)
+          Container(
+            height: 28,
+            margin: EdgeInsets.symmetric(vertical: widget.dense ? 0 : 1),
+            decoration: addDays(first, w * 7) == shown
+                ? BoxDecoration(
+                    color: scheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(14),
+                  )
+                : null,
+            child: Row(
+              children: [
+                for (var d = 0; d < 7; d++)
+                  Expanded(
+                    child: _day(
+                      context,
+                      addDays(first, w * 7 + d),
+                      marked: addDays(first, w * 7) == shown,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _day(BuildContext context, DateTime day, {required bool marked}) {
+    final scheme = Theme.of(context).colorScheme;
+    final today = day == widget.args.today;
+    return Semantics(
+      button: true,
+      label: DateFormat.yMMMMd().format(day),
+      excludeSemantics: true,
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: () => widget.args.onSelect(day),
+        child: Center(
+          child: Container(
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: today
+                ? const BoxDecoration(color: _todayFill, shape: BoxShape.circle)
+                : null,
+            child: Text(
+              DateFormat.d().format(day),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: today ? FontWeight.w600 : FontWeight.w400,
+                color: today
+                    ? Colors.white
+                    : day.month == _month.month
+                    ? scheme.onSurface
+                    : marked
+                    ? scheme.onSurfaceVariant
+                    : scheme.outline,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // ── Day ───────────────────────────────────────────────────────────────────
 
 /// One lane per calendar with its avatar and name, an all-day row and the
@@ -2511,35 +3393,8 @@ class _DayLanes extends StatelessWidget {
     ];
     final short = args.short;
     final scheme = Theme.of(context).colorScheme;
-    // The all-day label wraps between words in the hours' gutter, and the
-    // gutter widens for a long word ("GANZTÄGIG") rather than cut it.
-    final allDayStyle = DefaultTextStyle.of(context).style.merge(
-      TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
-        letterSpacing: .6,
-        color: scheme.onSurfaceVariant,
-      ),
-    );
-    final allDayWords = l10n(
-      context,
-    ).calendarAllDay.toUpperCase().split(RegExp(r'\s+'));
-    var longest = 0.0;
-    for (final word in allDayWords) {
-      final painter = TextPainter(
-        text: TextSpan(text: word, style: allDayStyle),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      if (painter.width > longest) longest = painter.width;
-      painter.dispose();
-    }
-    final baseWidth = short ? 52.0 : 64.0;
-    final labelWidth = (longest + 8).ceilToDouble().clamp(
-      baseWidth,
-      baseWidth + 28,
-    );
+    final gutter = _AllDayLabel.of(context, short: short);
+    final labelWidth = gutter.width;
     final gap = short ? 6.0 : 8.0;
     Widget lanesRow(Widget Function(CalendarSource lane) cell) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2597,13 +3452,7 @@ class _DayLanes extends StatelessWidget {
               // taller instead of running into the hours.
               Padding(
                 padding: EdgeInsets.only(top: short ? 4 : 6),
-                child: SizedBox(
-                  width: labelWidth - 6,
-                  child: Text(
-                    allDayWords.join(' '),
-                    style: allDayStyle.copyWith(height: 1.2),
-                  ),
-                ),
+                child: gutter,
               ),
               lanesRow(
                 (lane) => Column(
@@ -2656,8 +3505,12 @@ class _DayLanes extends StatelessWidget {
                 ],
             ],
             gap: gap,
-            build: (e, height) =>
-                _TimelineTile(args: args, event: e, day: day, height: height),
+            build: (e, day, size) => _TimelineTile(
+              args: args,
+              event: e,
+              day: day,
+              height: size.height,
+            ),
             onSlot: args.onNew == null
                 ? null
                 : (lane, start) => args.onNew!(start, lanes[lane].entity),
@@ -2672,8 +3525,70 @@ class _DayLanes extends StatelessWidget {
   }
 }
 
+/// The hours' gutter at its narrowest on a tablet.
+const _hourGutter = 64.0;
+
+/// The all-day row's label in the hours' gutter. It wraps between words, and
+/// the gutter widens for a long word ("GANZTÄGIG") rather than cut it.
+class _AllDayLabel extends StatelessWidget {
+  const _AllDayLabel._(this.words, this.style, this.width);
+
+  factory _AllDayLabel.of(BuildContext context, {required bool short}) {
+    final style = DefaultTextStyle.of(context).style.merge(
+      TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        letterSpacing: .6,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    );
+    final words = l10n(
+      context,
+    ).calendarAllDay.toUpperCase().split(RegExp(r'\s+'));
+    var longest = 0.0;
+    for (final word in words) {
+      longest = math.max(longest, _lineWidth(context, word, style));
+    }
+    final base = short ? 52.0 : _hourGutter;
+    return _AllDayLabel._(
+      words,
+      style,
+      (longest + 8).ceilToDouble().clamp(base, base + 28),
+    );
+  }
+
+  final List<String> words;
+  final TextStyle style;
+
+  /// The whole gutter's width.
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width - 6,
+    child: Text(words.join(' '), style: style.copyWith(height: 1.2)),
+  );
+}
+
+/// How wide [text] is on one line.
+double _lineWidth(BuildContext context, String text, TextStyle style) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    maxLines: 1,
+  )..layout();
+  final width = painter.width;
+  painter.dispose();
+  return width;
+}
+
 /// The hours of one day with each lane's events placed on them, scrolled
-/// to now on today and to the first event on other days.
+/// to now on today and to the first event on other days. Or the hours of
+/// several days, one per lane ([days]).
 class _Timeline extends StatefulWidget {
   const _Timeline({
     super.key,
@@ -2686,6 +3601,9 @@ class _Timeline extends StatefulWidget {
     required this.lanes,
     required this.gap,
     required this.build,
+    this.days,
+    this.opensAt,
+    this.inset = 0,
     this.onSlot,
     this.slotLanes,
   });
@@ -2700,7 +3618,18 @@ class _Timeline extends StatefulWidget {
   final List<CalendarEvent> events;
   final List<List<CalendarEvent>> lanes;
   final double gap;
-  final Widget Function(CalendarEvent event, double height) build;
+  final Widget Function(CalendarEvent event, DateTime day, Size size) build;
+
+  /// Each lane's day, for a week. Every lane is [day] when null. The line at
+  /// the current time then stays on today's lane.
+  final List<DateTime>? days;
+
+  /// The hour to open at when it is neither [focus] nor now. Events that
+  /// load after it opened can move it, until someone scrolls.
+  final double? opensAt;
+
+  /// Kept clear on both sides of each lane's events.
+  final double inset;
 
   /// A tap on an empty hour drops a slot there, and a tap on the slot calls
   /// this with its lane and hour. Null when this kiosk takes no new events.
@@ -2721,6 +3650,11 @@ class _TimelineState extends State<_Timeline> {
   /// The slot a tap on an empty hour dropped.
   ({int lane, int hour})? _slot;
 
+  /// Someone scrolled the hours.
+  bool _scrolled = false;
+
+  DateTime _dayOf(int lane) => widget.days?[lane] ?? widget.day;
+
   @override
   void initState() {
     super.initState();
@@ -2731,8 +3665,12 @@ class _TimelineState extends State<_Timeline> {
       hour = focus.hour + focus.minute / 60 - 1.5;
     } else if (widget.today) {
       hour = now.hour + now.minute / 60 - 1.5;
+    } else if (widget.opensAt != null) {
+      hour = widget.opensAt!;
     } else if (widget.events.isNotEmpty) {
-      final first = widget.events.map((e) => _hourOf(e.start)).reduce(math.min);
+      final first = widget.events
+          .map((e) => _hourOf(e.start, widget.day))
+          .reduce(math.min);
       hour = first - .5;
     } else {
       hour = 7;
@@ -2748,15 +3686,34 @@ class _TimelineState extends State<_Timeline> {
   }
 
   @override
+  void didUpdateWidget(_Timeline old) {
+    super.didUpdateWidget(old);
+    final hour = widget.opensAt;
+    if (hour == null ||
+        hour == old.opensAt ||
+        _scrolled ||
+        widget.focus != null ||
+        widget.today) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.jumpTo(
+        (hour * widget.hourHeight).clamp(0, _scroll.position.maxScrollExtent),
+      );
+    });
+  }
+
+  @override
   void dispose() {
     _tick?.cancel();
     _scroll.dispose();
     super.dispose();
   }
 
-  double _hourOf(DateTime t) {
-    if (t.isBefore(widget.day)) return 0;
-    if (!t.isBefore(addDays(widget.day, 1))) return 24;
+  double _hourOf(DateTime t, DateTime day) {
+    if (t.isBefore(day)) return 0;
+    if (!t.isBefore(addDays(day, 1))) return 24;
     return t.hour + t.minute / 60;
   }
 
@@ -2777,58 +3734,83 @@ class _TimelineState extends State<_Timeline> {
           ),
         ),
     ];
-    return ScrollConfiguration(
-      behavior: const ScrollBehavior().copyWith(scrollbars: false),
-      child: SingleChildScrollView(
-        controller: _scroll,
-        child: SizedBox(
-          height: 24 * hh,
-          child: Stack(
-            children: [
-              for (var h = 1; h < 24; h++)
-                Positioned(
-                  top: h * hh,
+    final nowTop = (now.hour + now.minute / 60) * hh - 1;
+    final nowLine = IgnorePointer(
+      child: Row(
+        children: [
+          Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: scheme.error,
+              shape: BoxShape.circle,
+            ),
+          ),
+          Expanded(child: Container(height: 2, color: scheme.error)),
+        ],
+      ),
+    );
+    final todayLane = widget.days?.indexOf(dateOnly(now)) ?? -1;
+    return NotificationListener<ScrollStartNotification>(
+      onNotification: (n) {
+        if (n.dragDetails != null) _scrolled = true;
+        return false;
+      },
+      child: ScrollConfiguration(
+        behavior: const ScrollBehavior().copyWith(scrollbars: false),
+        child: SingleChildScrollView(
+          controller: _scroll,
+          child: SizedBox(
+            height: 24 * hh,
+            child: Stack(
+              children: [
+                for (var h = 1; h < 24; h++)
+                  Positioned(
+                    top: h * hh,
+                    left: widget.labelWidth,
+                    right: 0,
+                    child: Divider(height: 1, color: scheme.outlineVariant),
+                  ),
+                ...labels,
+                Positioned.fill(
                   left: widget.labelWidth,
-                  right: 0,
-                  child: Divider(height: 1, color: scheme.outlineVariant),
-                ),
-              ...labels,
-              Positioned.fill(
-                left: widget.labelWidth,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < widget.lanes.length; i++) ...[
-                      if (i > 0) SizedBox(width: widget.gap),
-                      Expanded(child: _lane(i)),
-                    ],
-                  ],
-                ),
-              ),
-              if (widget.today)
-                Positioned(
-                  top: (now.hour + now.minute / 60) * hh - 1,
-                  left: widget.labelWidth - 6,
-                  right: 0,
-                  child: IgnorePointer(
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(
-                            color: scheme.error,
-                            shape: BoxShape.circle,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < widget.lanes.length; i++) ...[
+                        if (i > 0) SizedBox(width: widget.gap),
+                        Expanded(
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Positioned.fill(
+                                left: widget.inset,
+                                right: widget.inset,
+                                child: _lane(i),
+                              ),
+                              if (i == todayLane)
+                                Positioned(
+                                  top: nowTop,
+                                  left: -6,
+                                  right: 0,
+                                  child: nowLine,
+                                ),
+                            ],
                           ),
                         ),
-                        Expanded(
-                          child: Container(height: 2, color: scheme.error),
-                        ),
                       ],
-                    ),
+                    ],
                   ),
                 ),
-            ],
+                if (widget.today && widget.days == null)
+                  Positioned(
+                    top: nowTop,
+                    left: widget.labelWidth - 6,
+                    right: 0,
+                    child: nowLine,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -2840,6 +3822,7 @@ class _TimelineState extends State<_Timeline> {
       final hh = widget.hourHeight;
       final onSlot = (widget.slotLanes?[lane] ?? true) ? widget.onSlot : null;
       final slot = _slot;
+      final day = _dayOf(lane);
       return Stack(
         children: [
           // Under the events, so a tap on one still opens it.
@@ -2857,16 +3840,17 @@ class _TimelineState extends State<_Timeline> {
             ),
           for (final placed in layoutColumns(widget.lanes[lane]))
             () {
-              final top = _hourOf(placed.event.start) * hh + 1;
-              final bottom = _hourOf(placed.event.end) * hh - 2;
+              final top = _hourOf(placed.event.start, day) * hh + 1;
+              final bottom = _hourOf(placed.event.end, day) * hh - 2;
               final height = math.max(bottom - top, 22.0);
-              final width = box.maxWidth / placed.columns;
+              final column = box.maxWidth / placed.columns;
+              final width = column - (placed.columns > 1 ? 2 : 0);
               return Positioned(
                 top: top,
-                left: placed.column * width,
-                width: width - (placed.columns > 1 ? 2 : 0),
+                left: placed.column * column,
+                width: width,
                 height: height,
-                child: widget.build(placed.event, height),
+                child: widget.build(placed.event, day, Size(width, height)),
               );
             }(),
           if (onSlot != null && slot != null && slot.lane == lane)
@@ -2879,8 +3863,10 @@ class _TimelineState extends State<_Timeline> {
                 radius: hh < 40 ? 9 : 12,
                 onTap: () {
                   setState(() => _slot = null);
-                  final d = widget.day;
-                  onSlot(lane, DateTime(d.year, d.month, d.day, slot.hour));
+                  onSlot(
+                    lane,
+                    DateTime(day.year, day.month, day.day, slot.hour),
+                  );
                 },
               ),
             ),
@@ -2896,6 +3882,7 @@ class _TimelineTile extends StatelessWidget {
     required this.event,
     required this.day,
     required this.height,
+    this.width,
   });
 
   final _ViewArgs args;
@@ -2903,16 +3890,44 @@ class _TimelineTile extends StatelessWidget {
   final DateTime day;
   final double height;
 
+  /// A week's narrow column, given its width: the title takes the lines its
+  /// height leaves, and the start stands alone when both times do not fit.
+  /// Null for Day's wide lanes.
+  final double? width;
+
   @override
   Widget build(BuildContext context) {
     // Room for the time under the title.
     final tall = height >= 46;
+    final width = this.width;
+    final side = width == null || width >= 120
+        ? (tall ? 10.0 : 9.0)
+        : width >= 70
+        ? 8.0
+        : 5.0;
+    final titleStyle = _titleStyle(
+      context,
+      args.short || (width != null && width < 120) ? 13 : 14,
+    );
+    final timeStyle = _mutedStyle(context, 12);
+    var time = tall ? calendarWhen(context, event, on: day) : '';
+    var lines = 1;
+    if (tall && width != null) {
+      final room = width - side * 2;
+      if (_lineWidth(context, time, timeStyle) > room) {
+        time = calendarTime(context, _startOn(event, day), short: true);
+      }
+      final fit = (height - 28) ~/ (titleStyle.fontSize! * 1.25);
+      if (fit > 1 && _wordsFit(context, event.summary, titleStyle, room)) {
+        lines = math.min(fit, 3);
+      }
+    }
     return _Tile(
       colors: args.paint.softs(event.calendars),
       radius: args.short ? 9 : 12,
       padding: tall
-          ? const EdgeInsets.fromLTRB(10, 6, 10, 4)
-          : const EdgeInsets.symmetric(horizontal: 9),
+          ? EdgeInsets.fromLTRB(side, 6, side, 4)
+          : EdgeInsets.symmetric(horizontal: side),
       lit: args.lit(event),
       onTap: () => args.onEvent(event),
       child: Column(
@@ -2923,16 +3938,16 @@ class _TimelineTile extends StatelessWidget {
         children: [
           Text(
             event.summary,
-            maxLines: 1,
+            maxLines: lines,
             overflow: TextOverflow.ellipsis,
-            style: _titleStyle(context, args.short ? 13 : 14),
+            style: titleStyle,
           ),
           if (tall)
             Text(
-              calendarWhen(context, event, on: day),
+              time,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: _mutedStyle(context, 12),
+              style: timeStyle,
             ),
         ],
       ),
@@ -3354,6 +4369,71 @@ class _Schedule extends StatelessWidget {
   }
 }
 
+/// What is left of today and its all-day events, for the Today panels.
+({
+  CalendarEvent? next,
+  bool theirs,
+  List<CalendarEvent> later,
+  List<CalendarEvent> allDay,
+})
+_todayEvents(_ViewArgs args, DateTime now) {
+  final today = dateOnly(now);
+  final coming = upNext(args.events, now);
+  // The person at the kiosk's next event when they have one left today,
+  // the household's otherwise.
+  final lead = args.focus.lead;
+  final theirs = lead == null || args.focus.leadName.isEmpty
+      ? null
+      : coming.where((e) => e.calendars.contains(lead)).firstOrNull;
+  final next = theirs ?? coming.firstOrNull;
+  return (
+    next: next,
+    theirs: theirs != null,
+    later: [
+      for (final e in coming)
+        if (!identical(e, next)) e,
+    ],
+    allDay: [
+      for (final e in eventsOn(args.events, today))
+        if (e.allDay || _coversDay(e, today)) e,
+    ],
+  );
+}
+
+/// One of today's all-day events under the date, as wide as its title.
+class _AllDayChip extends StatelessWidget {
+  const _AllDayChip({
+    required this.args,
+    required this.event,
+    required this.height,
+  });
+
+  final _ViewArgs args;
+  final CalendarEvent event;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => IntrinsicWidth(
+    child: _Tile(
+      colors: args.paint.strongs(event.calendars),
+      radius: 9,
+      height: height,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      lit: args.lit(event),
+      onTap: () => args.onEvent(event),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          event.summary,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _titleStyle(context, height < 30 ? 13 : 14),
+        ),
+      ),
+    ),
+  );
+}
+
 class _TodayPanel extends StatelessWidget {
   const _TodayPanel({required this.args});
 
@@ -3366,22 +4446,7 @@ class _TodayPanel extends StatelessWidget {
     final short = args.short;
     final now = DateTime.now();
     final today = args.today;
-    final coming = upNext(args.events, now);
-    // The person at the kiosk's next event when they have one left today,
-    // the household's otherwise.
-    final lead = args.focus.lead;
-    final theirs = lead == null || args.focus.leadName.isEmpty
-        ? null
-        : coming.where((e) => e.calendars.contains(lead)).firstOrNull;
-    final next = theirs ?? (coming.isEmpty ? null : coming.first);
-    final later = [
-      for (final e in coming)
-        if (!identical(e, next)) e,
-    ];
-    final allDay = [
-      for (final e in eventsOn(args.events, today))
-        if (e.allDay || _coversDay(e, today)) e,
-    ];
+    final (:next, :theirs, :later, :allDay) = _todayEvents(args, now);
     final forecast = args.forecast(today);
     return _PanelBody(
       paint: args.paint,
@@ -3425,25 +4490,7 @@ class _TodayPanel extends StatelessWidget {
             runSpacing: 6,
             children: [
               for (final e in allDay)
-                IntrinsicWidth(
-                  child: _Tile(
-                    colors: args.paint.strongs(e.calendars),
-                    radius: 9,
-                    height: short ? 26 : 30,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    lit: args.lit(e),
-                    onTap: () => args.onEvent(e),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        e.summary,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _titleStyle(context, short ? 13 : 14),
-                      ),
-                    ),
-                  ),
-                ),
+                _AllDayChip(args: args, event: e, height: short ? 26 : 30),
             ],
           ),
         ],
@@ -3465,7 +4512,7 @@ class _TodayPanel extends StatelessWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        (theirs != null
+                        (theirs
                                 ? s.calendarUpNextFor(args.focus.leadName)
                                 : s.calendarUpNext)
                             .toUpperCase(),
@@ -4080,8 +5127,12 @@ class _PhoneDay extends StatelessWidget {
             events: timed,
             lanes: [timed],
             gap: 0,
-            build: (e, height) =>
-                _TimelineTile(args: args, event: e, day: day, height: height),
+            build: (e, day, size) => _TimelineTile(
+              args: args,
+              event: e,
+              day: day,
+              height: size.height,
+            ),
             onSlot: args.onNew == null
                 ? null
                 : (_, start) => args.onNew!(start, null),

@@ -240,6 +240,11 @@ class CalendarManager extends Manager implements CalendarStore {
   final _subs = <StreamSubscription<Object?>>[];
   final _windows = <Object, (DateTime, DateTime)>{};
   final _byCalendar = <String, List<CalendarEvent>>{};
+
+  /// Each calendar's answers so far, by span. They replace what
+  /// [_byCalendar] has once every span answered, so a screen that moves on
+  /// keeps its events until the new ones are all there.
+  final _answers = <String, Map<int, List<CalendarEvent>>>{};
   final _unsubscribe = <Future<void> Function()>[];
   Future<void> Function()? _weatherUnsubscribe;
   String _subscribedKey = '';
@@ -252,8 +257,9 @@ class CalendarManager extends Manager implements CalendarStore {
   Timer? _check;
   Timer? _poll;
   Timer? _close;
-  DateTime? _from;
-  DateTime? _to;
+
+  /// The spans subscribed to, in order and clear of each other.
+  List<(DateTime, DateTime)> _spans = const [];
 
   @override
   String get name => 'calendar';
@@ -378,8 +384,10 @@ class CalendarManager extends Manager implements CalendarStore {
 
   // ── What the screens draw ─────────────────────────────────────────────
 
-  /// [holder] draws the days from [from] up to [to]. Keeps a subscription
-  /// running that covers every holder's span.
+  /// [holder] draws the days from [from] up to [to]. Keeps subscriptions
+  /// running that cover every holder's span. Spans that touch share one.
+  /// Spans apart get one each, so a week next year beside today does not
+  /// load the year between them.
   void watch(Object holder, DateTime from, DateTime to) {
     final current = _windows[holder];
     if (current != null && current.$1 == from && current.$2 == to) return;
@@ -401,6 +409,21 @@ class CalendarManager extends Manager implements CalendarStore {
       next.remove(entity);
     }
     // At once, so the chip answers the tap before the setting echoes back.
+    hidden.value = next;
+    await _settings.set(defs.calendarHidden, jsonEncode(next.toList()));
+  }
+
+  /// Show only [entity] of the calendars on this kiosk, or all of them
+  /// when null. A calendar the active user does not see keeps its choice.
+  Future<void> showOnly(String? entity) async {
+    final next = {...hidden.value};
+    for (final c in enabled) {
+      if (entity == null || c.entity == entity) {
+        next.remove(c.entity);
+      } else {
+        next.add(c.entity);
+      }
+    }
     hidden.value = next;
     await _settings.set(defs.calendarHidden, jsonEncode(next.toList()));
   }
@@ -594,15 +617,19 @@ class CalendarManager extends Manager implements CalendarStore {
     });
   }
 
-  /// The span every holder needs, or null when none needs any.
-  (DateTime, DateTime)? get _wanted {
-    if (_windows.isEmpty) return null;
-    var from = _windows.values.first.$1, to = _windows.values.first.$2;
-    for (final (a, b) in _windows.values) {
-      if (a.isBefore(from)) from = a;
-      if (b.isAfter(to)) to = b;
+  /// The spans the holders need, in order, those that touch as one.
+  List<(DateTime, DateTime)> get _wanted {
+    final windows = [..._windows.values]..sort((a, b) => a.$1.compareTo(b.$1));
+    final spans = <(DateTime, DateTime)>[];
+    for (final (from, to) in windows) {
+      if (spans.isNotEmpty && !from.isAfter(spans.last.$2)) {
+        final last = spans.last;
+        if (to.isAfter(last.$2)) spans.last = (last.$1, to);
+      } else {
+        spans.add((from, to));
+      }
     }
-    return (from, to);
+    return spans;
   }
 
   Future<void> _sync() async {
@@ -611,7 +638,7 @@ class CalendarManager extends Manager implements CalendarStore {
       do {
         _syncAgain = false;
         final wanted = _wanted;
-        if (wanted == null) {
+        if (wanted.isEmpty) {
           _letGo();
           continue;
         }
@@ -621,11 +648,9 @@ class CalendarManager extends Manager implements CalendarStore {
           for (final c in enabled) c.entity,
           _settings.get(defs.calendarWeatherEntity),
         ].join(',');
-        final covered =
-            _from != null &&
-            _to != null &&
-            !wanted.$1.isBefore(_from!) &&
-            !wanted.$2.isAfter(_to!);
+        final covered = wanted.every(
+          (w) => _spans.any((s) => !w.$1.isBefore(s.$1) && !w.$2.isAfter(s.$2)),
+        );
         final force = _forceNext;
         _forceNext = false;
         if (covered &&
@@ -635,7 +660,7 @@ class CalendarManager extends Manager implements CalendarStore {
             snapshot.value.link != CalendarLink.idle) {
           continue;
         }
-        await _subscribe(wanted.$1, wanted.$2, key);
+        await _subscribe(wanted, key);
       } while (_syncAgain);
     } finally {
       _syncing = false;
@@ -652,7 +677,7 @@ class CalendarManager extends Manager implements CalendarStore {
     _generation++;
     unawaited(_unsubscribeAll());
     _subscribedKey = '';
-    _from = _to = null;
+    _spans = const [];
     if (snapshot.value.link != CalendarLink.idle) {
       snapshot.value = snapshot.value.copyWith(link: CalendarLink.idle);
     }
@@ -673,31 +698,33 @@ class CalendarManager extends Manager implements CalendarStore {
     await weather?.call();
   }
 
-  Future<void> _subscribe(DateTime from, DateTime to, String key) async {
+  Future<void> _subscribe(List<(DateTime, DateTime)> spans, String key) async {
     final generation = ++_generation;
     _poll?.cancel();
     _poll = null;
     await _unsubscribeAll();
     final cals = enabled;
     _byCalendar.removeWhere((id, _) => !cals.any((c) => c.entity == id));
-    _from = from;
-    _to = to;
+    _answers.clear();
+    _spans = spans;
     _subscribedKey = key;
     var link = CalendarLink.live;
     if (!_polled) {
       for (final c in cals) {
         try {
-          final end = await _socket.subscribe({
-            'type': 'calendar/event/subscribe',
-            'entity_id': c.entity,
-            'start': from.toUtc().toIso8601String(),
-            'end': to.toUtc().toIso8601String(),
-          }, (event) => _onEvents(generation, c.entity, event['events']));
-          if (generation != _generation) {
-            await end();
-            return;
+          for (final (i, (from, to)) in spans.indexed) {
+            final end = await _socket.subscribe({
+              'type': 'calendar/event/subscribe',
+              'entity_id': c.entity,
+              'start': from.toUtc().toIso8601String(),
+              'end': to.toUtc().toIso8601String(),
+            }, (event) => _onEvents(generation, c.entity, i, event['events']));
+            if (generation != _generation) {
+              await end();
+              return;
+            }
+            _unsubscribe.add(end);
           }
-          _unsubscribe.add(end);
         } catch (e) {
           if (generation != _generation) return;
           final text = '$e'.toLowerCase();
@@ -731,8 +758,8 @@ class CalendarManager extends Manager implements CalendarStore {
     }
     snapshot.value = snapshot.value.copyWith(
       link: link,
-      from: from,
-      to: to,
+      from: spans.first.$1,
+      to: spans.last.$2,
       events: _merged(),
     );
     if (link != CalendarLink.offline) {
@@ -755,44 +782,54 @@ class CalendarManager extends Manager implements CalendarStore {
     if (dropped) _requestSync(force: true);
   }
 
-  void _onEvents(int generation, String calendar, Object? raw) {
+  void _onEvents(int generation, String calendar, int span, Object? raw) {
     if (generation != _generation) return;
-    _byCalendar[calendar] = [
+    final answers = _answers[calendar] ??= {};
+    answers[span] = [
       if (raw is List)
         for (final item in raw) ?parseHaEvent(item, calendar),
+    ];
+    if (answers.length < _spans.length) return;
+    // An event in two spans comes twice. Merging folds it into one.
+    _byCalendar[calendar] = [
+      for (var i = 0; i < _spans.length; i++) ...answers[i]!,
     ];
     _publish();
   }
 
   Future<bool> _fetch(int generation) async {
     final cals = enabled;
-    if (cals.isEmpty || _from == null || _to == null) return true;
+    final spans = _spans;
+    if (cals.isEmpty || spans.isEmpty) return true;
     try {
-      final result = await _socket.request({
-        'type': 'call_service',
-        'domain': 'calendar',
-        'service': 'get_events',
-        'target': {
-          'entity_id': [for (final c in cals) c.entity],
-        },
-        'service_data': {
-          'start_date_time': _from!.toUtc().toIso8601String(),
-          'end_date_time': _to!.toUtc().toIso8601String(),
-        },
-        'return_response': true,
-      }, timeout: const Duration(seconds: 20));
-      if (generation != _generation) return false;
-      final response = result is Map ? result['response'] : null;
-      if (response is Map) {
+      final found = <String, List<CalendarEvent>>{};
+      for (final (from, to) in spans) {
+        final result = await _socket.request({
+          'type': 'call_service',
+          'domain': 'calendar',
+          'service': 'get_events',
+          'target': {
+            'entity_id': [for (final c in cals) c.entity],
+          },
+          'service_data': {
+            'start_date_time': from.toUtc().toIso8601String(),
+            'end_date_time': to.toUtc().toIso8601String(),
+          },
+          'return_response': true,
+        }, timeout: const Duration(seconds: 20));
+        if (generation != _generation) return false;
+        final response = result is Map ? result['response'] : null;
+        if (response is! Map) continue;
         for (final c in cals) {
           final entry = response[c.entity];
           final list = entry is Map ? entry['events'] : null;
-          _byCalendar[c.entity] = [
+          (found[c.entity] ??= []).addAll([
             if (list is List)
               for (final item in list) ?parseHaEvent(item, c.entity),
-          ];
+          ]);
         }
       }
+      _byCalendar.addAll(found);
       _publish(link: CalendarLink.polled);
       return true;
     } catch (e) {

@@ -275,6 +275,10 @@ class UiStrings {
   String get calendarNothingElseToday => _msg('calendarNothingElseToday');
   String get calendarNothingPlanned => _msg('calendarNothingPlanned');
   String get calendarNothingThisWeek => _msg('calendarNothingThisWeek');
+  String calendarWeekNumber(String number) => _fmt('calendarWeekNumber', <String, String>{'number': number});
+  String get calendarShowSidePanel => _msg('calendarShowSidePanel');
+  String get calendarHideSidePanel => _msg('calendarHideSidePanel');
+  String get calendarShowAll => _msg('calendarShowAll');
   String get calendarEmptyTitle => _msg('calendarEmptyTitle');
   String get calendarEmptyHint => _msg('calendarEmptyHint');
   String calendarOffline(String time) => _fmt('calendarOffline', <String, String>{'time': time});
