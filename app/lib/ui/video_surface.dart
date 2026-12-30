@@ -32,9 +32,11 @@
 /// imported through Flutter's ImageReader texture.
 library;
 
+import 'package:flutter/widgets.dart';
 import 'package:video_player/video_player.dart';
 
 import '../managers/device/device_details.dart';
+import 'ui_scale.dart' show UiScaleExempt;
 
 /// Options for a muted video that plays alongside other sound, like a
 /// screensaver slide (issue #924). The plugin's default asks Android for
@@ -109,5 +111,85 @@ Future<VideoPlayerController> openVideo(
       await second.dispose();
       rethrow;
     }
+  }
+}
+
+/// Fits a [VideoPlayer] of [size] into its box with [fit] (issue #2248).
+///
+/// A texture player is laid out at [size] and scaled by a [FittedBox]. A
+/// platform view player is backed by an Android `SurfaceView`, which takes
+/// the unscaled layout size of its render box, so laying a 1080p or 4K
+/// stream out at its pixel dimensions creates an oversized `SurfaceView`
+/// behind a small card. For [VideoViewType.platformView] the player is
+/// carved out of `UiScaler` and laid out directly at its fitted on-screen
+/// size, clipped when [fit] overflows the slot.
+class FittedVideoPlayer extends StatelessWidget {
+  const FittedVideoPlayer({
+    super.key,
+    required this.controller,
+    required this.size,
+    this.fit = BoxFit.contain,
+    this.alignment = Alignment.center,
+  });
+
+  final VideoPlayerController controller;
+  final Size size;
+  final BoxFit fit;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final source = size.width > 0 && size.height > 0
+        ? size
+        : const Size(16, 9);
+    Widget scaled() => FittedBox(
+      fit: fit,
+      alignment: alignment,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(
+        width: source.width,
+        height: source.height,
+        child: VideoPlayer(controller),
+      ),
+    );
+    if (controller.viewType != VideoViewType.platformView) return scaled();
+    return UiScaleExempt(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (!constraints.hasBoundedWidth ||
+              !constraints.hasBoundedHeight ||
+              constraints.maxWidth <= 0 ||
+              constraints.maxHeight <= 0) {
+            return scaled();
+          }
+          final slot = constraints.biggest;
+          final sizes = applyBoxFit(fit, source, slot);
+          final target = sizes.source.width > 0 && sizes.source.height > 0
+              ? Size(
+                  source.width * sizes.destination.width / sizes.source.width,
+                  source.height *
+                      sizes.destination.height /
+                      sizes.source.height,
+                )
+              : slot;
+          Widget player = SizedBox.fromSize(
+            size: slot,
+            child: OverflowBox(
+              alignment: alignment,
+              minWidth: target.width,
+              maxWidth: target.width,
+              minHeight: target.height,
+              maxHeight: target.height,
+              child: VideoPlayer(controller),
+            ),
+          );
+          if (target.width > slot.width + 0.01 ||
+              target.height > slot.height + 0.01) {
+            player = ClipRect(child: player);
+          }
+          return player;
+        },
+      ),
+    );
   }
 }

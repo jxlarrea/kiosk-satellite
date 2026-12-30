@@ -1,13 +1,16 @@
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/event_bus.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/dlna/dlna_manager.dart';
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
+import 'package:kiosk_satellite/ui/ui_scale.dart';
 import 'package:kiosk_satellite/ui/video_surface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 /// Issue #374: a MediaTek AVC decoder that cannot allocate buffers against
 /// Flutter's texture surface, and what the player does about it.
@@ -194,17 +197,225 @@ void main() {
       );
     });
   });
+
+  // Issue #2248: a platform view player must be laid out at its fitted
+  // on-screen size rather than the video's raw pixel dimensions.
+  group('FittedVideoPlayer', () {
+    late VideoPlayerPlatform originalPlatform;
+    late _TestVideoPlatform platform;
+
+    setUp(() {
+      originalPlatform = VideoPlayerPlatform.instance;
+      platform = _TestVideoPlatform();
+      VideoPlayerPlatform.instance = platform;
+    });
+
+    tearDown(() {
+      VideoPlayerPlatform.instance = originalPlatform;
+    });
+
+    VideoPlayerController opened(VideoViewType viewType, Size size) =>
+        FakeVideoController(viewType: viewType, size: size);
+
+    testWidgets('keeps FittedBox scaling for a texture player', (tester) async {
+      final controller = opened(
+        VideoViewType.textureView,
+        const Size(1920, 1080),
+      );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: 576,
+              height: 324,
+              child: FittedVideoPlayer(
+                controller: controller,
+                size: controller.value.size,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(VideoPlayer)), const Size(1920, 1080));
+      expect(
+        find.ancestor(
+          of: find.byType(VideoPlayer),
+          matching: find.byType(FittedBox),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('lays a platform view player out at its fitted card size', (
+      tester,
+    ) async {
+      final controller = opened(
+        VideoViewType.platformView,
+        const Size(1920, 1080),
+      );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: 576,
+              height: 324,
+              child: FittedVideoPlayer(
+                controller: controller,
+                size: controller.value.size,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+        ),
+      );
+      final size = tester.getSize(find.byType(VideoPlayer));
+      expect(size.width, closeTo(576, 0.01));
+      expect(size.height, closeTo(324, 0.01));
+    });
+
+    testWidgets('crops a covering platform view when aspect ratios differ', (
+      tester,
+    ) async {
+      final controller = opened(
+        VideoViewType.platformView,
+        const Size(960, 720),
+      );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: 576,
+              height: 324,
+              child: FittedVideoPlayer(
+                controller: controller,
+                size: controller.value.size,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+        ),
+      );
+      final size = tester.getSize(find.byType(VideoPlayer));
+      expect(size.width, closeTo(576, 0.01));
+      expect(size.height, closeTo(432, 0.01));
+      expect(
+        find.ancestor(
+          of: find.byType(VideoPlayer),
+          matching: find.byType(ClipRect),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('letters a contained platform view without clipping', (
+      tester,
+    ) async {
+      final controller = opened(
+        VideoViewType.platformView,
+        const Size(960, 720),
+      );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: 576,
+              height: 324,
+              child: FittedVideoPlayer(
+                controller: controller,
+                size: controller.value.size,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+        ),
+      );
+      final size = tester.getSize(find.byType(VideoPlayer));
+      expect(size.width, closeTo(432, 0.01));
+      expect(size.height, closeTo(324, 0.01));
+      expect(
+        find.ancestor(
+          of: find.byType(VideoPlayer),
+          matching: find.byType(ClipRect),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('carves a platform view out of UiScaler', (tester) async {
+      final controller = opened(
+        VideoViewType.platformView,
+        const Size(1920, 1080),
+      );
+      // With Scale UI at 75%, a 768x432 scaled box occupies 576x324 true
+      // on-screen logical pixels.
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(size: Size(960, 480)),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: UiScaler(
+              scale: 0.75,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 768,
+                  height: 432,
+                  child: FittedVideoPlayer(
+                    controller: controller,
+                    size: controller.value.size,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final size = tester.getSize(find.byType(VideoPlayer));
+      expect(size.width, closeTo(576, 0.01));
+      expect(size.height, closeTo(324, 0.01));
+    });
+  });
+}
+
+class _TestVideoPlatform extends VideoPlayerPlatform {
+  @override
+  Future<void> init() async {}
+
+  @override
+  Widget buildViewWithOptions(VideoViewOptions options) =>
+      const SizedBox.expand();
 }
 
 /// A controller that never touches the platform: [initialize] either
 /// succeeds or throws whatever [failure] says, which is all openVideo
 /// looks at.
 class FakeVideoController extends VideoPlayerController {
-  FakeVideoController({this.failure})
-    : super.networkUrl(Uri.parse('http://example.invalid/v.mp4'));
+  FakeVideoController({
+    this.failure,
+    super.viewType = VideoViewType.textureView,
+    Size size = Size.zero,
+  }) : super.networkUrl(Uri.parse('http://example.invalid/v.mp4')) {
+    if (size != Size.zero) {
+      value = VideoPlayerValue(
+        duration: const Duration(seconds: 10),
+        size: size,
+        isInitialized: true,
+      );
+    }
+  }
 
   final String? failure;
   bool disposed = false;
+
+  @override
+  int get playerId =>
+      value.isInitialized ? 1 : VideoPlayerController.kUninitializedPlayerId;
 
   @override
   Future<void> initialize() async {

@@ -4728,14 +4728,10 @@ Widget _videoSlide(VideoPlayerController video, String fill, Size screen) {
     );
   }
   return SizedBox.expand(
-    child: FittedBox(
+    child: FittedVideoPlayer(
+      controller: video,
+      size: v.size,
       fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(
-        width: v.size.width,
-        height: v.size.height,
-        child: VideoPlayer(video),
-      ),
     ),
   );
 }

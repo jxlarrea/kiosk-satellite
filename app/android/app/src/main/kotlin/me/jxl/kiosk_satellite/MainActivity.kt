@@ -91,6 +91,12 @@ class MainActivity : FlutterActivity() {
     ): PlatformPlugin? =
         SystemBarsPlatformPlugin(this, flutterEngine.platformChannel, this)
 
+    override fun setContentView(view: View?) {
+        super.setContentView(
+            if (view is FlutterView) PlatformViewRegions(this, view) else view,
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // The home-launcher crash fuse (issue #219): a kiosk that cannot
         // boot while it IS the home app must give HOME back to the OEM

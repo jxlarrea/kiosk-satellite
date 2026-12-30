@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart' show RTCVideoValue;
-import 'package:video_player/video_player.dart';
 
+import '../video_surface.dart';
 import 'camera_stream.dart';
 
 /// The moving picture of a [CameraStream], fitted to its box with [fit]:
@@ -43,10 +43,10 @@ class CameraStreamPicture extends StatelessWidget {
     }
     final video = stream.video;
     if (video != null && video.value.isInitialized) {
-      final size = video.value.size;
-      return _fitted(
-        size.width > 0 ? size : const Size(16, 9),
-        VideoPlayer(video),
+      return FittedVideoPlayer(
+        controller: video,
+        size: video.value.size,
+        fit: fit,
       );
     }
     final mjpeg = stream.mjpeg;

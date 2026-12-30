@@ -408,14 +408,10 @@ class _CameraCardState extends State<CameraCard> {
       );
     } else if (video != null && video.value.isInitialized) {
       moving = RepaintBoundary(
-        child: FittedBox(
+        child: FittedVideoPlayer(
+          controller: video,
+          size: video.value.size,
           fit: fit,
-          clipBehavior: Clip.hardEdge,
-          child: SizedBox(
-            width: video.value.size.width,
-            height: video.value.size.height,
-            child: VideoPlayer(video),
-          ),
         ),
       );
     } else {
