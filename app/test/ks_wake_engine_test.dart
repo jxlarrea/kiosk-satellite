@@ -25,7 +25,7 @@ void main() {
   test('buildWakeConfig resolves KS-Wake curated models and stop word', () {
     final cfg = buildWakeConfig(
       engine: WakeWordEngineType.ksWake,
-      activeIds: const ['alexa', 'hey_jarvis', 'ok_nabu'],
+      activeIds: const ['hey_jarvis', 'hey_mycroft', 'ok_nova', 'alexa'],
       sensitivity: 'very',
       fineTune: 5,
       stopFineTune: -5,
@@ -33,10 +33,10 @@ void main() {
       stopWord: true,
     );
     expect(cfg.engine, WakeWordEngineType.ksWake);
-    expect(cfg.models.map((m) => m.id).toList(), ['alexa', 'ok_nabu']);
+    expect(cfg.models.map((m) => m.id).toList(), ['hey_jarvis', 'ok_nova']);
     expect(
       cfg.models.first.manifestUrl,
-      'asset:///assets/wake_words/ks_wake/alexa.kswake',
+      'asset:///assets/wake_words/ks_wake/hey_jarvis.kswake',
     );
     expect(cfg.models.first.thresholdOffset, closeTo(-0.21, 1e-9));
     expect(cfg.models.first.playbackConfidenceScale, isNull);
@@ -99,7 +99,7 @@ void main() {
 
       final cfg = buildWakeConfig(
         engine: WakeWordEngineType.ksWake,
-        activeIds: const ['ok_nabu', 'alexa'],
+        activeIds: const ['hey_jarvis', 'ok_nova'],
         sensitivity: 'moderately',
         noiseGate: false,
         stopWord: true,
@@ -116,8 +116,8 @@ void main() {
       expect(engine.running, isTrue);
       expect(engine.supportsStopWord, isTrue);
       expect(engine.wakeEndIsAligned, isTrue);
-      expect(engine.modelPrecision('ok_nabu'), 'int8');
-      expect(engine.modelPrecision('alexa'), 'int8');
+      expect(engine.modelPrecision('hey_jarvis'), 'int8');
+      expect(engine.modelPrecision('ok_nova'), 'int8');
       expect(engine.modelPrecision('ok_stop'), 'int8');
 
       final initMsg = await readySent.future;
@@ -135,14 +135,14 @@ void main() {
 
       toEngine!.send({
         'type': WakeMsg.detection,
-        'id': 'alexa',
-        'wakeWord': 'Alexa',
+        'id': 'hey_jarvis',
+        'wakeWord': 'Hey Jarvis',
         'wakeEndSample': 1600,
         'score': 0.994,
-        'threshold': 0.985,
+        'threshold': 0.888,
       });
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(detected, ['alexa']);
+      expect(detected, ['hey_jarvis']);
 
       var streamedSamples = 0;
       await engine.startAudioStream((pcm, preRoll) {

@@ -23,7 +23,7 @@ const voiceEngines = <String, WakeWordEngineType>{
 /// Bundled model ids per engine, in the order the wake word selects offer
 /// them. The stop classifiers are not wake words and are listed apart.
 const bundledWakeWords = <WakeWordEngineType, List<String>>{
-  WakeWordEngineType.ksWake: ['ok_nabu', 'alexa'],
+  WakeWordEngineType.ksWake: ['ok_nabu', 'hey_jarvis', 'alexa', 'ok_nova'],
   WakeWordEngineType.vsWakeWord: [
     'ok_nabu',
     'hey_jarvis',
