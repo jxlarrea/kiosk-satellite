@@ -4283,12 +4283,7 @@ class UiStrings {
   String get nativeDashboardsTemplateExtraSmallHint => _msg('nativeDashboardsTemplateExtraSmallHint');
   String get nativeDashboardsIntro => _msg('nativeDashboardsIntro');
   String get nativeDashboardsNameStep => _msg('nativeDashboardsNameStep');
-  String get nativeDashboardsAfterCreating => _msg('nativeDashboardsAfterCreating');
-  String get nativeDashboardsSetDefaultCheck => _msg('nativeDashboardsSetDefaultCheck');
   String get nativeDashboardsEditCheck => _msg('nativeDashboardsEditCheck');
-  String get nativeDashboardsSetAsDefault => _msg('nativeDashboardsSetAsDefault');
-  String nativeDashboardsDefaultSet(String name) => _fmt('nativeDashboardsDefaultSet', <String, String>{'name': name});
-  String get nativeDashboardsCompassFull => _msg('nativeDashboardsCompassFull');
   String get nativeDashboardsOpenedTitle => _msg('nativeDashboardsOpenedTitle');
   String nativeDashboardsKioskEditing(String name) => _fmt('nativeDashboardsKioskEditing', <String, String>{'name': name});
   String nativeDashboardsOpenedText(String name) => _fmt('nativeDashboardsOpenedText', <String, String>{'name': name});

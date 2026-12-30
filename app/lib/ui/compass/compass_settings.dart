@@ -568,9 +568,21 @@ class _CompassViewDialogState extends State<_CompassViewDialog> {
   AppContainer get c => widget.container;
 
   String? _kind;
-  late String _path = widget.replacing?.isDashboard == true
-      ? widget.replacing!.path
-      : '';
+  late String _path = _defaultDashboardPath();
+
+  String _defaultDashboardPath() {
+    if (widget.replacing?.isDashboard == true) {
+      return widget.replacing!.path;
+    }
+    if (_home.isNotEmpty ||
+        !c.settings.get(defs.startUrl).trim().startsWith('ks:')) {
+      return '';
+    }
+    final first = DashboardCatalog.current.value
+        ?.where((d) => !d.native)
+        .firstOrNull;
+    return first?.pathOf(first.views.firstOrNull) ?? '';
+  }
   late String _camera = widget.replacing?.kind == 'camera'
       ? widget.replacing!.id
       : (compassCameraViews(c).where((v) => v.isDefault).firstOrNull?.id ??

@@ -219,8 +219,10 @@ class CompassController {
   CompassLayout _readLayout() {
     // A native start dashboard (a ks://dashboard start URL) is the view
     // that stands for the start dashboard.
-    final native = nativeDashboardPath(c.effectiveStartUrl);
     final hasPersonal = c.users.activeUser.value.dashboard.trim().isNotEmpty;
+    final native = nativeDashboardPath(
+      hasPersonal ? c.effectiveStartUrl : c.settings.get(defs.startUrl),
+    );
     final stored = CompassLayout.decode(
       c.settings.get(defs.navCompassLayout),
     ).withPersonalDashboard(
@@ -508,7 +510,6 @@ class CompassController {
     c.homeAssistant.compassNavigate = showPage;
     c.compassCloseToCenter = closeToCenter;
     c.compassCloseOverlays = closeOverlays;
-    c.compassShowView = showView;
     c.onNativePluginViewPointerDown = markNativeViewTouch;
     c.plugins.onNativeViewTouchHint = pageTouched;
     for (final l in _watched) {
@@ -611,7 +612,6 @@ class CompassController {
     captureOverride = null;
     if (c.compassCloseToCenter == closeToCenter) c.compassCloseToCenter = null;
     if (c.compassCloseOverlays == closeOverlays) c.compassCloseOverlays = null;
-    if (c.compassShowView == showView) c.compassShowView = null;
     if (c.onNativePluginViewPointerDown == markNativeViewTouch) {
       c.onNativePluginViewPointerDown = null;
     }
@@ -682,19 +682,18 @@ class CompassController {
     if (c.users.canAdminister) return true;
     final perms = c.users.activeRole.permissions;
     if (!c.users.canAccessOtherDashboards) {
+      final homeUrl = c.effectiveRoleDashboardUrl;
       if (view.kind == 'native_dashboard') {
         return c.users.allowsNativeDashboardPath(
           view.path,
-          effectiveStartUrl: c.effectiveStartUrl,
+          effectiveStartUrl: homeUrl,
         );
       }
       if (view.kind == 'dashboard') {
         return c.users.allowsHaViewPath(
-          view.path,
-          effectiveStartUrl: c.effectiveStartUrl,
-          effectiveHomeViewPath: c.homeAssistant.viewPathOfUrl(
-            c.effectiveStartUrl,
-          ),
+          view.path.isEmpty ? homePath : view.path,
+          effectiveStartUrl: homeUrl,
+          effectiveHomeViewPath: c.homeAssistant.viewPathOfUrl(homeUrl),
         );
       }
     }
@@ -1003,18 +1002,6 @@ class CompassController {
     shotsCleared.value++;
     final run = animateSlot;
     await (run != null ? run(target) : show(target));
-  }
-
-  /// Shows [view] wherever the layout holds it, read again first, as a
-  /// layout just written may not have reached [start]'s listener yet.
-  /// False when the layout does not hold it.
-  Future<bool> showView(CompassView view) async {
-    _layout = _readLayout();
-    final slot = _layout.slotOf(view);
-    if (slot == null) return false;
-    _syncViewFlags();
-    await show(slot);
-    return true;
   }
 
   /// The view in hand closed by hand, its close button or back, on a side

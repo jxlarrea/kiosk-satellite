@@ -29,6 +29,7 @@ import '../device/screen_capture.dart';
 import '../device/webview_freeze.dart';
 import '../device/webview_recovery.dart';
 import '../home_assistant/custom_pages.dart';
+import '../kiosk/kiosk_link.dart';
 import '../sendspin/music_assistant_api.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
@@ -201,6 +202,10 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
     return override.isNotEmpty ? override : _settings.get(defs.startUrl);
   }
 
+  /// Optional handler invoked on `loadStartUrl` when no dashboard view is
+  /// configured in the Compass layout and no WebView page is in use.
+  Future<bool> Function()? onLoadStartWithoutDashboard;
+
   /// The access token the dashboard signs in with, when it is the active
   /// user's own; supplied by the composition root like [startUrlOverride].
   String Function()? haTokenOverride;
@@ -208,11 +213,14 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
   /// The page the dashboard WebView starts on. A native start dashboard
   /// (a `ks://dashboard` start URL) draws itself, so the page, kept for a
   /// Compass dashboard view, view rotation, the Home Assistant Dashboard
-  /// screensaver or Voice Satellite, opens on Home Assistant's default
-  /// dashboard. A WebView cannot load a `ks://` link.
+  /// screensaver or Voice Satellite, opens on the stored web start URL when
+  /// one exists or on Home Assistant's default dashboard otherwise. A
+  /// WebView cannot load a `ks://` link.
   String get pageStartUrl {
     final start = startUrl;
     if (!isNativeDashboardLink(start)) return start;
+    final stored = _settings.get(defs.startUrl).trim();
+    if (stored.isNotEmpty && !isNativeDashboardLink(stored)) return stored;
     final ha = Uri.tryParse(_settings.get(defs.haUrl).trim());
     if (ha == null || !(ha.isScheme('http') || ha.isScheme('https'))) {
       return '';
@@ -461,7 +469,9 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
     });
     bus.on<SettingChanged>().listen((e) {
       // The start page is one of the allow list's exemptions.
-      if (e.key == defs.browserUrlFilter.key || e.key == defs.startUrl.key) {
+      if (e.key == defs.browserUrlFilter.key ||
+          e.key == defs.startUrl.key ||
+          e.key == defs.navCompassLayout.key) {
         unawaited(_applyUrlFilter());
       }
     });
@@ -733,6 +743,16 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
               'dashboard (discussion #110). Unlike reload, this leaves '
               'whatever page is currently shown.',
           handler: (_) async {
+            final link = kioskLinkAction(startUrl);
+            if (link?['type'] == 'native_dashboard') {
+              return commands.execute('openNativeDashboard', {
+                'path': link!['path'],
+                if (link['view'] is String) 'view': link['view'],
+              });
+            }
+            if (await onLoadStartWithoutDashboard?.call() == true) {
+              return const CommandResult.ok();
+            }
             final target = pageStartUrl;
             if (target.isEmpty) {
               return const CommandResult.fail('no Start URL configured');

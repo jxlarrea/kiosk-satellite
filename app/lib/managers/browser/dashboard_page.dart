@@ -67,8 +67,7 @@ bool dashboardPageNeeded(
     settings.get(defs.navCompassLayout),
   ).withPersonalDashboard(
     nativePath: nativeDashboardPath(effectiveStart),
-    hasPersonalObjectOverride:
-        start.isNotEmpty && start != defaultStart.trim(),
+    hasPersonalObjectOverride: start.isNotEmpty,
   );
   if (layout.dashboards.isNotEmpty) return true;
   if (rotationHasSlots(settings)) return true;

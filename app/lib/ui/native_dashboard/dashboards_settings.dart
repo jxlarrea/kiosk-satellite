@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 
@@ -152,10 +151,6 @@ class NativeDashboardsPanel extends StatelessWidget {
             tooltip: MaterialLocalizations.of(context).showMenuTooltip,
             onSelected: (action) => _act(context, d, action),
             itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'default',
-                child: Text(l.nativeDashboardsSetAsDefault),
-              ),
               PopupMenuItem(
                 value: 'link',
                 child: Text(l.nativeDashboardsCopyLink),
@@ -447,36 +442,6 @@ class NativeDashboardsPanel extends StatelessWidget {
         );
       }
     }
-    if (plan.setDefault && context.mounted) {
-      final d = c.nativeDashboards.byPath('${data['path']}');
-      if (d != null) await _setDefault(context, d);
-    }
-  }
-
-  /// Makes [d] the dashboard the kiosk shows, and shows it: out of
-  /// Settings, as the dashboard is what this was for.
-  Future<void> _setDefault(BuildContext context, NativeDashboard d) async {
-    final l = l10n(context);
-    final r = await c.commands.execute('setDefaultNativeDashboard', {
-      'path': d.path,
-    });
-    if (!context.mounted) return;
-    if (!r.ok) {
-      showToast(
-        context,
-        title: r.error == 'compass_full'
-            ? l.nativeDashboardsCompassFull
-            : dashboardErrorText(
-                context,
-                r.error,
-                c.nativeDashboards.fleetLeader ?? '',
-              ),
-        kind: ToastKind.error,
-      );
-      return;
-    }
-    showToast(context, title: l.nativeDashboardsDefaultSet(d.title));
-    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   /// Says why a command failed, when it did.
@@ -504,8 +469,6 @@ class NativeDashboardsPanel extends StatelessWidget {
         await _export(context, d);
       case 'replace':
         await _importFile(context, into: d);
-      case 'default':
-        await _setDefault(context, d);
       case 'edit':
         // The fleet's dashboards change only while its leader answers.
         final why = await c.nativeDashboards.whyReadOnly();
@@ -615,14 +578,13 @@ class NativeDashboardsPanel extends StatelessWidget {
   }
 }
 
-/// What Start from template's wizard settles: the template, the name and
-/// whether the new dashboard becomes the default.
-typedef TemplatePlan = ({String template, String name, bool setDefault});
+/// What Start from template's wizard settles: the template and the name.
+typedef TemplatePlan = ({String template, String name});
 
-/// Start from template as one dialog in three steps: choose a template,
-/// name the dashboard, then what to do once it is made. Mirrored in the
-/// remote admin (native_dashboards.js, templateWizard), which also offers
-/// to open the new dashboard in its editor.
+/// Start from template as one dialog in two steps: choose a template and
+/// name the dashboard. Mirrored in the remote admin (native_dashboards.js,
+/// templateWizard), which also offers to open the new dashboard in its
+/// editor.
 class TemplateWizard extends StatefulWidget {
   const TemplateWizard({super.key, required this.choices});
 
@@ -636,7 +598,6 @@ class _TemplateWizardState extends State<TemplateWizard> {
   int _step = 0;
   String? _template;
   final _name = TextEditingController();
-  bool _setDefault = true;
 
   @override
   void dispose() {
@@ -646,20 +607,18 @@ class _TemplateWizardState extends State<TemplateWizard> {
 
   bool get _ready => switch (_step) {
     0 => _template != null,
-    1 => _name.text.trim().isNotEmpty,
-    _ => true,
+    _ => _name.text.trim().isNotEmpty,
   };
 
   void _next() {
     if (!_ready) return;
-    if (_step < 2) {
+    if (_step < 1) {
       setState(() => _step++);
       return;
     }
     Navigator.of(context).pop((
       template: _template!,
       name: _name.text.trim(),
-      setDefault: _setDefault,
     ));
   }
 
@@ -671,8 +630,7 @@ class _TemplateWizardState extends State<TemplateWizard> {
     final choices = widget.choices;
     final title = switch (_step) {
       0 => l.nativeDashboardsChooseTemplate,
-      1 => l.nativeDashboardsNameStep,
-      _ => l.nativeDashboardsAfterCreating,
+      _ => l.nativeDashboardsNameStep,
     };
     final Widget body = switch (_step) {
       0 => ListView(
@@ -705,7 +663,7 @@ class _TemplateWizardState extends State<TemplateWizard> {
           ],
         ],
       ),
-      1 => Padding(
+      _ => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: TextField(
           controller: _name,
@@ -715,20 +673,13 @@ class _TemplateWizardState extends State<TemplateWizard> {
           onSubmitted: (_) => _next(),
         ),
       ),
-      _ => CheckboxListTile(
-        value: _setDefault,
-        onChanged: (v) => setState(() => _setDefault = v ?? false),
-        title: Text(l.nativeDashboardsSetDefaultCheck),
-        controlAffinity: ListTileControlAffinity.leading,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-      ),
     };
     return AlertDialog(
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l.faceEnrollStepOf('${_step + 1}', '3'),
+            l.faceEnrollStepOf('${_step + 1}', '2'),
             style: theme.textTheme.labelMedium?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
@@ -749,7 +700,7 @@ class _TemplateWizardState extends State<TemplateWizard> {
         if (_step > 0)
           FilledButton(
             onPressed: _ready ? _next : null,
-            child: Text(_step < 2 ? l.commonNext : l.nativeDashboardsCreate),
+            child: Text(l.nativeDashboardsCreate),
           ),
       ],
     );

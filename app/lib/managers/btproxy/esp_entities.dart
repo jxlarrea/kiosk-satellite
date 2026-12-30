@@ -15,6 +15,7 @@ import '../../core/logging.dart';
 import '../device/ip_addresses.dart';
 import '../intercom/intercom_sensors.dart';
 import '../kiosk/kiosk_link.dart';
+import '../navigation/compass_layout.dart';
 import 'dashboard_views.dart';
 import '../home_assistant/custom_pages.dart';
 import 'interaction_stamp.dart';
@@ -3063,8 +3064,8 @@ class EspEntitySurface {
     if (e.key == defs.cameraEnabled.key || e.key == defs.motionSensor.key) {
       _sendMotionState();
     }
-    if (e.key == defs.startUrl.key) {
-      _sendDefaultDashboard();
+    if (e.key == defs.startUrl.key || e.key == defs.navCompassLayout.key) {
+      unawaited(_sendDefaultDashboard());
       return;
     }
     if (e.key == defs.haCustomPages.key) {
@@ -3969,34 +3970,78 @@ class EspEntitySurface {
     return const [];
   }
 
-  /// The Default dashboard select's state: the option the start URL points
-  /// at, a bare dashboard URL reading as its first view like the view
+  String _effectiveDefaultDashboardUrl() {
+    final base = _haBaseUrl();
+    final layout = CompassLayout.decode(
+      _settings.get(defs.navCompassLayout),
+    );
+    for (final slot in layout.slots) {
+      final view = layout.viewAt(slot);
+      if (view == null) continue;
+      if (view.isNative) return 'ks://dashboard/${view.path}';
+      if (view.isDashboard) {
+        if (view.path.isEmpty) return _settings.get(defs.startUrl);
+        if (isExternalCustomPagePath(view.path)) {
+          return viewPathUrl('', view.path);
+        }
+        return base.isNotEmpty
+            ? viewPathUrl(base, view.path)
+            : _settings.get(defs.startUrl);
+      }
+    }
+    return _settings.get(defs.startUrl);
+  }
+
+  /// The Default dashboard select's state: the option the home dashboard
+  /// points at, a bare dashboard URL reading as its first view like the view
   /// select does. Nothing is sent for a start URL outside the list (a
   /// page on another host), which leaves the select on unknown rather
   /// than claiming a dashboard the kiosk does not open.
   Future<void> _sendDefaultDashboard() async {
     final match = matchDashboardView(
-      _settings.get(defs.startUrl),
+      _effectiveDefaultDashboardUrl(),
       _dashboardViews,
     );
     if (match != null) await _send('default_dashboard', match);
   }
 
-  /// Writes the start URL for a view path, and only that: the page stays
-  /// where it is, and the new default is what the next restart, crash
-  /// recovery or Go to dashboard press lands on. The Dashboard view select
-  /// is the one that moves the page. The Home Assistant base URL is the
-  /// origin, since the device's picker stores that origin too, whatever
-  /// host the page itself is served from.
+  /// Writes the start URL for a view path (and updates an explicit Compass
+  /// center dashboard when one is stored): the page stays where it is and
+  /// the new default is what the next restart, crash recovery or Go to
+  /// dashboard press lands on. The Dashboard view select is the one that
+  /// moves the page.
   Future<void> _setDefaultDashboard(String path) async {
     if (!_dashboardViews.contains(path)) {
       log.warn('esphome', 'default_dashboard: unknown option $path');
       return;
     }
     final base = _haBaseUrl();
-    if (base.isEmpty) {
+    if (base.isEmpty && !path.startsWith('ks:')) {
       log.warn('esphome', 'default_dashboard: no Home Assistant URL');
       return;
+    }
+    final rawLayout = _settings.get(defs.navCompassLayout).trim();
+    if (rawLayout.isNotEmpty) {
+      final layout = CompassLayout.decode(rawLayout);
+      final center = layout.center;
+      if (center.isNative || (center.isDashboard && center.path.isNotEmpty)) {
+        final link = kioskLinkAction(path);
+        final nextCenter = link?['type'] == 'native_dashboard'
+            ? CompassView('native_dashboard', path: '${link!['path']}')
+            : CompassView('dashboard', path: path);
+        final next = CompassLayout(
+          center: nextCenter,
+          up: [for (final v in layout.up) if (v != nextCenter) v],
+          right: [for (final v in layout.right) if (v != nextCenter) v],
+          down: [for (final v in layout.down) if (v != nextCenter) v],
+          left: [for (final v in layout.left) if (v != nextCenter) v],
+        );
+        await _settings.setFromJson(
+          defs.navCompassLayout.key,
+          next.encode(),
+          source: 'esphome',
+        );
+      }
     }
     await _settings.set(
       defs.startUrl,

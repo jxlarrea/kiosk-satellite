@@ -1048,7 +1048,8 @@ class HomeAssistantManager extends Manager {
   /// The start URL's navigation path ("url_path/view-route"), or null when
   /// it carries none (a bare origin has no view to soft-navigate to).
   /// Public: the settings UIs show it as the return target.
-  String? homeViewPath() => viewPathOfUrl(_settings.get(defs.startUrl));
+  String? homeViewPath() =>
+      viewPathOfUrl(startUrlOverride?.call() ?? _settings.get(defs.startUrl));
 
   /// The navigation path of [start], or null when [start] is empty, a
   /// native dashboard link or a bare origin with no view path.

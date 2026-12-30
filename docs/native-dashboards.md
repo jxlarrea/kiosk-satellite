@@ -8,11 +8,10 @@ Manage them under **Settings > Native Dashboards** on the kiosk or on the **Nati
 
 **New dashboard** asks for a name and makes an empty dashboard with one view.
 
-**Start from template** builds a whole dashboard from your Home Assistant entities in three steps:
+**Start from template** builds a whole dashboard from your Home Assistant entities in two steps:
 
 1. **Choose a template.** Built-in templates are listed first, then those that [plugins](#plugins) bring, each with the name of its plugin.
-2. **Name the dashboard.**
-3. **After creating the dashboard:** check **Set as default dashboard** to make it the one the kiosk shows (see [Set as default](#set-as-default)). In the remote admin, **Edit dashboard** also opens it in the editor.
+2. **Name the dashboard.** In the remote admin, check **Edit dashboard** to open the new dashboard straight in the editor.
 
 | Template | Made for |
 | --- | --- |
@@ -30,13 +29,9 @@ A template made for a plugin's skin offers to switch **Skin** to it once the das
 
 - Tap a dashboard in the list on the kiosk to open it. In the remote admin, a click opens it on the kiosk and a message confirms it, in case you are away from the screen.
 - **Copy link** in a dashboard's menu copies its link, such as `ks://dashboard/home`. Point any dashboard button or Home Assistant link at it to open the dashboard. `ks://dashboard/home/lights` opens its `lights` view. See [Dashboard Links](dashboard-links.md).
-- Native dashboards are listed under **Native dashboards** in the dashboard picker, so one can be the **Default dashboard** or a view in the Compass layout. See [Navigation](navigation.md).
+- Native dashboards are listed under **Native dashboards** in the dashboard picker and in **Settings > Navigation**, so you can place them in the center or on any side of the [Compass](navigation.md) layout.
 
 A dashboard opened over a Home Assistant page has a close button in its top right corner, and back closes it too. To leave the button out, see [Dashboard settings](#dashboard-settings).
-
-### Set as default
-
-**Set as default** in a dashboard's menu makes it the dashboard the kiosk shows: it replaces the native dashboard in the [Compass](navigation.md) layout (or replaces the Home Assistant dashboard if there is none or takes a free spot) and opens right away. If the layout has no free spot, remove a view from it first.
 
 ## The dashboard menu
 
@@ -44,7 +39,6 @@ The pencil beside a dashboard opens the editor where you are: on the kiosk's scr
 
 | Item | What it does |
 | --- | --- |
-| Set as default | See [Set as default](#set-as-default). |
 | Edit on the kiosk | Remote admin only. Opens the editor on the kiosk's own screen. |
 | Copy link | Copies the dashboard's `ks://dashboard/` link. |
 | Export as file | Saves the dashboard as a file. See [Sharing a dashboard](#sharing-a-dashboard). |

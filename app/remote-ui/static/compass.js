@@ -427,7 +427,15 @@ function pickView({ title, confirm, layout, replacing = null }) {
       loadPluginViews().then(() => { pluginView = startPluginView(); paint(); });
     }
     let kind = replacing ? replacing.kind : null;
-    let path = replacing?.kind === 'dashboard' ? replacing.path : '';
+    const defaultHaPath = () => {
+      if (replacing?.kind === 'dashboard') return replacing.path;
+      const start = typeof setting === 'function' ? String(setting('browser.start_url') || '').trim() : '';
+      if ((typeof homePath === 'function' && homePath()) || !start.startsWith('ks:')) return '';
+      const first = (typeof cachedDashboards === 'function' ? cachedDashboards() : []).find((d) => !d.native);
+      const v = first?.views?.[0];
+      return first ? (v?.route ? `${first.url_path}/${v.route}` : first.url_path || '') : '';
+    };
+    let path = defaultHaPath();
     // The native dashboard: the one replaced while the kiosk still has it.
     // Otherwise the first not placed yet. One that is gone is not in the
     // list, so the list would show another one and the gone one would be

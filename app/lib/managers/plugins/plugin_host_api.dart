@@ -1874,7 +1874,9 @@ class PluginHostApi {
     UrlChanged _ => ('browser.state', {}),
     PageChanged _ => ('browser.state', {}),
     SettingChanged e
-        when e.key == defs.haUrl.key || e.key == defs.startUrl.key =>
+        when e.key == defs.haUrl.key ||
+            e.key == defs.startUrl.key ||
+            e.key == defs.navCompassLayout.key =>
       ('browser.state', {}),
     SendspinPlayerChanged e => ('sendspin.player', e.player),
     ScreensaverStateChanged e => ('screensaver.state', {'active': e.active}),

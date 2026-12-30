@@ -352,6 +352,7 @@ class UserManager extends Manager {
     if (!rolePermissionsEnforced || activeRole.permissions.admin) return true;
     if (!activeRole.permissions.dashboards) return false;
     if (activeRole.permissions.otherDashboards) return true;
+    if (effectiveStartUrl.trim().isEmpty) return false;
     if (_nativeDashboardSlug(effectiveStartUrl) != null) return false;
     final target = _normalizeViewPath(viewPath);
     if (target.isEmpty) return true;

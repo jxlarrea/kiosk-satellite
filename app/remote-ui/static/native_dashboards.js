@@ -93,17 +93,16 @@ function askName(title, initial, confirm) {
 }
 
 // Start from template, the device's TemplateWizard: choose a template
-// among [choices] ({id, name, description, preview, plugin}), name the
-// dashboard, then what to do once it is made. Resolves to {template, name,
-// setDefault, edit}, or null when cancelled.
+// among [choices] ({id, name, description, preview, plugin}) and name the
+// dashboard. Resolves to {template, name, edit}, or null when cancelled.
 function templateWizard(choices) {
   return new Promise((resolve) => {
     const shell = modalShell({ title: '', width: 560, onDismiss: () => done(null) });
     const done = (v) => { shell.close(); resolve(v); };
-    const st = { step: 0, template: null, name: '', setDefault: true, edit: true };
+    const st = { step: 0, template: null, name: '', edit: true };
     const head = (title) => {
       shell.head.replaceChildren(
-        el('div', 'nd-wizard-step', t('faceEnrollStepOf', { step: String(st.step + 1), total: '3' })),
+        el('div', 'nd-wizard-step', t('faceEnrollStepOf', { step: String(st.step + 1), total: '2' })),
         document.createTextNode(title));
     };
     const go = (step) => { st.step = step; paint(); };
@@ -143,57 +142,34 @@ function templateWizard(choices) {
         shell.foot.append(button(t('commonCancel'), 'btn-text', () => done(null)));
         return;
       }
-      if (st.step === 1) {
-        head(t('nativeDashboardsNameStep'));
-        const field = el('input', 'nd-input');
-        field.type = 'text';
-        field.value = st.name;
-        field.placeholder = t('calendarEditName');
-        field.setAttribute('aria-label', t('calendarEditName'));
-        shell.body.appendChild(field);
-        const next = button(t('commonNext'), 'btn-primary', () => { if (st.name) go(2); });
-        const sync = () => { st.name = field.value.trim(); next.disabled = !st.name; };
-        field.addEventListener('input', sync);
-        field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && st.name) go(2); });
-        sync();
-        shell.foot.append(button(t('commonBack'), 'btn-text', () => go(0)), next);
-        setTimeout(() => field.focus(), 0);
-        return;
-      }
-      head(t('nativeDashboardsAfterCreating'));
-      const check = (label, key) => {
-        const row = el('label', 'row nd-check');
-        const box = el('input');
-        box.type = 'checkbox';
-        box.checked = st[key];
-        box.addEventListener('change', () => { st[key] = box.checked; });
-        const info = el('div', 'info');
-        info.appendChild(el('div', 'name', label));
-        row.append(box, info);
-        return row;
+      head(t('nativeDashboardsNameStep'));
+      const field = el('input', 'nd-input');
+      field.type = 'text';
+      field.value = st.name;
+      field.placeholder = t('calendarEditName');
+      field.setAttribute('aria-label', t('calendarEditName'));
+      const row = el('label', 'row nd-check');
+      const box = el('input');
+      box.type = 'checkbox';
+      box.checked = st.edit;
+      box.addEventListener('change', () => { st.edit = box.checked; });
+      const info = el('div', 'info');
+      info.appendChild(el('div', 'name', t('nativeDashboardsEditCheck')));
+      row.append(box, info);
+      shell.body.append(field, row);
+      const finish = () => {
+        if (st.name) done({ template: st.template, name: st.name, edit: st.edit });
       };
-      shell.body.append(check(t('nativeDashboardsSetDefaultCheck'), 'setDefault'),
-        check(t('nativeDashboardsEditCheck'), 'edit'));
-      shell.foot.append(button(t('commonBack'), 'btn-text', () => go(1)),
-        button(t('nativeDashboardsCreate'), 'btn-primary', () => done({
-          template: st.template, name: st.name, setDefault: st.setDefault, edit: st.edit,
-        })));
+      const create = button(t('nativeDashboardsCreate'), 'btn-primary', finish);
+      const sync = () => { st.name = field.value.trim(); create.disabled = !st.name; };
+      field.addEventListener('input', sync);
+      field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && st.name) finish(); });
+      sync();
+      shell.foot.append(button(t('commonBack'), 'btn-text', () => go(0)), create);
+      setTimeout(() => field.focus(), 0);
     }
     paint();
   });
-}
-
-// Makes [d] the dashboard the kiosk shows, and shows it there.
-async function setDefault(d) {
-  const r = await cmd('setDefaultNativeDashboard', { path: d.path });
-  if (r?.ok) {
-    showToast({ title: t('nativeDashboardsDefaultSet', { name: d.title }), kind: 'success' });
-  } else if (r?.error === 'compass_full') {
-    showToast({ title: t('nativeDashboardsCompassFull'), kind: 'error' });
-  } else {
-    failed(r, d.leader);
-  }
-  return !!r?.ok;
 }
 
 // Says why a command failed, when it did.
@@ -336,9 +312,6 @@ async function act(d, action, repaint) {
       });
       break;
     }
-    case 'default':
-      await setDefault(d);
-      break;
     // The editor here, over the page, with the kiosk drawing the view.
     case 'edit':
       await openDashboardEditor(d);
@@ -445,7 +418,6 @@ export function renderDashboardList(root) {
       const more = button('', 'icon-btn nd-more', (e) => {
         e.stopPropagation();
         showMenu(more, [
-          [t('nativeDashboardsSetAsDefault'), () => act(d, 'default', paint)],
           [t('nativeDashboardsEditOnKiosk'), () => act(d, 'editKiosk', paint)],
           [t('nativeDashboardsCopyLink'), () => act(d, 'link', paint)],
           [t('nativeDashboardsExport'), () => act(d, 'export', paint)],
@@ -493,7 +465,6 @@ export function renderDashboardList(root) {
       // The skin the template is made for, when another one is worn.
       await offerSkin(r.data);
       const made = { id: r.data.id, path: r.data.path, title: plan.name, leader };
-      if (plan.setDefault) await setDefault(made);
       paint();
       if (plan.edit) await openDashboardEditor(made);
     });

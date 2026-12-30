@@ -5,6 +5,7 @@ import 'package:kiosk_satellite/l10n/generated/ui_strings.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_builder.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
+import 'package:kiosk_satellite/ui/native_dashboard/dashboards_settings.dart';
 import 'package:kiosk_satellite/ui/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -139,8 +140,16 @@ void main() {
     }
     expect(find.text('ks://dashboard/hall · 1 view'), findsOneWidget);
     expect(find.text('ks://dashboard/office · 1 view'), findsOneWidget);
-    // The start dashboard is Classic navigation's: no tag here.
+    // The start dashboard is Classic navigation's: no tag or Set as default
+    // menu action here.
     expect(find.text('Start dashboard'), findsNothing);
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Set as default'), findsNothing);
+    expect(find.text('Copy link'), findsOneWidget);
+    // Dismiss the popup menu before tapping New dashboard.
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
     // The last row of the list makes a new one, after a name.
     final office = tester.getTopLeft(find.text('Office'));
     final add = tester.getTopLeft(find.text('New dashboard'));
@@ -182,6 +191,53 @@ void main() {
     expect(defs.nativeDashboardsHapticsStrength.defaultValue, 'medium');
     expect(defs.nativeDashboardsTapSound.defaultValue, isTrue);
     expect(defs.nativeDashboardsTapSoundVolume.defaultValue, 50);
+  });
+
+  testWidgets('Start from template wizard completes in two steps', (
+    tester,
+  ) async {
+    TemplatePlan? settled;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                settled = await showDialog<TemplatePlan>(
+                  context: context,
+                  builder: (_) => const TemplateWizard(
+                    choices: [
+                      (
+                        id: 'tablet',
+                        name: 'Tablet (1920x1080)',
+                        description: 'Overview',
+                        preview: null,
+                        skin: null,
+                        template: {},
+                        plugin: null,
+                      ),
+                    ],
+                  ),
+                );
+              },
+              child: const Text('Open wizard'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open wizard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 1 of 2'), findsOneWidget);
+    await tester.tap(find.text('Tablet (1920x1080)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 2 of 2'), findsOneWidget);
+    expect(find.text('Set as default dashboard'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'Kitchen Wall');
+    await tester.pump();
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(settled, (template: 'tablet', name: 'Kitchen Wall'));
   });
 
   test('every shipped language names the page', () {

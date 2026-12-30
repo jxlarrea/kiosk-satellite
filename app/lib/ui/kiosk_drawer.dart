@@ -77,9 +77,10 @@ class KioskDrawer extends StatelessWidget {
     AppContainer c, {
     required bool restricted,
   }) {
-    final effectiveStart = c.effectiveStartUrl;
-    final native = nativeDashboardPath(effectiveStart);
     final hasPersonal = c.users.activeUser.value.dashboard.trim().isNotEmpty;
+    final native = nativeDashboardPath(
+      hasPersonal ? c.effectiveStartUrl : c.settings.get(defs.startUrl),
+    );
     var layout = CompassLayout.decode(
       c.settings.get(defs.navCompassLayout),
     ).withPersonalDashboard(
@@ -109,11 +110,12 @@ class KioskDrawer extends StatelessWidget {
     if (c.users.canAccessOtherDashboards || layout.center.isDashboard) {
       return true;
     }
-    final homeViewPath = c.homeAssistant.viewPathOfUrl(effectiveStart);
+    final roleHome = c.effectiveRoleDashboardUrl;
+    final homeViewPath = c.homeAssistant.viewPathOfUrl(roleHome);
     return dashboards.any(
       (v) => c.users.allowsHaViewPath(
         v.path,
-        effectiveStartUrl: effectiveStart,
+        effectiveStartUrl: roleHome,
         effectiveHomeViewPath: homeViewPath,
       ),
     );

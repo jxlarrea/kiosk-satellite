@@ -1609,8 +1609,8 @@ class _KioskScreenState extends State<KioskScreen>
     if (rawUrl == null || rawUrl.isEmpty) return;
     final uri = Uri.tryParse(rawUrl);
     if (uri == null || !c.browser.isDashboardOrigin(uri)) return;
-    final start = c.effectiveStartUrl.trim();
-    if (isNativeDashboardLink(start)) return;
+    final start = c.effectiveRoleDashboardUrl.trim();
+    if (start.isEmpty || isNativeDashboardLink(start)) return;
     final viewPath = c.homeAssistant.viewPathOfUrl(rawUrl);
     final homeViewPath = c.homeAssistant.viewPathOfUrl(start);
     if (viewPath == null ||

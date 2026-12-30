@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/app_container.dart';
 import 'package:kiosk_satellite/core/command_registry.dart';
 import 'package:kiosk_satellite/core/events.dart';
+import 'package:kiosk_satellite/managers/browser/dashboard_page.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/navigation/compass_layout.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
@@ -1046,5 +1047,187 @@ void main() {
         compass.dispose();
       },
     );
+
+    test(
+      'Compass center native dashboard wins over stale browser.start_url '
+      'under Kiosk Mode with Access other dashboards off (#2243)',
+      () {
+        withCompass(
+          {
+            'center': {'kind': 'native_dashboard', 'path': 'wall'},
+            'right': [
+              {'kind': 'dashboard', 'path': ''},
+            ],
+            'left': [
+              {'kind': 'menu'},
+            ],
+          },
+          (async, c, compass) {
+            () async {
+              await c.settings.set(defs.kioskEnabled, true);
+              await c.commands.execute('usersSaveRole', {
+                'id': 'guest',
+                'name': 'Guest',
+                'permissions': {'dashboards': true, 'otherDashboards': false},
+              });
+              c.users.switchActiveUser('guest', bypassPin: true);
+            }();
+            async.elapse(const Duration(seconds: 2));
+
+            // Even though browser.start_url still holds http://ha.test:8123/lovelace/home,
+            // the Compass center native dashboard is the kiosk's home dashboard.
+            expect(c.effectiveStartUrl, 'ks://dashboard/wall');
+            expect(c.effectiveRoleDashboardUrl, 'ks://dashboard/wall');
+            expect(compass.current.value, CompassSlot.center);
+            expect(c.nativeDashboards.current.value?.path, 'wall');
+            // The secondary HA dashboard on the right arm collapses while
+            // Access other dashboards is off, while pageStartUrl keeps the
+            // stored web URL for background consumers.
+            expect(compass.layout.right, isEmpty);
+            expect(c.browser.pageStartUrl, 'http://ha.test:8123/lovelace/home');
+          },
+        );
+      },
+    );
+
+    test(
+      'non-dashboard center and zero-dashboard Compass layouts resolve '
+      'role permissions and Go to dashboard cleanly',
+      () {
+        // 1. Non-dashboard center (calendar) with a native dashboard on a side
+        // arm: the first dashboard slot in the layout is the home dashboard.
+        withCompass(
+          {
+            'center': {'kind': 'calendar'},
+            'right': [
+              {'kind': 'native_dashboard', 'path': 'wall'},
+              {'kind': 'dashboard', 'path': 'lovelace/extra'},
+            ],
+          },
+          (async, c, compass) {
+            () async {
+              await c.settings.set(defs.kioskEnabled, true);
+              await c.commands.execute('usersSaveRole', {
+                'id': 'guest',
+                'name': 'Guest',
+                'permissions': {
+                  'calendarTodo': true,
+                  'dashboards': true,
+                  'otherDashboards': false,
+                },
+              });
+              c.users.switchActiveUser('guest', bypassPin: true);
+            }();
+            async.elapse(const Duration(milliseconds: 500));
+
+            expect(compass.current.value, CompassSlot.center);
+            expect(c.calendar.visible.value, isTrue);
+            expect(c.effectiveStartUrl, 'ks://dashboard/wall');
+            expect(c.effectiveRoleDashboardUrl, 'ks://dashboard/wall');
+            expect(compass.layout.right, [
+              const CompassView('native_dashboard', path: 'wall'),
+            ]);
+          },
+        );
+
+        // 2. Zero-dashboard Compass layout: no WebView is needed, no stale
+        // browser.start_url dashboard is granted when otherDashboards is off
+        // and onLoadStartWithoutDashboard returns to the Compass center.
+        withCompass(
+          {
+            'center': {'kind': 'calendar'},
+            'left': [
+              {'kind': 'menu'},
+            ],
+          },
+          (async, c, compass) {
+            late List<StreamSubscription<Object?>> pageSubs;
+            () async {
+              pageSubs = followDashboardPage(
+                c.settings,
+                c.bus,
+                c.browser.pageNeeded,
+                startUrlOverride: () =>
+                    c.users.activeUser.value.dashboard.trim().isEmpty
+                    ? ''
+                    : c.effectiveStartUrl,
+              );
+              await c.settings.set(defs.kioskEnabled, true);
+              await c.commands.execute('usersSaveRole', {
+                'id': 'guest',
+                'name': 'Guest',
+                'permissions': {
+                  'calendarTodo': true,
+                  'dashboards': true,
+                  'otherDashboards': false,
+                },
+              });
+              c.users.switchActiveUser('guest', bypassPin: true);
+            }();
+            async.elapse(const Duration(milliseconds: 500));
+
+            expect(c.browser.pageNeeded.value, isFalse);
+            expect(c.effectiveRoleDashboardUrl, isEmpty);
+            expect(
+              c.users.allowsHaViewPath(
+                'lovelace/home',
+                effectiveStartUrl: c.effectiveRoleDashboardUrl,
+                effectiveHomeViewPath: c.homeAssistant.viewPathOfUrl(
+                  c.effectiveRoleDashboardUrl,
+                ),
+              ),
+              isFalse,
+            );
+
+            compass.menuVisible.value = true;
+            compass.current.value = const CompassSlot(CompassArm.left);
+            async.flushMicrotasks();
+            var closedToCenter = false;
+            () async {
+              closedToCenter =
+                  await c.browser.onLoadStartWithoutDashboard!();
+            }();
+            async.elapse(const Duration(milliseconds: 200));
+            expect(closedToCenter, isTrue);
+            expect(compass.current.value, CompassSlot.center);
+            expect(c.calendar.visible.value, isTrue);
+            for (final sub in pageSubs) {
+              sub.cancel();
+            }
+          },
+        );
+      },
+    );
+
+    test('loadStartUrl opens a native Compass home dashboard', () async {
+      SharedPreferences.setMockInitialValues({
+        'ks.ha.url': 'http://ha.test:8123',
+        'ks.browser.start_url': 'http://ha.test:8123/lovelace/home',
+        'ks.nav.compass_layout': jsonEncode({
+          'center': {'kind': 'native_dashboard', 'path': 'wall'},
+        }),
+      });
+      final c = AppContainer();
+      await c.settings.init();
+      await c.users.init();
+      await c.browser.init();
+      String? openedPath;
+      c.commands.register(
+        Command(
+          name: 'openNativeDashboard',
+          description: 'open native dashboard',
+          handler: (p) async {
+            openedPath = '${p['path']}';
+            return const CommandResult.ok();
+          },
+        ),
+      );
+      final r = await c.commands.execute('loadStartUrl', const {});
+      expect(r.ok, isTrue);
+      expect(openedPath, 'wall');
+      await c.browser.dispose();
+      await c.users.dispose();
+      await c.settings.dispose();
+    });
   });
 }
