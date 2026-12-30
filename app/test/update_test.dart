@@ -43,6 +43,12 @@ void main() {
   int? freeSpace;
   // Whether the native side says the updates folder is in RAM.
   var stagesInMemory = false;
+  var streamSessionSupported = true;
+  var nextSessionId = 40;
+  final openSessions = <int, List<int>>{};
+  final committedSessionBytes = <List<int>>[];
+  final abortedSessions = <int>[];
+  final installerOrder = <String>[];
 
   /// One GitHub release object, as the releases list carries them.
   Map<String, Object?> entry(
@@ -95,11 +101,57 @@ void main() {
     };
     freeSpace = null;
     stagesInMemory = false;
+    streamSessionSupported = true;
+    nextSessionId = 40;
+    openSessions.clear();
+    committedSessionBytes.clear();
+    abortedSessions.clear();
+    installerOrder.clear();
     kioskCalls = [];
     messenger.setMockMethodCallHandler(installer, (call) async {
       if (call.method == 'inspectApk') return inspected;
       if (call.method == 'freeSpace') return freeSpace;
       if (call.method == 'stagesInMemory') return stagesInMemory;
+      if (call.method == 'abandonEarlierSessions') {
+        installerOrder.add('abandonEarlierSessions');
+        return null;
+      }
+      if (call.method == 'openInstallSession') {
+        installerOrder.add('openInstallSession');
+        if (!streamSessionSupported) return null;
+        final id = ++nextSessionId;
+        openSessions[id] = <int>[];
+        return id;
+      }
+      if (call.method == 'writeInstallSession') {
+        final args = call.arguments as Map;
+        final id = args['sessionId'] as int;
+        final bytes = args['bytes'] as List<int>;
+        openSessions[id]!.addAll(bytes);
+        return null;
+      }
+      if (call.method == 'commitInstallSession') {
+        installerOrder.add('commitInstallSession');
+        final id = (call.arguments as Map)['sessionId'] as int;
+        final bytes = openSessions.remove(id)!;
+        if (helperCommitFailure) {
+          throw PlatformException(
+            code: 'install',
+            message: 'Lost contact after committing',
+          );
+        }
+        committedSessionBytes.add(bytes);
+        installed.add('session:$id');
+        return needsConfirm ? 'confirm' : 'silent';
+      }
+      if (call.method == 'abortInstallSession') {
+        installerOrder.add('abortInstallSession');
+        final id = (call.arguments as Map)['sessionId'] as int;
+        if (openSessions.remove(id) != null) {
+          abortedSessions.add(id);
+        }
+        return null;
+      }
       if (call.method == 'needsConfirmation') {
         if ((call.arguments as Map?)?['useShizuku'] == true) {
           if (!shizukuReady) {
@@ -183,6 +235,26 @@ void main() {
     expect(await update.check(), isTrue);
     expect(update.available.value?.version, tag);
   }
+
+  /// A client whose APK response streams from [apkBytes], so a test can
+  /// hold the transfer open, stall it or feed it chunk by chunk.
+  http.Client Function() streamingClient(
+    StreamController<List<int>> apkBytes, {
+    int contentLength = 4096,
+  }) =>
+      () => MockClient.streaming((request, _) async {
+        if (isReleaseQuery(request)) {
+          return http.StreamedResponse(
+            Stream.value(utf8.encode(release('1.1.0'))),
+            200,
+          );
+        }
+        return http.StreamedResponse(
+          apkBytes.stream,
+          200,
+          contentLength: contentLength,
+        );
+      });
 
   group('custom repository', () {
     const folder = 'http://nas.local/kiosk-satellite';
@@ -647,6 +719,107 @@ void main() {
       expect(await update.downloadAndInstall(), contains('Update failed'));
 
       expect(installed, isEmpty);
+      expect(abortedSessions, hasLength(1));
+      expect(openSessions, isEmpty);
+      expect(staged(), isEmpty);
+    });
+
+    test('streams multi-chunk downloads straight into PackageInstaller '
+        'without writing any file to the RAM folder', () async {
+      await notice('1.1.0');
+      final totalBytes = 600 * 1024;
+      final expected = List<int>.generate(totalBytes, (i) => i & 0xff);
+      final chunks = StreamController<List<int>>();
+      update.clientFactory = streamingClient(
+        chunks,
+        contentLength: totalBytes,
+      );
+
+      final future = update.downloadAndInstall();
+      for (var offset = 0; offset < totalBytes; offset += 100 * 1024) {
+        chunks.add(expected.sublist(offset, offset + 100 * 1024));
+        await pumpEventQueue();
+        expect(staged(), isEmpty);
+      }
+      await chunks.close();
+      expect(await future, isNull);
+
+      expect(staged(), isEmpty);
+      expect(committedSessionBytes, hasLength(1));
+      expect(committedSessionBytes.single, expected);
+      expect(abortedSessions, isEmpty);
+    });
+
+    test('cancelling a streamed download aborts the session and re-arms '
+        'the kiosk', () async {
+      needsConfirm = true;
+      await notice('1.1.0');
+      final chunks = StreamController<List<int>>();
+      update.clientFactory = streamingClient(chunks, contentLength: 4096);
+
+      final future = update.downloadAndInstall();
+      chunks.add(List.filled(1024, 9));
+      while ((update.progress.value ?? 0) == 0) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+
+      expect(
+        (await registry.execute('cancelUpdateDownload', const {})).ok,
+        isTrue,
+      );
+      expect(await future, isNull);
+
+      expect(installed, isEmpty);
+      expect(abortedSessions, hasLength(1));
+      expect(openSessions, isEmpty);
+      expect(staged(), isEmpty);
+      expect(kioskCalls, ['pause', 'resume']);
+      final st = await registry.execute('getUpdateStatus', const {});
+      expect((st.data as Map)['lastOutcome'], 'cancelled');
+      await chunks.close();
+    });
+
+    test('abandons earlier sessions before writing to tmpfs when the '
+        'update helper handles a file install', () async {
+      streamSessionSupported = false;
+      await notice('1.1.0');
+      var abandonedBeforeWrite = false;
+      update.clientFactory = () => MockClient((request) async {
+        if (isReleaseQuery(request)) {
+          return http.Response(releases([entry('1.1.0', size: 32)]), 200);
+        }
+        return http.Response.bytes(List.filled(32, 5), 200);
+      });
+      final baseHandler = installer;
+      messenger.setMockMethodCallHandler(baseHandler, (call) async {
+        if (call.method == 'stagesInMemory') return true;
+        if (call.method == 'needsConfirmation') return false;
+        if (call.method == 'openInstallSession') {
+          installerOrder.add('openInstallSession');
+          return null;
+        }
+        if (call.method == 'abandonEarlierSessions') {
+          installerOrder.add('abandonEarlierSessions');
+          abandonedBeforeWrite = staged().isEmpty;
+          return null;
+        }
+        if (call.method == 'installApk') {
+          installerOrder.add('installApk');
+          installed.add((call.arguments as Map)['path'] as String);
+          return 'silent';
+        }
+        return null;
+      });
+
+      expect(await update.downloadAndInstall(), isNull);
+
+      expect(abandonedBeforeWrite, isTrue);
+      expect(installerOrder, [
+        'openInstallSession',
+        'abandonEarlierSessions',
+        'installApk',
+      ]);
+      expect(installed, hasLength(1));
       expect(staged(), isEmpty);
     });
   });
@@ -897,26 +1070,6 @@ void main() {
     expect((status.data as Map)['lastOutcome'], 'failed');
     expect(kioskCalls, ['pause', 'resume']);
   });
-
-  /// A client whose APK response streams from [apkBytes], so a test can
-  /// hold the transfer open, stall it, or feed it chunk by chunk.
-  http.Client Function() streamingClient(
-    StreamController<List<int>> apkBytes, {
-    int contentLength = 4096,
-  }) =>
-      () => MockClient.streaming((request, _) async {
-        if (isReleaseQuery(request)) {
-          return http.StreamedResponse(
-            Stream.value(utf8.encode(release('1.1.0'))),
-            200,
-          );
-        }
-        return http.StreamedResponse(
-          apkBytes.stream,
-          200,
-          contentLength: contentLength,
-        );
-      });
 
   test(
     'cancelUpdateDownload aborts a running download and keeps the notice',

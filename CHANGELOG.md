@@ -2,6 +2,12 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **In-app updates failing with out-of-memory kills or `ENOENT` when `cache/updates` is mounted in `tmpfs`.** Devices whose `cache/updates` directory points to `tmpfs` (such as the 5th-gen Echo Dot) previously downloaded the full ~100 MB APK into RAM before copying it into `PackageInstaller`, filling `zram` alongside UBIFS writeback and triggering a low-memory kill mid-install. Retrying then downloaded the fresh APK into `tmpfs` before `ApkInstaller` abandoned the leftover session, whose teardown cleared the RAM staging folder and caused `ENOENT` when opening the file. In-app updates on RAM-staged devices now abandon stale sessions up front (including uncommitted sessions from an interrupted process at startup) and stream the HTTP response straight into `PackageInstaller.Session` in 256 KB chunks without writing an intermediate file to `tmpfs`. File-based ADB helper installs also now abandon earlier sessions before writing to `tmpfs`.
+- **Post-update startup crashes from `RemoteServiceException` on headless devices without ahead-of-time `oat` compilation.** `KioskApplication.onCreate` previously started the Dart entrypoint before calling `KioskSatelliteService.ensureRunning`, queuing Dart's startup `MethodChannel` calls ahead of `Service.onCreate` on the main looper. `KioskSatelliteService.onCreate` also acquired locks, registered receivers, deleted legacy notification channels and rasterized the status-bar icon before calling `startForeground`. If a device runs user apps without ahead-of-time `oat` compilation, the first cold start after an app update could push `startForeground` past Android's 10-second `startForegroundService` deadline. Headless startup now queues `KioskSatelliteService` before launching the Dart entrypoint and `KioskSatelliteService.onCreate` calls `startForeground` immediately, deferring legacy notification channel cleanup and skipping status-bar icon rasterization on headless devices.
+
 ## v2026.12.45 - 2026-12-30
 
 ### Added

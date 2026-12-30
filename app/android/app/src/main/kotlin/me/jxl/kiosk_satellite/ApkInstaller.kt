@@ -17,6 +17,7 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import me.jxl.kiosk_satellite.btproxy.BluetoothProxyRuntime
 import java.io.File
+import java.io.OutputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -53,6 +54,15 @@ class ApkInstaller(private val context: Context, messenger: BinaryMessenger) {
     private val worker = Executors.newFixedThreadPool(2) { task -> Thread(task, "ks-apk-installer") }
     private val main = Handler(Looper.getMainLooper())
     private val installing = AtomicBoolean(false)
+    private val streamLock = Any()
+    private var activeStream: StreamingSession? = null
+
+    private class StreamingSession(
+        val sessionId: Int,
+        val session: PackageInstaller.Session,
+        val out: OutputStream,
+        val silent: Boolean,
+    )
 
     /**
      * Sessions committed to install with no confirmation, until Android
@@ -203,6 +213,51 @@ class ApkInstaller(private val context: Context, messenger: BinaryMessenger) {
                         }
                     }
                 }
+                "abandonEarlierSessions" -> work(result) {
+                    abandonEarlierSessions(atStartup = false)
+                    null
+                }
+                "openInstallSession" -> {
+                    if (!installing.compareAndSet(false, true)) {
+                        result.error("install", "An update is already being installed", null)
+                    } else {
+                        val rawSize = call.argument<Number>("size")?.toLong() ?: -1L
+                        val size = if (rawSize > 0L) rawSize else -1L
+                        val useSystemInstaller =
+                            call.argument<Boolean>("useSystemInstaller") == true
+                        work(result) {
+                            var keepInstalling = false
+                            try {
+                                val sessionId = openInstallSession(size, useSystemInstaller)
+                                keepInstalling = sessionId != null
+                                sessionId
+                            } finally {
+                                if (!keepInstalling) installing.set(false)
+                            }
+                        }
+                    }
+                }
+                "writeInstallSession" -> {
+                    val sessionId = requireNotNull(call.argument<Int>("sessionId"))
+                    val bytes = requireNotNull(call.argument<ByteArray>("bytes"))
+                    work(result) {
+                        writeInstallSession(sessionId, bytes)
+                        null
+                    }
+                }
+                "commitInstallSession" -> {
+                    val sessionId = requireNotNull(call.argument<Int>("sessionId"))
+                    work(result) {
+                        commitInstallSession(sessionId)
+                    }
+                }
+                "abortInstallSession" -> {
+                    val sessionId = requireNotNull(call.argument<Int>("sessionId"))
+                    work(result) {
+                        abortInstallSession(sessionId)
+                        null
+                    }
+                }
                 // Asked before committing, so Dart can stand the kiosk down
                 // first when Android's confirm screen is coming: lock task
                 // pinning blocks that screen outright (issue #170), and by
@@ -268,6 +323,7 @@ class ApkInstaller(private val context: Context, messenger: BinaryMessenger) {
             // getUpdatedMillis, but never sends its value to apps, so it
             // reads 0.
             if (atStartup && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+                info.isCommitted &&
                 System.currentTimeMillis() - info.createdMillis < 30 * 60_000L) continue
             Log.i(TAG, "abandoning earlier install session ${info.sessionId}")
             abandonQuietly(info.sessionId)
@@ -347,27 +403,11 @@ class ApkInstaller(private val context: Context, messenger: BinaryMessenger) {
             }
             Log.i(TAG, "using Android PackageInstaller (nativeSilent=$nativeSilent)")
             val installer = context.packageManager.packageInstaller
-            val params = PackageInstaller.SessionParams(
-                PackageInstaller.SessionParams.MODE_FULL_INSTALL)
-            params.setAppPackageName(context.packageName)
-            // Session params default to INSTALL_LOCATION_INTERNAL_ONLY, and on a
-            // tablet whose SD card is formatted as internal (adopted storage)
-            // with this app living on it, that makes Android refuse the update
-            // outright: "Cannot automatically move <package> from <volume> to
-            // internal storage" (issue #424). AUTO keeps an update on whichever
-            // volume the app already occupies, which is what the system installer
-            // does too.
-            params.setInstallLocation(PackageInfo.INSTALL_LOCATION_AUTO)
-            params.setSize(apk.length())
             // useSystemInstaller on a device that could install silently is
             // the retry after the silent install was refused, so it asks for
             // the confirm screen outright.
             val silent = nativeSilent && !useSystemInstaller
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                params.setRequireUserAction(
-                    if (silent) PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED
-                    else PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
-            }
+            val params = createSessionParams(apk.length(), silent)
             val sessionId = installer.createSession(params)
             var committed = false
             try {
@@ -434,7 +474,151 @@ class ApkInstaller(private val context: Context, messenger: BinaryMessenger) {
         UpdateHomeHandoff.comeBack(context)
     }
 
+    private fun createSessionParams(size: Long, silent: Boolean): PackageInstaller.SessionParams {
+        val params = PackageInstaller.SessionParams(
+            PackageInstaller.SessionParams.MODE_FULL_INSTALL,
+        )
+        params.setAppPackageName(context.packageName)
+        // Session params default to INSTALL_LOCATION_INTERNAL_ONLY, and on a
+        // tablet whose SD card is formatted as internal (adopted storage)
+        // with this app living on it, that makes Android refuse the update
+        // outright: "Cannot automatically move <package> from <volume> to
+        // internal storage" (issue #424). AUTO keeps an update on whichever
+        // volume the app already occupies, which is what the system installer
+        // does too.
+        params.setInstallLocation(PackageInfo.INSTALL_LOCATION_AUTO)
+        if (size > 0L) params.setSize(size)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            params.setRequireUserAction(
+                if (silent) PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED
+                else PackageInstaller.SessionParams.USER_ACTION_REQUIRED,
+            )
+        }
+        return params
+    }
+
+    /**
+     * Opens a [PackageInstaller] session so a device whose cache/updates lives
+     * in tmpfs can stream the download straight into /data/app/vmdl*.tmp
+     * without holding a full 100 MB copy in RAM alongside the session write.
+     * Returns null when the ADB update helper should handle a file instead.
+     */
+    private fun openInstallSession(size: Long, useSystemInstaller: Boolean): Int? {
+        val nativeSilent = canInstallNativelySilently()
+        if (!nativeSilent && !useSystemInstaller && helper.status() == "ready") {
+            return null
+        }
+        abandonEarlierSessions(atStartup = false)
+        val silent = nativeSilent && !useSystemInstaller
+        Log.i(TAG, "opening streaming PackageInstaller session (nativeSilent=$nativeSilent, size=$size)")
+        val installer = context.packageManager.packageInstaller
+        val sessionId = installer.createSession(createSessionParams(size, silent))
+        var opened: PackageInstaller.Session? = null
+        try {
+            val session = installer.openSession(sessionId)
+            opened = session
+            val out = session.openWrite("app.apk", 0, size)
+            synchronized(streamLock) {
+                activeStream = StreamingSession(sessionId, session, out, silent)
+            }
+            return sessionId
+        } catch (e: Exception) {
+            try { opened?.close() } catch (_: Exception) {}
+            abandonQuietly(sessionId)
+            throw e
+        }
+    }
+
+    private fun writeInstallSession(sessionId: Int, bytes: ByteArray) {
+        synchronized(streamLock) {
+            val stream = activeStream
+            if (stream == null || stream.sessionId != sessionId) {
+                throw IllegalStateException("Install session $sessionId is no longer open")
+            }
+            stream.out.write(bytes)
+        }
+    }
+
+    private fun commitInstallSession(sessionId: Int): String {
+        val stream = synchronized(streamLock) {
+            val current = activeStream
+            if (current == null || current.sessionId != sessionId) {
+                throw IllegalStateException("Install session $sessionId is no longer open")
+            }
+            activeStream = null
+            current
+        }
+        var committed = false
+        var preparedSilent = false
+        try {
+            stream.session.use { session ->
+                stream.out.use { out ->
+                    session.fsync(out)
+                }
+                val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                } else {
+                    PendingIntent.FLAG_UPDATE_CURRENT
+                }
+                val status = PendingIntent.getBroadcast(
+                    context,
+                    sessionId,
+                    Intent(ACTION_STATUS).setPackage(context.packageName),
+                    flags,
+                )
+                if (stream.silent) silentSessions.add(sessionId)
+                try {
+                    if (stream.silent) {
+                        preparedSilent = true
+                        prepareForSilentReplacement()
+                    }
+                    session.commit(status.intentSender)
+                    committed = true
+                } catch (e: Exception) {
+                    silentSessions.remove(sessionId)
+                    throw e
+                }
+            }
+            Log.i(TAG, "session $sessionId committed (${if (stream.silent) "silent" else "confirm"})")
+            return if (stream.silent) "silent" else "confirm"
+        } catch (e: Exception) {
+            if (preparedSilent) resumeScannerAfterPackageReplacementFailure()
+            throw e
+        } finally {
+            if (!committed) abandonQuietly(sessionId)
+            installing.set(false)
+        }
+    }
+
+    private fun abortInstallSession(sessionId: Int) {
+        val stream = synchronized(streamLock) {
+            val current = activeStream
+            if (current != null && current.sessionId == sessionId) {
+                activeStream = null
+                current
+            } else {
+                null
+            }
+        } ?: return
+        try {
+            try { stream.out.close() } catch (_: Exception) {}
+            try { stream.session.close() } catch (_: Exception) {}
+            abandonQuietly(sessionId)
+        } finally {
+            installing.set(false)
+        }
+    }
+
     fun dispose() {
+        synchronized(streamLock) {
+            activeStream?.let {
+                activeStream = null
+                try { it.out.close() } catch (_: Exception) {}
+                try { it.session.close() } catch (_: Exception) {}
+                abandonQuietly(it.sessionId)
+                installing.set(false)
+            }
+        }
         try { context.unregisterReceiver(receiver) } catch (_: Exception) {}
         channel.setMethodCallHandler(null)
         worker.shutdownNow()

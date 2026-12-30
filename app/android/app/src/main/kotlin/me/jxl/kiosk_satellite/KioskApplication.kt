@@ -155,9 +155,6 @@ class KioskApplication : Application(), CameraXConfig.Provider {
         // reads shared_preferences immediately, so shared_preferences,
         // path_provider et al. must already be registered when it runs.
         GeneratedPluginRegistrant.registerWith(engine)
-        engine.dartExecutor.executeDartEntrypoint(
-            DartExecutor.DartEntrypoint.createDefault(),
-        )
         FlutterEngineCache.getInstance().put(ENGINE_ID, engine)
 
         val messenger = engine.dartExecutor.binaryMessenger
@@ -215,11 +212,12 @@ class KioskApplication : Application(), CameraXConfig.Provider {
             plugins.visualizerViews,
         )
         me.jxl.kiosk_satellite.visualizer.VisualizerBridge(messenger, plugins.visualizerViews)
-        // A process Android started with no Activity, on a kiosk that was
-        // on screen when its last process ended, gets its screen back.
-        if (!headless) CrashSelfHeal.watchStart(this)
         // Headless, no Activity ever arms the keep-alive service, so the
-        // process does it as it starts, however it was started.
+        // process does it as it starts, however it was started. Queue the
+        // service creation before starting the Dart entrypoint so Dart's
+        // startup MethodChannel burst cannot push Service.onCreate() past
+        // Android's 10-second startForegroundService deadline on devices
+        // that run user apps without ahead-of-time oat compilation.
         if (headless) KioskSatelliteService.ensureRunning(this)
         // A device without a screen can never be the home app: the
         // Activity finishes as it starts, and Android starts HOME again
@@ -228,5 +226,11 @@ class KioskApplication : Application(), CameraXConfig.Provider {
         // import, and a data wipe keeps both the alias and the device
         // owner's preferred entry, so give it back on every start.
         if (headless && HomeRole.aliasEnabled(this)) HomeRole.release(this, null)
+        engine.dartExecutor.executeDartEntrypoint(
+            DartExecutor.DartEntrypoint.createDefault(),
+        )
+        // A process Android started with no Activity, on a kiosk that was
+        // on screen when its last process ended, gets its screen back.
+        if (!headless) CrashSelfHeal.watchStart(this)
     }
 }

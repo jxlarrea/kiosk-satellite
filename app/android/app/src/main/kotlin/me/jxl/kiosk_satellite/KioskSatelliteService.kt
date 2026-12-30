@@ -280,6 +280,10 @@ class KioskSatelliteService : Service() {
         instance = this
         isRunning = true
         startedAt = SystemClock.elapsedRealtime()
+        // Claim foreground status before acquiring system locks or
+        // registering receivers so post-update cold starts satisfy Android's
+        // startForegroundService deadline immediately.
+        refresh()
         BatterySaverLocks.ensureInitialized(this)
         BatterySaverLocks.addCpuListener(cpuSaverListener)
         // The Wi-Fi hold for the service's lifetime: the service exists
@@ -288,7 +292,6 @@ class KioskSatelliteService : Service() {
         // Without a screen, the buttons only work while Android is awake.
         Headless.stayAwake(this)
         registerScreenReceiver()
-        refresh()
     }
 
     /**
@@ -586,15 +589,6 @@ class KioskSatelliteService : Service() {
     private fun createChannel(localized: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java) ?: return
-        // The channels the three earlier services used: gone with them, so
-        // an install that saw them does not keep two dead entries in its
-        // notification settings.
-        for (old in listOf("wake_word_listening", "bluetooth_proxy")) {
-            try {
-                manager.deleteNotificationChannel(old)
-            } catch (_: Exception) {
-            }
-        }
         val channel = NotificationChannel(
             CHANNEL_ID,
             localized.getString(R.string.ks_service_title),
@@ -605,6 +599,20 @@ class KioskSatelliteService : Service() {
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)
+        // The channels the three earlier services used: gone with them, so
+        // an install that saw them does not keep two dead entries in its
+        // notification settings. Deferred past startForeground so ranking
+        // lock contention in NotificationManagerService never delays it.
+        mainHandler.post {
+            for (old in listOf("wake_word_listening", "bluetooth_proxy")) {
+                try {
+                    if (manager.getNotificationChannel(old) != null) {
+                        manager.deleteNotificationChannel(old)
+                    }
+                } catch (_: Exception) {
+                }
+            }
+        }
     }
 
     /** What the service is doing, as the notification's one line. */
@@ -653,6 +661,7 @@ class KioskSatelliteService : Service() {
     private var smallIconBitmap: IconCompat? = null
 
     private fun smallIcon(): IconCompat? {
+        if (Headless.active(this)) return null
         smallIconBitmap?.let { return it }
         val bitmap = StatusBarIcon.bitmap(this) ?: return null
         return IconCompat.createWithBitmap(bitmap).also { smallIconBitmap = it }
