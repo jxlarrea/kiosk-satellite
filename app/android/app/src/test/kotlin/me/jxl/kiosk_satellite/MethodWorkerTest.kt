@@ -2,13 +2,18 @@ package me.jxl.kiosk_satellite
 
 import android.app.Application
 import android.os.Looper
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.StandardMethodCodec
+import java.nio.ByteBuffer
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.LooperMode
@@ -124,6 +129,39 @@ class MethodWorkerTest {
         } finally {
             release.countDown()
             shared.shutdown()
+        }
+    }
+
+    @Test fun deviceDetailsUptimeRunsOffTheMainThread() {
+        var handler: BinaryMessenger.BinaryMessageHandler? = null
+        val messenger = object : BinaryMessenger {
+            override fun send(channel: String, message: ByteBuffer?) {}
+            override fun send(channel: String, message: ByteBuffer?, callback: BinaryMessenger.BinaryReply?) {}
+            override fun setMessageHandler(channel: String, h: BinaryMessenger.BinaryMessageHandler?) {
+                if (channel == "kiosk_satellite/device_details") handler = h
+            }
+        }
+        val details = DeviceDetails(RuntimeEnvironment.getApplication(), messenger)
+        try {
+            assertNotNull(handler)
+            val encoded = StandardMethodCodec.INSTANCE.encodeMethodCall(MethodCall("uptime", null))
+            encoded.flip()
+            var replyBytes: ByteBuffer? = null
+            handler!!.onMessage(encoded) { bytes ->
+                assertSame(Looper.getMainLooper(), Looper.myLooper())
+                replyBytes = bytes
+            }
+            // Must not complete synchronously on the main thread before the looper drains.
+            assertNull(replyBytes)
+            idleUntil { replyBytes != null }
+            val envelope = replyBytes!!.duplicate().apply { flip() }
+            val decoded = StandardMethodCodec.INSTANCE.decodeEnvelope(envelope) as? Map<*, *>
+            assertNotNull(decoded)
+            assertTrue(decoded!!.containsKey("app"))
+            assertTrue(decoded.containsKey("device"))
+            assertTrue(decoded.containsKey("network"))
+        } finally {
+            details.dispose()
         }
     }
 }

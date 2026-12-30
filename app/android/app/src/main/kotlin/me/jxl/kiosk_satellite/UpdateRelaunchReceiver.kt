@@ -21,14 +21,15 @@ import android.util.Log
 class UpdateRelaunchReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        KioskSatelliteService.ensureRunning(context)
         val launch = HomeRole.launchIntent(context) ?: return
         if (launch.hasCategory(Intent.CATEGORY_HOME)) {
             // Package replacement can leave an empty regular task in
             // recents. Opening it would recreate the competing Activity
             // even though this update now launches through HOME.
             val main = ComponentName(context, MainActivity::class.java)
-            val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-            for (task in manager.appTasks) {
+            val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            for (task in manager?.appTasks.orEmpty()) {
                 try {
                     val base = task.taskInfo.baseIntent
                     if (base.component == main && !base.hasCategory(Intent.CATEGORY_HOME)) {
@@ -39,6 +40,13 @@ class UpdateRelaunchReceiver : BroadcastReceiver() {
                 }
             }
         }
-        context.startActivity(launch)
+        try {
+            context.startActivity(launch)
+        } catch (e: Exception) {
+            // Secondary Android user profiles (INTERACT_ACROSS_USERS) or OEM
+            // background start blocks can refuse the Activity start after an
+            // update. The foreground service above keeps the kiosk alive.
+            Log.w("UpdateRelaunch", "relaunch after update refused: $e")
+        }
     }
 }

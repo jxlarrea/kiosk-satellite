@@ -47,6 +47,7 @@ class BleScanEngineRecoveryTest {
             onAdvertisement = {},
             onStateChange = { state, _ -> states += state },
             onLog = { notes += it },
+            looper = Looper.getMainLooper(),
         )
         engine.requestStart(ScannerMode.PASSIVE)
         idle()

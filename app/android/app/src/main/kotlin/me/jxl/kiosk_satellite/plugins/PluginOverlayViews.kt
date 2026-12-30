@@ -63,7 +63,7 @@ internal class PluginOverlayViews(
             live.remove(this)
             val built = content ?: return
             content = null
-            frame.removeAllViews()
+            guard(this) { frame.removeAllViews() }
             guard(this) { factory.onDestroy(built) }
         }
     }

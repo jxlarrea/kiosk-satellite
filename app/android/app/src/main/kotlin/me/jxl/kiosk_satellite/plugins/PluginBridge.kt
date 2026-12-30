@@ -76,15 +76,19 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         fun onKey(event: KeyEvent) { current?.hardwareKey(event) }
 
         /**
-         * The plugin whose class appears in the crash's stack, walking
-         * causes too. A class counts only when the plugin's own loader
-         * defined it, so KS and SDK classes on the way never take the blame.
+         * The plugin whose class or session-scoped context appears in the crash's
+         * stack, walking causes too. A class counts only when the plugin's own
+         * loader defined it, so KS and SDK classes on the way never take the blame.
          */
         internal fun culprit(error: Throwable, loaders: List<Pair<String, ClassLoader>>): String? {
             if (loaders.isEmpty()) return null
+            val loadedIds = loaders.mapTo(HashSet()) { it.first }
             val seen = HashSet<Throwable>()
             var cause: Throwable? = error
             while (cause != null && seen.add(cause)) {
+                if (cause is PluginAttributedThrowable && cause.pluginId in loadedIds) {
+                    return cause.pluginId
+                }
                 for (frame in cause.stackTrace) for ((id, loader) in loaders) {
                     val owner = try { Class.forName(frame.className, false, loader).classLoader } catch (_: Throwable) { null }
                     if (owner === loader) return id

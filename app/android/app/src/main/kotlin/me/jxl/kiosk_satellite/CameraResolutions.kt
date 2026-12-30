@@ -13,9 +13,16 @@ import kotlin.math.abs
 internal fun cameraStreamResolutions(context: Context, facing: String): List<String> {
     val manager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
     val requested = parseRequestedCamera(facing)
-    val cameras = manager.cameraIdList.mapNotNull { id ->
+    val ids = try {
+        manager.cameraIdList
+    } catch (_: Exception) {
+        return emptyList()
+    } catch (_: AssertionError) {
+        return emptyList()
+    }
+    val cameras = ids.mapNotNull { id ->
+        val characteristics = cameraCharacteristicsOrNull(manager, id) ?: return@mapNotNull null
         try {
-            val characteristics = manager.getCameraCharacteristics(id)
             val capabilities = characteristics.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES)
             if (!isCameraXBackwardCompatible(id, capabilities)) return@mapNotNull null
             if (characteristics.get(CameraCharacteristics.LENS_FACING) !in listOf(
@@ -25,7 +32,11 @@ internal fun cameraStreamResolutions(context: Context, facing: String): List<Str
                 )
             ) return@mapNotNull null
             id to characteristics
-        } catch (_: Exception) { null }
+        } catch (_: Exception) {
+            null
+        } catch (_: AssertionError) {
+            null
+        }
     }
     val lens = when (requested.facing) {
         "back" -> CameraCharacteristics.LENS_FACING_BACK

@@ -124,12 +124,12 @@ class ScreenCapture(
         // (MethodChannel results must come from there).
         fun finish(frame: Bitmap?) {
             if (frame == null) {
-                main.post { result.success(null) }
+                main.post { deliverScreenCaptureResult(result, null) }
                 return
             }
             // Out of memory here would end the capture thread and the app
             // with it, so it answers null like any other failed copy.
-            val answer: Any? = try {
+            var answer: Any? = try {
                 if (raw) {
                     // ARGB_8888 is laid out R, G, B, A in memory: the order
                     // Flutter's rgba8888 decode expects.
@@ -151,7 +151,11 @@ class ScreenCapture(
             } finally {
                 frame.recycle()
             }
-            main.post { result.success(answer) }
+            main.post {
+                val out = answer
+                answer = null
+                deliverScreenCaptureResult(result, out)
+            }
         }
         try {
             val sole = directFlutterSurface(view)?.holder?.surface?.takeIf { it.isValid }
@@ -232,6 +236,24 @@ class ScreenCapture(
     }
 
     private class SurfaceLayer(val surface: Surface, val bounds: Rect)
+}
+
+/**
+ * Sends a captured frame across [MethodChannel.Result] without letting a main-thread
+ * [OutOfMemoryError] inside StandardMethodCodec envelope allocation crash the app.
+ */
+internal fun deliverScreenCaptureResult(result: MethodChannel.Result, answer: Any?) {
+    var payload = answer
+    try {
+        result.success(payload)
+    } catch (e: OutOfMemoryError) {
+        payload = null
+        android.util.Log.w("ScreenCapture", "capture too large to deliver: ${e.message}")
+        try {
+            result.success(null)
+        } catch (_: OutOfMemoryError) {
+        }
+    }
 }
 
 /**

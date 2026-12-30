@@ -92,6 +92,43 @@ class SendspinMediaSession(
             if (toggle in commands) add(toggle)
             if ("next" in commands) add("next")
         }
+
+        /**
+         * Publishes [MediaMetadata] to a [MediaSession], falling back to metadata
+         * without the album-art bitmap when Binder parcel blob allocation fails
+         * (for example on Android 10 Meta Portal devices). Returns false when the
+         * artwork bitmap had to be dropped.
+         */
+        internal fun applySessionMetadata(
+            setMetadata: (MediaMetadata) -> Unit,
+            withArtwork: MediaMetadata,
+            withoutArtwork: (() -> MediaMetadata)? = null,
+        ): Boolean {
+            try {
+                setMetadata(withArtwork)
+                return true
+            } catch (e: Exception) {
+                if (withoutArtwork == null) {
+                    Log.w(TAG, "media metadata failed: $e")
+                    return true
+                }
+                Log.w(TAG, "album art metadata rejected, retrying without bitmap: $e")
+            } catch (e: OutOfMemoryError) {
+                if (withoutArtwork == null) {
+                    Log.w(TAG, "media metadata ran out of memory")
+                    return true
+                }
+                Log.w(TAG, "album art metadata ran out of memory, retrying without bitmap")
+            }
+            try {
+                setMetadata(withoutArtwork())
+            } catch (e: Exception) {
+                Log.w(TAG, "fallback media metadata failed: $e")
+            } catch (_: OutOfMemoryError) {
+                Log.w(TAG, "fallback media metadata ran out of memory")
+            }
+            return false
+        }
     }
 
     private val context = context.applicationContext
@@ -264,11 +301,21 @@ class SendspinMediaSession(
         }
         val session = session ?: create() ?: return
         val offered = effectiveCommands(commands)
-        val metaKey = listOf(title, artist, album, durationMs, if (artUrl == artworkUrl) artUrl else "")
+        val hasCover = art != null && artUrl == artworkUrl
+        var metaKey = listOf(title, artist, album, durationMs, if (hasCover) artUrl else "")
             .joinToString("\u0000")
         if (metaKey != metadataKey) {
+            val keptArt = applySessionMetadata(
+                setMetadata = session::setMetadata,
+                withArtwork = buildMetadata(includeArtwork = true),
+                withoutArtwork = if (hasCover) ({ buildMetadata(includeArtwork = false) }) else null,
+            )
+            if (!keptArt) {
+                art = null
+                artUrl = ""
+                metaKey = listOf(title, artist, album, durationMs, "").joinToString("\u0000")
+            }
             metadataKey = metaKey
-            session.setMetadata(buildMetadata())
         }
         session.setPlaybackState(
             PlaybackState.Builder()
@@ -289,13 +336,13 @@ class SendspinMediaSession(
         }
     }
 
-    private fun buildMetadata(): MediaMetadata {
+    private fun buildMetadata(includeArtwork: Boolean = true): MediaMetadata {
         val builder = MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, title)
             .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
             .putString(MediaMetadata.METADATA_KEY_ALBUM, album)
         if (durationMs > 0) builder.putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs)
-        val cover = art?.takeIf { artUrl == artworkUrl }
+        val cover = if (includeArtwork) art?.takeIf { artUrl == artworkUrl } else null
         if (cover != null) builder.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cover)
         return builder.build()
     }
@@ -418,8 +465,18 @@ class SendspinMediaSession(
                         .setMediaSession(session.sessionToken)
                         .setShowActionsInCompactView(*buttons.indices.toList().toIntArray()),
                 )
-            art?.takeIf { artUrl == artworkUrl }?.let { builder.setLargeIcon(it) }
-            manager.notify(NOTIFICATION_ID, builder.build())
+            val cover = art?.takeIf { artUrl == artworkUrl }
+            if (cover != null) builder.setLargeIcon(cover)
+            try {
+                manager.notify(NOTIFICATION_ID, builder.build())
+            } catch (e: Exception) {
+                if (cover == null) throw e
+                Log.w(TAG, "media notification artwork rejected, retrying without bitmap: $e")
+                art = null
+                artUrl = ""
+                builder.setLargeIcon(null as Icon?)
+                manager.notify(NOTIFICATION_ID, builder.build())
+            }
         } catch (e: Exception) {
             Log.w(TAG, "media notification failed: $e")
         }

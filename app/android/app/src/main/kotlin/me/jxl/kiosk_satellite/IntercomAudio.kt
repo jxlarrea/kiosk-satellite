@@ -142,11 +142,22 @@ class IntercomAudio(context: Context, messenger: BinaryMessenger) {
                     val wanted = call.argument<Int>("rate") ?: SAMPLE_RATE
                     if (bytes == null) { result.success(null) }
                     else workerHandler.post {
-                        val out = try { decode(bytes, wanted) } catch (e: Exception) {
-                            Log.w(TAG, "decode failed: ${e.message}"); null
+                        val out = try {
+                            decode(bytes, wanted)
+                        } catch (e: Exception) {
+                            Log.w(TAG, "decode failed: ${e.message}")
+                            null
+                        } catch (e: OutOfMemoryError) {
+                            Log.w(TAG, "decode ran out of memory (${bytes.size} input bytes)")
+                            null
                         }
                         mainHandler.post {
-                            result.success(out?.let { mapOf("pcm" to it.first, "rate" to it.second) })
+                            try {
+                                result.success(out?.let { mapOf("pcm" to it.first, "rate" to it.second) })
+                            } catch (e: OutOfMemoryError) {
+                                Log.w(TAG, "decoded audio too large to deliver (${out?.first?.size ?: 0} PCM bytes)")
+                                result.success(null)
+                            }
                         }
                     }
                 }
@@ -316,93 +327,106 @@ class IntercomAudio(context: Context, messenger: BinaryMessenger) {
      * own rate when [wanted] is 0. An announcement plays at the file's
      * rate: brought down to 16 kHz, text to speech lost everything over
      * 8 kHz and its sibilants turned harsh. Answers the PCM and its rate.
-     * Runs on the worker.
+     *
+     * Each decoded codec buffer is downmixed and resampled immediately into
+     * 64 KB output blocks instead of buffering the full multi-channel float
+     * or PCM16 stream in Java heap first. Runs on the worker.
      */
     private fun decode(bytes: ByteArray, wanted: Int): Pair<ByteArray, Int>? {
+        val maxPcmBytes = maxDecodedPcmBytes(Runtime.getRuntime().maxMemory())
         val file = java.io.File.createTempFile("ks-announce", ".bin", appContext.cacheDir)
+        var extractor: android.media.MediaExtractor? = null
+        var codec: android.media.MediaCodec? = null
+        var codecStarted = false
+        val converter = StreamingPcmConverter(wanted, maxPcmBytes)
         try {
             file.writeBytes(bytes)
-            val extractor = android.media.MediaExtractor()
-            extractor.setDataSource(file.path)
+            val ex = android.media.MediaExtractor()
+            extractor = ex
+            ex.setDataSource(file.path)
             var trackIndex = -1
             var format: android.media.MediaFormat? = null
-            for (i in 0 until extractor.trackCount) {
-                val f = extractor.getTrackFormat(i)
+            for (i in 0 until ex.trackCount) {
+                val f = ex.getTrackFormat(i)
                 val mime = f.getString(android.media.MediaFormat.KEY_MIME) ?: ""
                 if (mime.startsWith("audio/")) { trackIndex = i; format = f; break }
             }
-            if (trackIndex < 0 || format == null) { extractor.release(); return null }
-            extractor.selectTrack(trackIndex)
-            val mime = format.getString(android.media.MediaFormat.KEY_MIME)!!
-            var rate = format.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE)
-            var channels = format.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT)
-            val codec = android.media.MediaCodec.createDecoderByType(mime)
-            codec.configure(format, null, null, 0)
-            codec.start()
-            val samples = java.io.ByteArrayOutputStream()
+            if (trackIndex < 0 || format == null) return null
+            ex.selectTrack(trackIndex)
+            val mime = format.getString(android.media.MediaFormat.KEY_MIME) ?: return null
+            val initialRate = format.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE)
+            val initialChannels = format.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT)
+            if (initialRate <= 0 || initialChannels <= 0) return null
+            converter.configure(initialRate, initialChannels, isFloat = false)
+            val dec = android.media.MediaCodec.createDecoderByType(mime)
+            codec = dec
+            dec.configure(format, null, null, 0)
+            dec.start()
+            codecStarted = true
             val info = android.media.MediaCodec.BufferInfo()
             var inputDone = false
             var outputDone = false
-            var floatPcm = false
+            var rawBytes = 0L
             while (!outputDone) {
                 if (!inputDone) {
-                    val inIndex = codec.dequeueInputBuffer(10_000)
+                    val inIndex = dec.dequeueInputBuffer(10_000)
                     if (inIndex >= 0) {
-                        val buf = codec.getInputBuffer(inIndex)!!
-                        val n = extractor.readSampleData(buf, 0)
+                        val buf = dec.getInputBuffer(inIndex)!!
+                        val n = ex.readSampleData(buf, 0)
                         if (n < 0) {
-                            codec.queueInputBuffer(inIndex, 0, 0, 0, android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                            dec.queueInputBuffer(inIndex, 0, 0, 0, android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                             inputDone = true
                         } else {
-                            codec.queueInputBuffer(inIndex, 0, n, extractor.sampleTime, 0)
-                            extractor.advance()
+                            dec.queueInputBuffer(inIndex, 0, n, ex.sampleTime, 0)
+                            ex.advance()
                         }
                     }
                 }
-                val outIndex = codec.dequeueOutputBuffer(info, 10_000)
+                val outIndex = dec.dequeueOutputBuffer(info, 10_000)
                 when {
                     outIndex == android.media.MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
-                        val f = codec.outputFormat
-                        rate = f.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE)
-                        channels = f.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT)
-                        floatPcm = Build.VERSION.SDK_INT >= 24 &&
+                        val f = dec.outputFormat
+                        val nextRate = f.getInteger(android.media.MediaFormat.KEY_SAMPLE_RATE)
+                        val nextChannels = f.getInteger(android.media.MediaFormat.KEY_CHANNEL_COUNT)
+                        val floatPcm = Build.VERSION.SDK_INT >= 24 &&
                             f.containsKey(android.media.MediaFormat.KEY_PCM_ENCODING) &&
                             f.getInteger(android.media.MediaFormat.KEY_PCM_ENCODING) == AudioFormat.ENCODING_PCM_FLOAT
+                        if (nextRate <= 0 || nextChannels <= 0) return null
+                        converter.configure(nextRate, nextChannels, floatPcm)
                     }
                     outIndex >= 0 -> {
-                        val buf = codec.getOutputBuffer(outIndex)!!
-                        buf.position(info.offset)
-                        buf.limit(info.offset + info.size)
-                        val chunk = ByteArray(info.size)
-                        buf.get(chunk)
-                        samples.write(chunk)
-                        codec.releaseOutputBuffer(outIndex, false)
+                        val buf = dec.getOutputBuffer(outIndex)
+                        val accepted = try {
+                            if (buf != null && info.size > 0) {
+                                rawBytes += info.size
+                                converter.push(buf, info.offset, info.size)
+                            } else {
+                                true
+                            }
+                        } finally {
+                            dec.releaseOutputBuffer(outIndex, false)
+                        }
+                        if (!accepted) {
+                            Log.w(TAG, "decoded audio exceeded ${maxPcmBytes / 1024} KB PCM limit ($mime)")
+                            return null
+                        }
                         if (info.flags and android.media.MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
                     }
                 }
             }
-            codec.stop(); codec.release(); extractor.release()
-            val raw = samples.toByteArray()
-            // To mono 16-bit at the decoder's rate.
-            val bb = java.nio.ByteBuffer.wrap(raw).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-            val frames = if (floatPcm) raw.size / 4 / channels else raw.size / 2 / channels
-            val mono = FloatArray(frames)
-            for (i in 0 until frames) {
-                var acc = 0f
-                for (c in 0 until channels) {
-                    acc += if (floatPcm) bb.float else bb.short / 32768f
-                }
-                mono[i] = acc / channels
-            }
-            // To the rate asked for. Low-passed first when it comes down,
-            // or what is over the new limit folds back as a hiss.
-            val target = if (wanted > 0) wanted else rate.coerceIn(MIN_RATE, MAX_RATE)
-            val converted = ReferenceResampler(rate, target).process(mono)
-            val out = java.nio.ByteBuffer.allocate(converted.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-            for (v in converted) out.putShort((v * 32767f).toInt().coerceIn(-32768, 32767).toShort())
-            Log.i(TAG, "decoded ${raw.size} bytes ($mime, $rate Hz, $channels ch) to ${converted.size * 1000L / target} ms at $target Hz")
-            return out.array() to target
+            val result = converter.finish() ?: return null
+            val (pcm, target) = result
+            Log.i(
+                TAG,
+                "decoded $rawBytes bytes ($mime, ${converter.inputRate} Hz, ${converter.inputChannels} ch) " +
+                    "to ${pcm.size / 2 * 1000L / target} ms at $target Hz",
+            )
+            return result
         } finally {
+            converter.close()
+            if (codecStarted) runCatching { codec?.stop() }
+            runCatching { codec?.release() }
+            runCatching { extractor?.release() }
             runCatching { file.delete() }
         }
     }
@@ -614,5 +638,133 @@ class IntercomAudio(context: Context, messenger: BinaryMessenger) {
             runCatching { t.release() }
             Log.i(TAG, "playback stopped")
         }
+    }
+}
+
+/**
+ * Caps decoded announcement PCM to what can safely cross Flutter's
+ * StandardMethodCodec envelope without exhausting low-RAM device heaps
+ * (13.3 MB on an 80 MB Echo Show 5 heap, up to 32 MB on larger tablets).
+ */
+internal fun maxDecodedPcmBytes(maxHeapBytes: Long): Int =
+    ((maxHeapBytes / 6L).coerceIn(4L * 1024 * 1024, 32L * 1024 * 1024).toInt()) and 1.inv()
+
+/**
+ * Incremental downmixer, resampler and paged PCM16 collector for [IntercomAudio.decode].
+ * Processes one codec buffer at a time and stores output in fixed 64 KB blocks so
+ * multi-minute stereo float decodes never hold full-stream intermediate buffers or
+ * trigger 2x ByteArrayOutputStream doubling spikes.
+ */
+internal class StreamingPcmConverter(
+    private val wantedRate: Int,
+    private val maxPcmBytes: Int,
+    private val minRate: Int = 16000,
+    private val maxRate: Int = 48000,
+) : AutoCloseable {
+    companion object {
+        private const val PAGE_BYTES = 64 * 1024
+        private val EMPTY = ByteArray(0)
+    }
+
+    var inputRate: Int = 0
+        private set
+    var inputChannels: Int = 0
+        private set
+    var targetRate: Int = 0
+        private set
+    var totalBytes: Int = 0
+        private set
+
+    private var floatPcm = false
+    private var resampler: ReferenceResampler? = null
+    private var monoScratch = FloatArray(0)
+    private val pages = ArrayList<ByteArray>()
+    private var currentPage = ByteArray(minOf(PAGE_BYTES, maxPcmBytes.coerceAtLeast(2)))
+    private var pageOffset = 0
+
+    fun configure(rate: Int, channels: Int, isFloat: Boolean) {
+        require(rate > 0 && channels > 0)
+        val nextTarget = when {
+            totalBytes > 0 && targetRate > 0 -> targetRate
+            wantedRate > 0 -> wantedRate
+            else -> rate.coerceIn(minRate, maxRate)
+        }
+        if (resampler == null || rate != inputRate || nextTarget != targetRate) {
+            resampler?.close()
+            targetRate = nextTarget
+            resampler = ReferenceResampler(rate, targetRate)
+        }
+        inputRate = rate
+        inputChannels = channels
+        floatPcm = isFloat
+    }
+
+    fun push(buffer: java.nio.ByteBuffer, offset: Int, size: Int): Boolean {
+        if (size <= 0) return true
+        val activeResampler = resampler ?: return false
+        val sampleBytes = if (floatPcm) 4 else 2
+        val frameBytes = sampleBytes * inputChannels
+        if (frameBytes <= 0) return false
+        val frames = size / frameBytes
+        if (frames <= 0) return true
+        val view = buffer.duplicate().order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        view.position(offset)
+        view.limit(offset + frames * frameBytes)
+        if (monoScratch.size != frames) monoScratch = FloatArray(frames)
+        val invChannels = 1f / inputChannels
+        for (i in 0 until frames) {
+            var acc = 0f
+            for (c in 0 until inputChannels) {
+                acc += if (floatPcm) view.float else view.short / 32768f
+            }
+            monoScratch[i] = acc * invChannels
+        }
+        val converted = activeResampler.process(monoScratch)
+        return appendPcm16(converted)
+    }
+
+    private fun appendPcm16(samples: FloatArray): Boolean {
+        if (samples.isEmpty()) return true
+        if (totalBytes + samples.size * 2L > maxPcmBytes) return false
+        for (v in samples) {
+            if (pageOffset + 2 > currentPage.size) {
+                pages.add(currentPage)
+                currentPage = ByteArray(PAGE_BYTES)
+                pageOffset = 0
+            }
+            val s = (v * 32767f).toInt().coerceIn(-32768, 32767)
+            currentPage[pageOffset++] = (s and 0xFF).toByte()
+            currentPage[pageOffset++] = ((s ushr 8) and 0xFF).toByte()
+            totalBytes += 2
+        }
+        return true
+    }
+
+    fun finish(): Pair<ByteArray, Int>? {
+        if (totalBytes <= 0 || targetRate <= 0) return null
+        val out = ByteArray(totalBytes)
+        var pos = 0
+        for (i in pages.indices) {
+            val page = pages[i]
+            System.arraycopy(page, 0, out, pos, page.size)
+            pos += page.size
+            pages[i] = EMPTY
+        }
+        pages.clear()
+        if (pageOffset > 0) {
+            System.arraycopy(currentPage, 0, out, pos, pageOffset)
+            pageOffset = 0
+        }
+        currentPage = EMPTY
+        return out to targetRate
+    }
+
+    override fun close() {
+        resampler?.close()
+        resampler = null
+        monoScratch = FloatArray(0)
+        pages.clear()
+        currentPage = EMPTY
+        pageOffset = 0
     }
 }

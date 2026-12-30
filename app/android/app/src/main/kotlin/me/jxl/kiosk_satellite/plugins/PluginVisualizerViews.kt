@@ -124,7 +124,7 @@ internal class PluginVisualizerViews(
             quiet()
             val built = content ?: return
             content = null
-            frame.removeAllViews()
+            guard { frame.removeAllViews() }
             guard { built.onDestroy() }
         }
     }

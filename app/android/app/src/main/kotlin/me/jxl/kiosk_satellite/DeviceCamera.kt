@@ -309,6 +309,8 @@ class DeviceCamera(
                 result.success(cameraStreamResolutions(context, call.argument<String>("camera") ?: "front"))
             } catch (e: Exception) {
                 result.error("camera", "Could not read camera resolutions: ${e.message}", null)
+            } catch (e: AssertionError) {
+                result.error("camera", "Could not read camera resolutions: ${e.message}", null)
             }
             "streamCapabilities" -> {
                 freshenCameraX()
@@ -937,6 +939,26 @@ internal data class CameraList(
         get() = facings.count { parseRequestedCamera(it).facing == "external" }
 }
 
+/**
+ * Reads one camera's [CameraCharacteristics], or null when the camera service
+ * or legacy HAL1 metadata mapper rejects it. Android's LegacyMetadataMapper
+ * throws [AssertionError] (an [Error], not an [Exception]) when HAL1 camera
+ * parameters omit required fields such as supported preview FPS ranges.
+ */
+internal fun cameraCharacteristicsOrNull(
+    manager: CameraManager,
+    id: String,
+    onUnreadable: ((Throwable) -> Unit)? = null,
+): CameraCharacteristics? = try {
+    manager.getCameraCharacteristics(id)
+} catch (e: Exception) {
+    onUnreadable?.invoke(e)
+    null
+} catch (e: AssertionError) {
+    onUnreadable?.invoke(e)
+    null
+}
+
 /** The [CameraList], or null when the camera service did not answer. */
 internal fun readCameras(context: Context): CameraList? = try {
     val manager =
@@ -947,14 +969,10 @@ internal fun readCameras(context: Context): CameraList? = try {
         // One entry whose characteristics cannot be read (a HAL padding
         // its list with an id it cannot describe) drops that entry, not
         // the cameras that answer.
-        val characteristics = try {
-            manager.getCameraCharacteristics(id).also {
-                levels += it.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL)
-            }
-        } catch (e: Exception) {
+        val characteristics = cameraCharacteristicsOrNull(manager, id) { e ->
             Log.w("DeviceCamera", "camera $id: characteristics unreadable: $e")
-            null
         } ?: return@mapNotNull null
+        levels += characteristics.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL)
         val capabilities = characteristics.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES)
         if (!isCameraXBackwardCompatible(id, capabilities)) return@mapNotNull null
         val facing = when (characteristics.get(CameraCharacteristics.LENS_FACING)) {
@@ -996,6 +1014,9 @@ internal fun readCameras(context: Context): CameraList? = try {
         options = options,
     )
 } catch (e: Exception) {
+    Log.w("DeviceCamera", "camera enumeration failed: $e")
+    null
+} catch (e: AssertionError) {
     Log.w("DeviceCamera", "camera enumeration failed: $e")
     null
 }
@@ -1130,10 +1151,14 @@ internal fun cameraInventory(context: Context): String = try {
                 )
             } catch (e: Exception) {
                 "id $id: unreadable (${e.javaClass.simpleName}: ${e.message})"
+            } catch (e: AssertionError) {
+                "id $id: unreadable (${e.javaClass.simpleName}: ${e.message})"
             }
         }
     }
 } catch (e: Exception) {
+    "camera enumeration failed (${e.javaClass.simpleName}: ${e.message})"
+} catch (e: AssertionError) {
     "camera enumeration failed (${e.javaClass.simpleName}: ${e.message})"
 }
 
@@ -1278,6 +1303,8 @@ internal fun <T> withReadableFacing(items: List<T>, facing: (T) -> Int): List<T>
             true
         } catch (_: Exception) {
             false
+        } catch (_: AssertionError) {
+            false
         }
     }
 
@@ -1298,6 +1325,8 @@ internal fun resolveCameraSelector(
     fun has(selector: CameraSelector): Boolean = try {
         provider.hasCamera(selector)
     } catch (_: Exception) {
+        false
+    } catch (_: AssertionError) {
         false
     }
     if (has(requested)) {

@@ -168,6 +168,11 @@ class DeviceDetails(
     // thread watchdog restarted the process.
     private val pluggedRead = SharedRead("ks-plugged") { plugged() }
     private val batteryRead = SharedRead("ks-battery") { battery() }
+    // Netlink address-age reads call ConnectivityManager and getifaddrs, which
+    // can block for 60s+ when system_server or the kernel interface table stalls.
+    private val uptimeRead = SharedRead("ks-uptime") { uptime() }
+    private val netlinkRequest = ByteBuffer.allocate(24).order(ByteOrder.nativeOrder())
+    private var netlinkResponse: ByteBuffer? = null
 
     /**
      * When the current default network came up, on the elapsedRealtime clock,
@@ -276,7 +281,7 @@ class DeviceDetails(
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "read" -> result.success(read())
-                "uptime" -> result.success(uptime())
+                "uptime" -> uptimeRead.read(result)
                 "plugged" -> pluggedRead.read(result)
                 "battery" -> batteryRead.read(result)
                 // The Bluetooth links this device holds (issue #281). Binder
@@ -348,6 +353,7 @@ class DeviceDetails(
         bluetoothWorker.shutdown()
         pluggedRead.shutdown()
         batteryRead.shutdown()
+        uptimeRead.shutdown()
         channel.setMethodCallHandler(null)
         try {
             context.unregisterReceiver(aclReceiver)
@@ -399,6 +405,8 @@ class DeviceDetails(
             network = try {
                 addressAgeSeconds()
             } catch (e: Exception) {
+                null
+            } catch (_: OutOfMemoryError) {
                 null
             }
             source = if (network != null) "address" else null
@@ -453,7 +461,7 @@ class DeviceDetails(
             // nlmsghdr (16 bytes) + ifaddrmsg (8 bytes), AF_UNSPEC so one
             // dump carries both families. Sent unaddressed: an unconnected
             // netlink socket targets the kernel (portid 0) by default.
-            val request = ByteBuffer.allocate(24).order(ByteOrder.nativeOrder())
+            val request = netlinkRequest.apply { clear() }
             request.putInt(24)                       // nlmsg_len
             request.putShort(RTM_GETADDR.toShort())  // nlmsg_type
             request.putShort((NLM_F_REQUEST or NLM_F_DUMP).toShort())
@@ -464,8 +472,9 @@ class DeviceDetails(
             Os.write(fd, request)
             var bestV4: Long? = null
             var bestV6: Long? = null
-            val response =
-                ByteBuffer.allocate(64 * 1024).order(ByteOrder.nativeOrder())
+            val response = netlinkResponse
+                ?: ByteBuffer.allocate(64 * 1024).order(ByteOrder.nativeOrder())
+                    .also { netlinkResponse = it }
             reading@ while (true) {
                 response.clear()
                 val read = Os.read(fd, response)

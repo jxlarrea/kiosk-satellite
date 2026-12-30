@@ -1,9 +1,21 @@
 package me.jxl.kiosk_satellite.sendspin
 
+import android.app.Application
+import android.graphics.Bitmap
+import android.media.MediaMetadata
 import android.media.session.PlaybackState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [29], manifest = Config.NONE, application = Application::class)
 class SendspinMediaSessionTest {
     private fun actions(commands: List<String>, durationMs: Long = 180_000) =
         SendspinMediaSession.actionsFor(commands, durationMs)
@@ -44,5 +56,48 @@ class SendspinMediaSessionTest {
         assertEquals(listOf("previous", "play", "next"), SendspinMediaSession.buttonsFor(all, playing = false))
         assertEquals(listOf("play"), SendspinMediaSession.buttonsFor(listOf("play"), playing = false))
         assertEquals(emptyList<String>(), SendspinMediaSession.buttonsFor(listOf("play"), playing = true))
+    }
+
+    @Test fun applySessionMetadataFallsBackWithoutBitmapWhenParcelBlobFails() {
+        val art = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+        val withArt = MediaMetadata.Builder()
+            .putString(MediaMetadata.METADATA_KEY_TITLE, "Midnight City")
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, "M83")
+            .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, art)
+            .build()
+        val withoutArt = {
+            MediaMetadata.Builder()
+                .putString(MediaMetadata.METADATA_KEY_TITLE, "Midnight City")
+                .putString(MediaMetadata.METADATA_KEY_ARTIST, "M83")
+                .build()
+        }
+
+        var accepted: MediaMetadata? = null
+        val keptArt = SendspinMediaSession.applySessionMetadata(
+            setMetadata = { candidate ->
+                if (candidate.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) != null) {
+                    throw RuntimeException("Could not copy bitmap to parcel blob.")
+                }
+                accepted = candidate
+            },
+            withArtwork = withArt,
+            withoutArtwork = withoutArt,
+        )
+
+        assertFalse(keptArt)
+        assertNotNull(accepted)
+        assertEquals("Midnight City", accepted?.getString(MediaMetadata.METADATA_KEY_TITLE))
+        assertEquals("M83", accepted?.getString(MediaMetadata.METADATA_KEY_ARTIST))
+        assertNull(accepted?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART))
+
+        var normalAccepted: MediaMetadata? = null
+        assertTrue(
+            SendspinMediaSession.applySessionMetadata(
+                setMetadata = { normalAccepted = it },
+                withArtwork = withArt,
+                withoutArtwork = withoutArt,
+            ),
+        )
+        assertNotNull(normalAccepted?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART))
     }
 }

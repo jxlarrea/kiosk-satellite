@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.Looper
 import android.util.Log
 import java.util.concurrent.CountDownLatch
@@ -56,7 +57,7 @@ import java.util.concurrent.TimeUnit
  * with the same devices heard; LOW_LATENCY for hearing slow beacons the
  * moment they air.
  *
- * All state lives on the main-looper handler; public entry points post.
+ * All state lives on a dedicated scan handler thread and public entry points post to it.
  */
 /** The scan window share the platform scanner is asked for. */
 internal enum class ScanDuty(val key: String, val androidMode: Int) {
@@ -81,6 +82,7 @@ internal class BleScanEngine(
     private val onLog: (String) -> Unit = {},
     scanDuty: ScanDuty = ScanDuty.BALANCED,
     screenOffScan: Boolean = false,
+    looper: Looper? = null,
 ) {
     private companion object {
         const val TAG = "KsBtProxy"
@@ -150,11 +152,21 @@ internal class BleScanEngine(
         return MATCH_ALL_FILTERS
     }
 
-    private val handler = Handler(Looper.getMainLooper())
+    private val ownedThread: HandlerThread? =
+        if (looper == null) {
+            HandlerThread("ks-ble-scan").apply {
+                isDaemon = true
+                start()
+            }
+        } else {
+            null
+        }
+    internal val looper: Looper = looper ?: ownedThread!!.looper
+    private val handler = Handler(this.looper)
     private val startTimestamps = ArrayDeque<Long>()
 
     private var demanded = false
-    private var scanning = false
+    @Volatile private var scanning = false
     // A package update kills this process without calling shutdown. Meta's
     // Bluetooth stack does not remove that dead process's scanner client, so
     // the next app version starts beside an orphaned scan. Keep demand while
@@ -175,9 +187,9 @@ internal class BleScanEngine(
     // settings are what the stack objects to, re-trying them after every
     // recovery would just re-break the scanner on a cycle (issue #239).
     private var minimalSettings = false
-    // The duty cycle in force; a change restarts the scan session (a stop
-    // and a start, milliseconds), never the server.
-    private var duty = scanDuty
+    // The duty cycle in force. Changing it restarts the scan session in
+    // milliseconds without restarting the server.
+    @Volatile private var duty = scanDuty
     // Whether the scan uses the screen-off filter list. A change restarts
     // the scan session too.
     private var screenOffFilters = screenOffScan
@@ -232,8 +244,8 @@ internal class BleScanEngine(
 
     /**
      * Stop the scanner before Android replaces this package. The installer
-     * runs on a worker thread, so wait until the main-looper stopScan call has
-     * completed before allowing its commit to continue.
+     * runs on a worker thread, so wait until the scan handler thread's
+     * stopScan call has completed before allowing its commit to continue.
      */
     fun pauseForPackageReplacement(timeoutMs: Long = 2_000L): Boolean {
         if (Looper.myLooper() == handler.looper) {
@@ -321,7 +333,7 @@ internal class BleScanEngine(
     }
 
     fun shutdown() {
-        handler.post {
+        val posted = handler.post {
             demanded = false
             packageReplacementPaused = false
             batterySaverPaused = false
@@ -332,6 +344,10 @@ internal class BleScanEngine(
             }
             handler.removeCallbacks(watchdog)
             handler.removeCallbacks(rotation)
+            ownedThread?.quitSafely()
+        }
+        if (!posted) {
+            ownedThread?.quitSafely()
         }
     }
 

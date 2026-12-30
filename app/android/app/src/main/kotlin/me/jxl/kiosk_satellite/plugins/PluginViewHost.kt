@@ -132,7 +132,7 @@ internal class PluginViewHost(
             live.remove(this)
             val built = content ?: return
             content = null
-            frame.removeAllViews()
+            guard(this) { frame.removeAllViews() }
             guard(this) {
                 factory.onHide(built)
                 factory.onDestroy(built)

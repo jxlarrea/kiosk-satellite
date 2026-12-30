@@ -95,6 +95,8 @@ object Flashlight {
                 }, mainHandler)
             } catch (e: Exception) {
                 Log.w(TAG, "torch callback unavailable: ${e.message}")
+            } catch (e: AssertionError) {
+                Log.w(TAG, "torch callback unavailable: ${e.message}")
             }
             Log.i(TAG, "flashlight on camera $id")
         }
@@ -113,23 +115,18 @@ object Flashlight {
     }
 
     private fun findTorch(cameras: CameraManager): String? = try {
-        val withFlash = cameras.cameraIdList.filter { id ->
-            try {
-                cameras.getCameraCharacteristics(id)
-                    .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-            } catch (_: Exception) {
-                false
-            }
-        }
-        withFlash.firstOrNull { id ->
-            try {
-                cameras.getCameraCharacteristics(id)
-                    .get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
-            } catch (_: Exception) {
-                false
-            }
-        } ?: withFlash.firstOrNull()
+        pickTorchCameraId(
+            ids = cameras.cameraIdList,
+            read = { id ->
+                val c = cameraCharacteristicsOrNull(cameras, id) ?: return@pickTorchCameraId null
+                (c.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true) to
+                    (c.get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK)
+            },
+        )
     } catch (e: Exception) {
+        Log.w(TAG, "camera list unavailable: ${e.message}")
+        null
+    } catch (e: AssertionError) {
         Log.w(TAG, "camera list unavailable: ${e.message}")
         null
     }
@@ -207,4 +204,28 @@ object Flashlight {
             }
         }
     }
+}
+
+/**
+ * Picks the back flash camera first, else the first camera with a flash unit,
+ * skipping any camera whose metadata read fails (including HAL1 [AssertionError]).
+ */
+internal fun pickTorchCameraId(
+    ids: Array<String>,
+    read: (String) -> Pair<Boolean, Boolean>?,
+): String? {
+    var firstFlash: String? = null
+    for (id in ids) {
+        val (hasFlash, isBack) = try {
+            read(id)
+        } catch (_: Exception) {
+            null
+        } catch (_: AssertionError) {
+            null
+        } ?: continue
+        if (!hasFlash) continue
+        if (isBack) return id
+        if (firstFlash == null) firstFlash = id
+    }
+    return firstFlash
 }

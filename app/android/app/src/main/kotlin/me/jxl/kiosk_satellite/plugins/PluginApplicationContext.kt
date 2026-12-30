@@ -1,6 +1,7 @@
 package me.jxl.kiosk_satellite.plugins
 
 import android.content.BroadcastReceiver
+import android.content.ComponentCallbacks
 import android.content.ComponentName
 import android.content.Context
 import android.content.ContextParams
@@ -9,6 +10,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.ServiceConnection
 import android.content.SharedPreferences
+import android.content.pm.PackageInfo
 import android.content.res.Configuration
 import android.database.DatabaseErrorHandler
 import android.database.sqlite.SQLiteDatabase
@@ -17,11 +19,29 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.UserHandle
 import android.view.Display
+import android.view.WindowManager
+import android.webkit.WebView
 import androidx.annotation.RequiresApi
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.Proxy
 import java.util.concurrent.Executor
+
+internal interface PluginAttributedThrowable {
+    val pluginId: String
+}
+
+internal class PluginContextUnsupportedException(
+    override val pluginId: String,
+    message: String,
+) : UnsupportedOperationException(message), PluginAttributedThrowable
+
+internal class PluginContextStateException(
+    override val pluginId: String,
+    message: String,
+) : IllegalStateException(message), PluginAttributedThrowable
 
 /**
  * Application [Context] handed to a plugin session by [PluginHost.applicationContext].
@@ -46,26 +66,44 @@ internal open class PluginApplicationContext protected constructor(
     }
 
     internal class SessionState(
+        val hostContext: Context,
         val pluginId: String,
         val pluginRoot: File,
         val isAlive: () -> Boolean,
         val isStopping: () -> Boolean,
+        val webViewPackage: () -> String? = ::systemWebViewPackage,
     ) {
         private val lock = Any()
         private var closed = false
         private val receivers = LinkedHashSet<Registration<BroadcastReceiver>>()
         private val connections = LinkedHashSet<Registration<ServiceConnection>>()
+        private val componentCallbacks = LinkedHashSet<Registration<ComponentCallbacks>>()
 
         fun isClosed(): Boolean = synchronized(lock) { closed }
 
         /** Active during start, configure, execute and onEvent. */
         fun checkActive() {
-            check(!isClosed() && isAlive()) { "Plugin session has ended" }
+            if (isClosed() || !isAlive()) {
+                throw PluginContextStateException(pluginId, "Plugin session has ended")
+            }
         }
 
         /** Open while active and while stop() runs so teardown calls succeed. */
         fun checkOpen() {
-            check(!isClosed() && (isAlive() || isStopping())) { "Plugin session has ended" }
+            if (isClosed() || (!isAlive() && !isStopping())) {
+                throw PluginContextStateException(pluginId, "Plugin session has ended")
+            }
+        }
+
+        /**
+         * Open during normal execution and stop(), plus deferred Chromium/WebView
+         * main-looper native cleanup (AwContents.destroyNatives on Android 8 to 10)
+         * that runs after WebView.destroy() and session close have already returned.
+         */
+        fun checkOpenOrWebViewTeardown() {
+            if (!isClosed() && (isAlive() || isStopping())) return
+            if (isWebViewTeardownStack()) return
+            throw PluginContextStateException(pluginId, "Plugin session has ended")
         }
 
         fun recordReceiver(owner: Context, receiver: BroadcastReceiver): Boolean = synchronized(lock) {
@@ -90,15 +128,30 @@ internal open class PluginApplicationContext protected constructor(
             connections.remove(Registration(owner, conn))
         }
 
+        fun recordComponentCallbacks(owner: Context, callbacks: ComponentCallbacks): Boolean = synchronized(lock) {
+            if (closed || (!isAlive() && !isStopping())) false else {
+                componentCallbacks.add(Registration(owner, callbacks))
+                true
+            }
+        }
+
+        fun forgetComponentCallbacks(owner: Context, callbacks: ComponentCallbacks) = synchronized(lock) {
+            componentCallbacks.remove(Registration(owner, callbacks))
+        }
+
         fun close() {
-            val (remainingReceivers, remainingConnections) = synchronized(lock) {
+            val remainingReceivers: List<Registration<BroadcastReceiver>>
+            val remainingConnections: List<Registration<ServiceConnection>>
+            val remainingCallbacks: List<Registration<ComponentCallbacks>>
+            synchronized(lock) {
                 if (closed) return
                 closed = true
-                val r = receivers.toList()
-                val c = connections.toList()
+                remainingReceivers = receivers.toList()
+                remainingConnections = connections.toList()
+                remainingCallbacks = componentCallbacks.toList()
                 receivers.clear()
                 connections.clear()
-                r to c
+                componentCallbacks.clear()
             }
             for (entry in remainingReceivers) {
                 try {
@@ -114,6 +167,13 @@ internal open class PluginApplicationContext protected constructor(
                     // Already unbound or never connected.
                 }
             }
+            for (entry in remainingCallbacks) {
+                try {
+                    entry.owner.unregisterComponentCallbacks(entry.target)
+                } catch (_: Exception) {
+                    // Already unregistered.
+                }
+            }
         }
     }
 
@@ -127,7 +187,41 @@ internal open class PluginApplicationContext protected constructor(
             pluginRoot: File,
             isAlive: () -> Boolean,
             isStopping: () -> Boolean,
-        ): PluginApplicationContext = wrap(base, SessionState(pluginId, pluginRoot, isAlive, isStopping))
+            webViewPackage: () -> String? = ::systemWebViewPackage,
+        ): PluginApplicationContext {
+            var root = base
+            while (root is PluginApplicationContext) root = root.baseContext
+            val host = root.applicationContext ?: root
+            return wrap(
+                base,
+                SessionState(host, pluginId, pluginRoot, isAlive, isStopping, webViewPackage),
+            )
+        }
+
+        internal fun systemWebViewPackage(): String? {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                runCatching { WebView.getCurrentWebViewPackage()?.packageName }
+                    .getOrNull()
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { return it }
+            }
+            return runCatching {
+                val info = Class.forName("android.webkit.WebViewFactory")
+                    .getMethod("getLoadedPackageInfo")
+                    .invoke(null) as? PackageInfo
+                info?.packageName?.takeIf { it.isNotEmpty() }
+            }.getOrNull()
+        }
+
+        internal fun isWebViewTeardownStack(
+            frames: Array<StackTraceElement> = Throwable().stackTrace,
+        ): Boolean = frames.any { frame ->
+            val name = frame.className
+            name.startsWith("org.chromium.") ||
+                name.startsWith("android.webkit.") ||
+                name.startsWith("com.android.webview.") ||
+                name.startsWith("com.google.android.webview.")
+        }
 
         internal fun wrap(base: Context, state: SessionState): PluginApplicationContext = when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> Api34(base, state)
@@ -174,40 +268,103 @@ internal open class PluginApplicationContext protected constructor(
         }
     }
 
+    protected fun unsupported(message: String): Nothing =
+        throw PluginContextUnsupportedException(state.pluginId, message)
+
+    protected fun ended(): Nothing =
+        throw PluginContextStateException(state.pluginId, "Plugin session has ended")
+
     fun close() = state.close()
 
     override fun getApplicationContext(): Context {
-        state.checkOpen()
+        state.checkOpenOrWebViewTeardown()
         return this
     }
 
-    override fun getSystemService(name: String): Any? {
+    /**
+     * Prior to Android 13 (API 33), [ContextWrapper] did not override
+     * [registerComponentCallbacks], so [Context.registerComponentCallbacks]
+     * called `getApplicationContext().registerComponentCallbacks(...)` and
+     * recursed infinitely when [getApplicationContext] returned `this`.
+     */
+    override fun registerComponentCallbacks(callback: ComponentCallbacks?) {
         state.checkOpen()
+        if (callback == null) return
+        val owner = state.hostContext
+        owner.registerComponentCallbacks(callback)
+        if (!state.recordComponentCallbacks(owner, callback)) {
+            owner.unregisterComponentCallbacks(callback)
+            ended()
+        }
+    }
+
+    override fun unregisterComponentCallbacks(callback: ComponentCallbacks?) {
+        if (callback == null) return
+        val owner = state.hostContext
+        if (state.isClosed()) return
+        state.forgetComponentCallbacks(owner, callback)
+        owner.unregisterComponentCallbacks(callback)
+    }
+
+    override fun getSystemService(name: String): Any? {
+        state.checkOpenOrWebViewTeardown()
         return when (name) {
-            WINDOW_SERVICE -> throw UnsupportedOperationException(
-                "Use PluginHost overlays, views or screensavers instead of WindowManager"
-            )
-            DEVICE_POLICY_SERVICE -> throw UnsupportedOperationException(
+            WINDOW_SERVICE -> (super.getSystemService(name) as? WindowManager)?.let(::restrictedWindowManager)
+            DEVICE_POLICY_SERVICE -> unsupported(
                 "Use PluginHost device.owner methods instead of DevicePolicyManager"
             )
             else -> super.getSystemService(name)
         }
     }
 
+    /**
+     * Allows views such as Android's WebView to query display and window metrics
+     * during layout and inset traversal while blocking direct window attachment.
+     */
+    private fun restrictedWindowManager(delegate: WindowManager): WindowManager =
+        Proxy.newProxyInstance(
+            WindowManager::class.java.classLoader,
+            arrayOf(WindowManager::class.java),
+        ) { proxy, method, args ->
+            when (method.name) {
+                "equals" -> proxy === args?.firstOrNull()
+                "hashCode" -> System.identityHashCode(proxy)
+                "toString" -> "PluginWindowManager(${state.pluginId})"
+                "addView", "updateViewLayout", "removeView", "removeViewImmediate" ->
+                    unsupported("Use PluginHost overlays, views or screensavers instead of WindowManager")
+                else -> {
+                    state.checkOpenOrWebViewTeardown()
+                    try {
+                        if (args == null) method.invoke(delegate) else method.invoke(delegate, *args)
+                    } catch (e: InvocationTargetException) {
+                        val target = e.targetException
+                        if (method.name == "getCurrentWindowMetrics" &&
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+                            (target is UnsupportedOperationException || target is IllegalArgumentException)
+                        ) {
+                            delegate.maximumWindowMetrics
+                        } else {
+                            throw target
+                        }
+                    }
+                }
+            }
+        } as WindowManager
+
     override fun startActivity(intent: Intent?) {
-        throw UnsupportedOperationException("Use PluginHost.runAction or executeCommand to launch apps")
+        unsupported("Use PluginHost.runAction or executeCommand to launch apps")
     }
 
     override fun startActivity(intent: Intent?, options: Bundle?) {
-        throw UnsupportedOperationException("Use PluginHost.runAction or executeCommand to launch apps")
+        unsupported("Use PluginHost.runAction or executeCommand to launch apps")
     }
 
     override fun startActivities(intents: Array<out Intent>?) {
-        throw UnsupportedOperationException("Use PluginHost.runAction or executeCommand to launch apps")
+        unsupported("Use PluginHost.runAction or executeCommand to launch apps")
     }
 
     override fun startActivities(intents: Array<out Intent>?, options: Bundle?) {
-        throw UnsupportedOperationException("Use PluginHost.runAction or executeCommand to launch apps")
+        unsupported("Use PluginHost.runAction or executeCommand to launch apps")
     }
 
     override fun startService(service: Intent?): ComponentName? {
@@ -274,7 +431,7 @@ internal open class PluginApplicationContext protected constructor(
                 baseContext.unregisterReceiver(receiver)
             } catch (_: IllegalArgumentException) {
             }
-            throw IllegalStateException("Plugin session has ended")
+            ended()
         }
         return sticky
     }
@@ -320,7 +477,7 @@ internal open class PluginApplicationContext protected constructor(
                 baseContext.unbindService(conn)
             } catch (_: IllegalArgumentException) {
             }
-            throw IllegalStateException("Plugin session has ended")
+            ended()
         }
         return bound
     }
@@ -489,11 +646,11 @@ internal open class PluginApplicationContext protected constructor(
     }
 
     override fun moveSharedPreferencesFrom(sourceContext: Context?, name: String?): Boolean {
-        throw UnsupportedOperationException("Moving SharedPreferences across contexts is unavailable to plugins")
+        unsupported("Moving SharedPreferences across contexts is unavailable to plugins")
     }
 
     override fun moveDatabaseFrom(sourceContext: Context?, name: String?): Boolean {
-        throw UnsupportedOperationException("Moving databases across contexts is unavailable to plugins")
+        unsupported("Moving databases across contexts is unavailable to plugins")
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
@@ -513,23 +670,30 @@ internal open class PluginApplicationContext protected constructor(
     }
 
     override fun createWindowContext(type: Int, options: Bundle?): Context {
-        throw UnsupportedOperationException("Use PluginHost overlays, views or screensavers instead of window contexts")
+        unsupported("Use PluginHost overlays, views or screensavers instead of window contexts")
     }
 
     override fun createWindowContext(display: Display, type: Int, options: Bundle?): Context {
-        throw UnsupportedOperationException("Use PluginHost overlays, views or screensavers instead of window contexts")
+        unsupported("Use PluginHost overlays, views or screensavers instead of window contexts")
     }
 
     override fun createDeviceProtectedStorageContext(): Context {
-        throw UnsupportedOperationException("Device-protected storage is unavailable to plugins")
+        unsupported("Device-protected storage is unavailable to plugins")
     }
 
     override fun createPackageContext(packageName: String?, flags: Int): Context {
-        throw UnsupportedOperationException("Package contexts are unavailable to plugins")
+        state.checkOpen()
+        if (!packageName.isNullOrEmpty() &&
+            packageName != baseContext.packageName &&
+            packageName == state.webViewPackage()
+        ) {
+            return wrap(super.createPackageContext(packageName, flags), state)
+        }
+        unsupported("Package contexts are unavailable to plugins")
     }
 
     override fun createContextForSplit(splitName: String?): Context {
-        throw UnsupportedOperationException("Split contexts are unavailable to plugins")
+        unsupported("Split contexts are unavailable to plugins")
     }
 
     private fun scopedPrefsName(name: String): String =

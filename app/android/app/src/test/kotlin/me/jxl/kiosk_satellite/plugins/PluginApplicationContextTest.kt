@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.PendingIntent
 import android.app.admin.DevicePolicyManager
 import android.content.BroadcastReceiver
+import android.content.ComponentCallbacks
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -15,8 +16,11 @@ import android.hardware.usb.UsbManager
 import android.media.AudioManager
 import android.os.Binder
 import android.os.IBinder
+import android.view.ContextThemeWrapper
+import android.view.View
 import android.view.WindowManager
 import java.io.File
+import java.net.URLClassLoader
 import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -51,13 +55,18 @@ class PluginApplicationContextTest {
         var stopping = false
     }
 
-    private fun createContext(id: String = "led-status", holder: Holder = Holder()): Pair<PluginApplicationContext, Holder> {
+    private fun createContext(
+        id: String = "led-status",
+        holder: Holder = Holder(),
+        webViewPackage: () -> String? = { null },
+    ): Pair<PluginApplicationContext, Holder> {
         val ctx = PluginApplicationContext.create(
             base = app,
             pluginId = id,
             pluginRoot = File(tempRoot, id),
             isAlive = holder.alive::get,
             isStopping = { holder.stopping },
+            webViewPackage = webViewPackage,
         )
         return ctx to holder
     }
@@ -72,7 +81,7 @@ class PluginApplicationContextTest {
         assertEquals("Application context is unavailable", error.message)
     }
 
-    @Test fun allowsHardwareServicesAndPendingIntentsWhileBlockingWindowActivityAndDevicePolicy() {
+    @Test fun allowsHardwareServicesAndReadOnlyWindowMetricsWhileBlockingWindowAddActivityAndDevicePolicy() {
         val (ctx, _) = createContext()
         assertSame(ctx, ctx.applicationContext)
         assertNotNull(ctx.getSystemService(Context.AUDIO_SERVICE))
@@ -84,8 +93,23 @@ class PluginApplicationContextTest {
         val pending = PendingIntent.getBroadcast(ctx, 1, Intent("me.jxl.test.USB_PERMISSION"), PendingIntent.FLAG_IMMUTABLE)
         assertNotNull(pending)
 
-        assertThrows(UnsupportedOperationException::class.java) { ctx.getSystemService(Context.WINDOW_SERVICE) }
-        assertThrows(UnsupportedOperationException::class.java) { ctx.getSystemService(WindowManager::class.java) }
+        // Views such as WebView wrap the context in ContextThemeWrapper and query
+        // WindowManager metrics during inset and layout passes.
+        val themed = ContextThemeWrapper(ctx, android.R.style.Theme_DeviceDefault)
+        val wm = themed.getSystemService(WindowManager::class.java)
+        assertNotNull(wm)
+        @Suppress("DEPRECATION")
+        assertNotNull(wm!!.defaultDisplay)
+        assertNotNull(wm.maximumWindowMetrics)
+        assertNotNull(wm.currentWindowMetrics)
+
+        val dummyView = View(app)
+        val params = WindowManager.LayoutParams()
+        assertThrows(UnsupportedOperationException::class.java) { wm.addView(dummyView, params) }
+        assertThrows(UnsupportedOperationException::class.java) { wm.updateViewLayout(dummyView, params) }
+        assertThrows(UnsupportedOperationException::class.java) { wm.removeView(dummyView) }
+        assertThrows(UnsupportedOperationException::class.java) { wm.removeViewImmediate(dummyView) }
+
         assertThrows(UnsupportedOperationException::class.java) { ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) }
         assertThrows(UnsupportedOperationException::class.java) { ctx.getSystemService(DevicePolicyManager::class.java) }
         assertThrows(UnsupportedOperationException::class.java) { ctx.startActivity(Intent(Intent.ACTION_VIEW)) }
@@ -93,6 +117,45 @@ class PluginApplicationContextTest {
         assertThrows(UnsupportedOperationException::class.java) { ctx.createWindowContext(0, null) }
         assertThrows(UnsupportedOperationException::class.java) { ctx.createDeviceProtectedStorageContext() }
         assertThrows(UnsupportedOperationException::class.java) { ctx.createPackageContext(app.packageName, 0) }
+        assertThrows(UnsupportedOperationException::class.java) { ctx.createPackageContext("com.example.other", 0) }
+    }
+
+    @Test fun allowsActiveWebViewPackageContextAndAttributesFrameworkStackCrashesToPlugin() {
+        val webViewPkg = "com.google.android.webview"
+        shadowOf(app.packageManager).installPackage(
+            android.content.pm.PackageInfo().apply {
+                packageName = webViewPkg
+                applicationInfo = android.content.pm.ApplicationInfo().apply {
+                    packageName = webViewPkg
+                }
+            }
+        )
+        val (ctx, _) = createContext("ha-dashboard-views", webViewPackage = { webViewPkg })
+        val pkgCtx = ctx.createPackageContext(
+            webViewPkg,
+            Context.CONTEXT_INCLUDE_CODE or Context.CONTEXT_IGNORE_SECURITY,
+        )
+        assertNotNull(pkgCtx)
+        assertEquals(ctx.filesDir, pkgCtx.filesDir)
+        assertThrows(UnsupportedOperationException::class.java) {
+            pkgCtx.startActivity(Intent(Intent.ACTION_VIEW))
+        }
+
+        // Simulate a framework traversal crash (no plugin class on stack) caused by a
+        // prohibited WindowManager.addView call on the plugin's context.
+        val wm = ctx.getSystemService(WindowManager::class.java)!!
+        val thrown = assertThrows(UnsupportedOperationException::class.java) {
+            wm.addView(View(app), WindowManager.LayoutParams())
+        }
+        val wrapped = RuntimeException("View traversal failed", thrown)
+        val isolatedLoader = URLClassLoader(emptyArray(), null)
+        assertEquals(
+            "ha-dashboard-views",
+            PluginBridge.culprit(wrapped, listOf("other-plugin" to isolatedLoader, "ha-dashboard-views" to isolatedLoader)),
+        )
+        assertNull(
+            PluginBridge.culprit(wrapped, listOf("other-plugin" to isolatedLoader)),
+        )
     }
 
     @Test fun tracksAndAutomaticallyUnregistersLeakedBroadcastReceiversOnClose() {
@@ -120,6 +183,30 @@ class PluginApplicationContextTest {
 
         // A late unregister call from a draining worker thread is ignored cleanly.
         ctx.unregisterReceiver(receiver)
+    }
+
+    @Test
+    @Config(sdk = [30])
+    fun registerComponentCallbacksDoesNotRecurseOnApi30AndUnregistersOnClose() {
+        val (ctx, _) = createContext()
+        val lowMemoryCalls = AtomicInteger()
+        val callback = object : ComponentCallbacks {
+            override fun onConfigurationChanged(newConfig: Configuration) {}
+            override fun onLowMemory() {
+                lowMemoryCalls.incrementAndGet()
+            }
+        }
+
+        // On API <= 32, ContextWrapper did not override registerComponentCallbacks,
+        // so delegating via super recursed through getApplicationContext() == this.
+        ctx.registerComponentCallbacks(callback)
+        app.onLowMemory()
+        assertEquals(1, lowMemoryCalls.get())
+
+        ctx.close()
+        app.onLowMemory()
+        assertEquals(1, lowMemoryCalls.get())
+        ctx.unregisterComponentCallbacks(callback)
     }
 
     @Test fun tracksAndAutomaticallyUnbindsLeakedServiceConnectionsOnClose() {
@@ -156,7 +243,10 @@ class PluginApplicationContextTest {
         val attributed = ctx.createAttributionContext("leds")
         assertEquals(ctx.filesDir, derived.filesDir)
         assertEquals(ctx.filesDir, attributed.filesDir)
-        assertThrows(UnsupportedOperationException::class.java) { derived.getSystemService(Context.WINDOW_SERVICE) }
+        val derivedWm = derived.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        assertThrows(UnsupportedOperationException::class.java) {
+            derivedWm.addView(View(app), WindowManager.LayoutParams())
+        }
         assertThrows(UnsupportedOperationException::class.java) { attributed.getSystemService(Context.DEVICE_POLICY_SERVICE) }
 
         val hits = AtomicInteger()
@@ -224,6 +314,26 @@ class PluginApplicationContextTest {
         assertThrows(IllegalStateException::class.java) { ctx.filesDir }
         assertThrows(IllegalStateException::class.java) { ctx.getSharedPreferences("state", Context.MODE_PRIVATE) }
         assertThrows(IllegalStateException::class.java) { ctx.sendBroadcast(Intent(action)) }
+
+        // Deferred Chromium native cleanup (AwContents.destroyNatives on Android 8 to 10)
+        // is identified by its stack frames so post-close IME/display cleanup does not crash.
+        assertTrue(
+            PluginApplicationContext.isWebViewTeardownStack(
+                arrayOf(
+                    StackTraceElement("me.jxl.kiosk_satellite.plugins.PluginApplicationContext", "getSystemService", "PluginApplicationContext.kt", 230),
+                    StackTraceElement("org.chromium.content.browser.input.InputMethodManagerWrapper", "getInputMethodManager", "InputMethodManagerWrapper.java", 4),
+                    StackTraceElement("org.chromium.android_webview.AwContents", "destroyNatives", "AwContents.java", 329),
+                ),
+            ),
+        )
+        assertFalse(
+            PluginApplicationContext.isWebViewTeardownStack(
+                arrayOf(
+                    StackTraceElement("me.jxl.kiosk_satellite.plugins.PluginApplicationContext", "getSystemService", "PluginApplicationContext.kt", 230),
+                    StackTraceElement("example.plugin.Worker", "run", "Worker.java", 12),
+                ),
+            ),
+        )
     }
 
     @Test fun isolatesFilesDatabasesAndSharedPreferencesFromAppAndOtherPlugins() {

@@ -32,4 +32,41 @@ class ReadableCamerasTest {
         assertEquals(emptyList<Cam>(), withReadableFacing(listOf(Cam("1", null)), ::read))
         assertEquals(emptyList<Cam>(), withReadableFacing(emptyList(), ::read))
     }
+
+    @Test
+    fun dropsCamerasWhoseLegacyMetadataThrowsAssertionError() {
+        val good = Cam("0", 0)
+        val brokenHal1 = Cam("1", null)
+        val filtered = withReadableFacing(listOf(brokenHal1, good)) { cam ->
+            cam.facing ?: throw AssertionError("Supported FPS ranges cannot be null.")
+        }
+        assertEquals(listOf(good), filtered)
+    }
+
+    @Test
+    fun pickTorchCameraIdSkipsAssertionErrorAndPrefersBackFlash() {
+        val chosen = pickTorchCameraId(arrayOf("0", "1", "2")) { id ->
+            when (id) {
+                "0" -> throw AssertionError("Supported FPS ranges cannot be null.")
+                "1" -> true to false // front flash
+                "2" -> true to true  // back flash
+                else -> null
+            }
+        }
+        assertEquals("2", chosen)
+
+        val frontFallback = pickTorchCameraId(arrayOf("0", "1")) { id ->
+            when (id) {
+                "0" -> throw AssertionError("Supported FPS ranges cannot be null.")
+                "1" -> true to false
+                else -> null
+            }
+        }
+        assertEquals("1", frontFallback)
+
+        val allBroken = pickTorchCameraId(arrayOf("0")) {
+            throw AssertionError("Supported FPS ranges cannot be null.")
+        }
+        assertEquals(null, allBroken)
+    }
 }
