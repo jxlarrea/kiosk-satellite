@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2026.12.45 - 2026-12-30
 
 ### Added
 - **Reload page in Quick Controls (#2241).** **Quick Controls items** under **Settings > Device > User Interface**, **Settings > Navigation** and Remote Admin now includes a **Reload page** entry, on by default alongside **Clear web cache**. Tapping **Reload page** returns Quick Controls to the active Home Assistant dashboard view, drops its cached swipe snapshot and reloads the page without clearing its cache. While Kiosk Mode is locked with **Allow Quick Controls while locked** on, **Reload page** is available to any role with **Dashboards** permission, while **Clear web cache** stays behind administrative access. Both **Reload page** and **Clear web cache** appear on Quick Controls only when the Compass layout includes a Home Assistant dashboard view. See [Quick Controls](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/drawer-menu.md).
