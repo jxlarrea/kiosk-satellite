@@ -251,6 +251,11 @@ class PluginCardPopup {
 /// the app alone: no setting can be named so.
 const pluginPopupKey = '#popup';
 
+/// The key of what the `popup` action that opened a card's popup gave it in
+/// its `let`: plain values its popup template reads by name. Set by the app
+/// alone and gone once the popup closes.
+const pluginPopupLetKey = '#let';
+
 /// The cards the enabled plugins bring, by their type.
 class PluginCardRegistry extends ChangeNotifier {
   final _cards = <String, PluginCard>{};

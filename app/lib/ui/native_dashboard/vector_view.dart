@@ -328,12 +328,13 @@ class _VectorViewState extends State<VectorView>
       final scope = hit.scope;
       ask(
         _resolve(input, scope),
-        (value) =>
-            mounted ? _resolve(rest, _Locals(scope, {'value': value})) : null,
+        (value) => mounted
+            ? resolveTemplateAction(rest, _Locals(scope, {'value': value}))
+            : null,
       );
       return;
     }
-    widget.run(_resolve(action, hit.scope));
+    widget.run(resolveTemplateAction(action, hit.scope));
   }
 
   bool _hitMatchesAxis(_Hit h, Axis? axis) {
@@ -585,7 +586,9 @@ class _VectorViewState extends State<VectorView>
       final value = _input[name];
       final change = (hit.op['drag'] as Map)['on_change'];
       if (value != null && change is Map) {
-        widget.run(_resolve(change, _Locals(hit.scope, {'value': value})));
+        widget.run(
+          resolveTemplateAction(change, _Locals(hit.scope, {'value': value})),
+        );
       }
       // The finger's value until the state arrives, as the sliders keep it.
       _inputDone?.cancel();
@@ -624,18 +627,6 @@ class _VectorViewState extends State<VectorView>
     }
     _frame.value++;
   }
-
-  Map<String, Object?> _resolve(Map a, TemplateScope scope) => {
-    for (final e in a.entries)
-      '${e.key}': switch (e.value) {
-        final Map m => _resolve(m, scope),
-        final List l => [
-          for (final x in l)
-            x is Map ? _resolve(x, scope) : TemplateValue.cached(x).of(scope),
-        ],
-        final v => TemplateValue.cached(v).of(scope),
-      },
-  };
 
   /// The parts of the drawing that do not move, recorded once a build.
   _Recording _recording = _Recording();
@@ -890,6 +881,43 @@ class _Memo implements TemplateScope, TemplateFailures {
   @override
   Object? call(String fn, List<Object?> args) => parent.call(fn, args);
 }
+
+/// [action] with its expressions worked out in [scope], such as a target
+/// temperature of `=entity.attributes.temperature + 0.5`.
+///
+/// The `let` of a `popup` action names values for the popup. As in a
+/// block's `let`, each can read those before it, and so can the rest of
+/// the action, such as its `confirmation`.
+Map<String, Object?> resolveTemplateAction(Map action, TemplateScope scope) {
+  final let = action['let'];
+  if (let is! Map || !opensPopup(action, scope)) return _resolve(action, scope);
+  final values = <String, Object?>{};
+  final named = _Locals(scope, values);
+  for (final e in let.entries) {
+    values['${e.key}'] = _resolveValue(e.value, named);
+  }
+  return {
+    ..._resolve({...action}..remove('let'), named),
+    'let': values,
+  };
+}
+
+/// Whether [action] opens its card's popup.
+bool opensPopup(Map action, TemplateScope scope) =>
+    TemplateValue.cached(action['action']).of(scope) == 'popup';
+
+Map<String, Object?> _resolve(Map a, TemplateScope scope) => {
+  for (final e in a.entries) '${e.key}': _resolveValue(e.value, scope),
+};
+
+Object? _resolveValue(Object? v, TemplateScope scope) => switch (v) {
+  final Map m => _resolve(m, scope),
+  final List l => [
+    for (final x in l)
+      x is Map ? _resolve(x, scope) : TemplateValue.cached(x).of(scope),
+  ],
+  _ => TemplateValue.cached(v).of(scope),
+};
 
 /// [parent] with [locals] over it: a repeat's item, a frame's channels or
 /// a drag's value.

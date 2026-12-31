@@ -619,6 +619,11 @@ class _DashboardCardViewState extends State<DashboardCardView> {
           asset: plugin.asset,
           config: plugin.withDefaults(card.config),
           plugin: pluginOf(card.type),
+          // What the action that opened the popup gave it.
+          locals: switch (card.config[pluginPopupLetKey]) {
+            final Map<String, Object?> let when popup != null => let,
+            _ => null,
+          },
         );
       }
     }

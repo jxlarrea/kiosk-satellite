@@ -60,8 +60,8 @@ class TemplateCardView extends StatefulWidget {
     this.asset,
     this.config,
     this.plugin,
+    this.locals,
   }) : standalone = false,
-       locals = null,
        onAction = null,
        actionController = null;
 
@@ -84,6 +84,9 @@ class TemplateCardView extends StatefulWidget {
   final CardScope scope;
   final Map<String, Object?> helpers;
   final bool standalone;
+
+  /// Values the template reads by name, such as those a popup was opened
+  /// with.
   final Map<String, Object?>? locals;
   final Future<bool> Function(Map<String, Object?> action, {String? entity})?
   onAction;
@@ -1390,6 +1393,18 @@ class _Block {
               : null,
         );
       }
+      // What a popup is given is worked out at the tap, not on each draw.
+      if (a['let'] is Map && opensPopup(a, s)) {
+        return () {
+          s.card.feedback(TouchFeedback.tap);
+          unawaited(
+            _dispatch(
+              _carded(_resolve(a).cast<String, Object?>()),
+              entity: entity,
+            ),
+          );
+        };
+      }
       final resolved = _carded(_resolve(a).cast<String, Object?>());
       final override = s._root.onAction;
       if (override != null) {
@@ -1441,23 +1456,19 @@ class _Block {
   }
 
   /// [action] with the card's settings when it is `popup`, which opens the
-  /// popup the card's plugin brings for it.
+  /// popup the card's plugin brings for it. Its `let` is copied, so the
+  /// popup keeps what was tapped whatever the card shows next.
   Map<String, Object?> _carded(Map<String, Object?> action) =>
-      action['action'] == 'popup' ? {...action, 'card': s.config} : action;
+      action['action'] == 'popup'
+      ? {
+          ...action,
+          'card': s.config,
+          if (action['let'] case final Map let) 'let': plainTemplateValue(let),
+        }
+      : action;
 
-  /// An action with its expressions worked out, such as a target
-  /// temperature of `=entity.attributes.temperature + 0.5`.
-  Map _resolve(Map a) => {
-    for (final e in a.entries)
-      e.key: e.value is Map
-          ? _resolve(e.value as Map)
-          : e.value is List
-          ? [
-              for (final x in e.value as List)
-                x is Map ? _resolve(x) : TemplateValue.cached(x).of(s),
-            ]
-          : TemplateValue.cached(e.value).of(s),
-  };
+  /// An action with its expressions worked out: [resolveTemplateAction].
+  Map _resolve(Map a) => resolveTemplateAction(a, s);
 
   Widget _box(Map b) {
     final fill = v(b, 'fill');

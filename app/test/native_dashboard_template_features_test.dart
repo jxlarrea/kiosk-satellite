@@ -13,6 +13,7 @@ import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_mana
 import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
+import 'package:kiosk_satellite/ui/native_dashboard/popup_card.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/template_expr.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/vector_view.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
@@ -366,4 +367,220 @@ void main() {
       expect(updatedLines[2], startsWith('Office 20,5 ('));
     },
   );
+
+  group("a popup action's let (#2261)", () {
+    final row = {
+      'type': 'text',
+      'text': "='Row ' + item.title",
+      'tap': {
+        'action': 'popup',
+        'let': {
+          'picked': '=item',
+          'at': '=index',
+          'heading': "=(at + 1) + '. ' + picked.title",
+          'tint': "=alpha('#ff0000', .5)",
+          'none': '=1 / 0',
+          'mode': 'details',
+        },
+      },
+    };
+    final popup = {
+      'type': 'column',
+      'children': [
+        {
+          'type': 'text',
+          'text':
+              "=picked == null ? 'All of them' : heading + ': ' + picked.body",
+        },
+        {'type': 'text', 'text': "='mode ' + (mode ?? 'none')"},
+        {
+          'type': 'text',
+          'text': "='now first: ' + data.items[0].title",
+          'color': '=tint',
+        },
+      ],
+    };
+
+    Future<PluginCard> pumpCard(
+      WidgetTester tester,
+      Map<String, Object?> template, {
+      List<Map<String, Object?>> items = const [],
+    }) async {
+      final card = PluginCard.fromManifest(
+        'news',
+        {
+          'key': 'list',
+          'name': 'News',
+          'popup': {'template': 'cards/details.json'},
+        },
+        template,
+        popupTemplate: popup,
+      )!;
+      dashboardPluginCards.replaceAll({card.type: card});
+      pluginCardData.set('news', {'items': items});
+      addTearDown(() {
+        manager.closePopup();
+        pluginCardData.set('news', const {});
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: Scaffold(
+            body: Builder(
+              builder: (c) => Stack(
+                children: [
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: SizedBox(
+                      width: 400,
+                      height: 200,
+                      child: DashboardCardView(
+                        card: DashboardCard.fromJson({
+                          'type': card.type,
+                        }, 'card'),
+                        scope: CardScope(
+                          manager,
+                          DashboardTheme.of(c),
+                          DashboardMetrics.of(ScreenClass.regular),
+                        ),
+                      ),
+                    ),
+                  ),
+                  NativePopupLayer(manager: manager),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      return card;
+    }
+
+    const items = [
+      {'title': 'Bins', 'body': 'Out tonight'},
+      {'title': 'Pool', 'body': 'Closed'},
+    ];
+
+    testWidgets('gives the popup the row that was tapped', (tester) async {
+      final card = await pumpCard(tester, {
+        'type': 'column',
+        'children': [
+          {'type': 'repeat', 'items': '=data.items', 'template': row},
+          {
+            'type': 'text',
+            'text': 'Plain',
+            'tap': {'action': 'popup'},
+          },
+        ],
+      }, items: items);
+
+      await tester.tap(find.text('Row Pool'));
+      await tester.pumpAndSettle();
+      expect(find.text('2. Pool: Closed'), findsOneWidget);
+      expect(find.text('mode details'), findsOneWidget);
+      final tinted = tester.widget<Text>(find.text('now first: Bins'));
+      expect(tinted.style!.color!.a, closeTo(.5, .01));
+
+      // The list moves on: the popup keeps the row, and its live data
+      // still follows the plugin.
+      pluginCardData.set('news', {
+        'items': [
+          {'title': 'Post', 'body': 'Here'},
+          ...items,
+        ],
+      });
+      await tester.pumpAndSettle();
+      expect(find.text('now first: Post'), findsOneWidget);
+      expect(find.text('2. Pool: Closed'), findsOneWidget);
+      manager.closePopup();
+      await tester.pumpAndSettle();
+
+      // Another row, then none: nothing stays from the time before.
+      await tester.tap(find.text('Row Post'));
+      await tester.pumpAndSettle();
+      expect(find.text('1. Post: Here'), findsOneWidget);
+      manager.closePopup();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Plain'));
+      await tester.pumpAndSettle();
+      expect(find.text('All of them'), findsOneWidget);
+      expect(find.text('mode none'), findsOneWidget);
+      manager.closePopup();
+      await tester.pumpAndSettle();
+      expect(manager.openCardPopup({'type': card.type}), isTrue);
+      await tester.pumpAndSettle();
+      expect(find.text('All of them'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('works from a hit in a drawing', (tester) async {
+      await pumpCard(tester, {
+        'type': 'vector',
+        'width': 400,
+        'height': 200,
+        'view_box': [400, 200],
+        'ops': [
+          {
+            'type': 'repeat',
+            'items': '=data.items',
+            'ops': [
+              {
+                'type': 'hit',
+                'x': 0,
+                'y': '=index * 100',
+                'w': 400,
+                'h': 100,
+                'tap': row['tap'],
+              },
+            ],
+          },
+        ],
+      }, items: items);
+      await tester.tapAt(const Offset(200, 150));
+      await tester.pumpAndSettle();
+      expect(find.text('2. Pool: Closed'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  test('let names values for a popup action alone', () {
+    const scope = _Names({'item': 'x'});
+    expect(
+      resolveTemplateAction({
+        'action': 'popup',
+        'let': {
+          'a': '=item',
+          'b': "=a + '!'",
+          'c': {
+            'deep': ['=b', 1],
+          },
+        },
+        'confirmation': {'text': "='Open ' + b"},
+      }, scope),
+      {
+        'action': 'popup',
+        'let': {
+          'a': 'x',
+          'b': 'x!',
+          'c': {
+            'deep': ['x!', 1],
+          },
+        },
+        'confirmation': {'text': 'Open x!'},
+      },
+    );
+    expect(
+      resolveTemplateAction({
+        'action': 'navigate',
+        'navigation_path': '=a',
+        'let': {'a': '=item'},
+      }, scope),
+      {
+        'action': 'navigate',
+        'navigation_path': null,
+        'let': {'a': 'x'},
+      },
+    );
+  });
 }

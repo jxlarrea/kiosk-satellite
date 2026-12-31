@@ -813,8 +813,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// for it: its popup template in a sheet, drawn with the card's own
   /// settings and as tall as what it draws. False when the card's plugin
   /// brings none, while a dashboard is being edited and for the card drawn
-  /// in that popup, which has none of its own.
-  bool openCardPopup(Map<String, Object?> config) {
+  /// in that popup, which has none of its own. The popup's template reads
+  /// the values of [let] by name.
+  bool openCardPopup(Map<String, Object?> config, {Map? let}) {
     if (editor.value != null) return false;
     final type = '${config['type'] ?? ''}';
     final own = dashboardPluginCards[type]?.popup;
@@ -834,6 +835,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         {
           ...inner,
           pluginPopupKey: true,
+          if (let != null && let.isNotEmpty)
+            pluginPopupLetKey: let.cast<String, Object?>(),
           'grid_options': {'columns': 12, 'rows': 'auto'},
         },
       ],
@@ -3681,10 +3684,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           );
         }
       // A plugin card's own popup: `card` is the card's settings, which
-      // the card's template or its default tap put there.
+      // the card's template or its default tap put there. `let` is what
+      // the template gives the popup.
       case 'popup':
         if (action['card'] case final Map card) {
-          openCardPopup(card.cast<String, Object?>());
+          openCardPopup(
+            card.cast<String, Object?>(),
+            let: action['let'] is Map ? action['let'] as Map : null,
+          );
         }
       case 'navigate':
         final path = '${action['navigation_path'] ?? ''}';

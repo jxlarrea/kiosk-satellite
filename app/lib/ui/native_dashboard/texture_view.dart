@@ -101,7 +101,10 @@ class _PluginTextureViewState extends State<PluginTextureView> {
     final args = _encode(widget.args);
     if (texture != null && args != _args) {
       _args = args;
-      _host?.args(texture, _plain(widget.args) as Map<String, Object?>);
+      _host?.args(
+        texture,
+        plainTemplateValue(widget.args) as Map<String, Object?>,
+      );
     }
   }
 
@@ -153,7 +156,7 @@ class _PluginTextureViewState extends State<PluginTextureView> {
       px.$1,
       px.$2,
       _density,
-      _plain(widget.args) as Map<String, Object?>,
+      plainTemplateValue(widget.args) as Map<String, Object?>,
     );
     _creating = false;
     if (made == null) return;
@@ -216,15 +219,18 @@ class _PluginTextureViewState extends State<PluginTextureView> {
   }
 }
 
-String _encode(Object? v) => jsonEncode(_plain(v));
+String _encode(Object? v) => jsonEncode(plainTemplateValue(v));
 
-/// [v] as the channel carries it: a color as `#rrggbbaa`, anything else
-/// that is not a map, list, string, number or boolean as text.
-Object? _plain(Object? v) => switch (v) {
+/// A copy of [v] as plain data, which the plugin channel carries and JSON
+/// can hold: a color as `#rrggbbaa`, a number that is not finite as null
+/// and anything else that is not a map, list, string, number or boolean as
+/// text.
+Object? plainTemplateValue(Object? v) => switch (v) {
+  double(isFinite: false) => null,
   null || bool() || num() || String() => v,
   Color c =>
     '#${[c.r, c.g, c.b, c.a].map((x) => (x * 255).round().toRadixString(16).padLeft(2, '0')).join()}',
-  Map m => {for (final e in m.entries) '${e.key}': _plain(e.value)},
-  List l => [for (final x in l) _plain(x)],
+  Map m => {for (final e in m.entries) '${e.key}': plainTemplateValue(e.value)},
+  List l => [for (final x in l) plainTemplateValue(x)],
   _ => '$v',
 };
