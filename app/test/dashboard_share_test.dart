@@ -98,6 +98,27 @@ void main() {
     });
   });
 
+  test('entities picked per kiosk go only with the entity IDs', () {
+    final doc = homeDoc();
+    final cards =
+        ((((doc['views'] as List).first as Map)['sections'] as List).first
+                as Map)['cards']
+            as List;
+    cards.add({
+      'type': 'tile',
+      'entity': 'sensor.kitchen_battery',
+      'kiosk_entities': {
+        'entity': {'kiosk1': 'sensor.hall_battery', 'others': false},
+      },
+    });
+    String file({required bool ids}) => jsonEncode(
+      exportDashboard(doc, entityIds: ids, appVersion: '1', kinds: kinds),
+    );
+    expect(file(ids: true), contains('sensor.hall_battery'));
+    expect(file(ids: false), isNot(contains('kiosk1')));
+    expect(file(ids: false), isNot(contains('kiosk_entities')));
+  });
+
   test('without entity IDs each entity is a slot and nothing names one', () {
     final file = exportDashboard(
       homeDoc(),

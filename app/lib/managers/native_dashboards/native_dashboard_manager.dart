@@ -27,6 +27,7 @@ import 'dashboard_energy.dart';
 import 'dashboard_history.dart';
 import 'dashboard_media.dart';
 import 'dashboard_timers.dart';
+import 'dashboard_kiosks.dart';
 import 'dashboard_model.dart';
 import 'dashboard_socket.dart';
 import 'entity_store.dart';
@@ -448,8 +449,37 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// reach, which the dashboard's own socket tells. Set by the container.
   final kioskStates = ValueNotifier<Set<String>>(const {});
 
-  /// This kiosk's fleet id, for `this_kiosk`. Set by the container.
-  String kioskId = '';
+  /// This kiosk's fleet id, for `this_kiosk` and the entities picked per
+  /// kiosk. Set by the container.
+  String get kioskId => _kioskId;
+  set kioskId(String id) {
+    if (id == _kioskId) return;
+    _kioskId = id;
+    dashboardKioskId = id;
+    _readForKiosk();
+  }
+
+  String _kioskId = '';
+
+  /// The kiosk a dashboard in edit mode is drawn for: the one Preview as
+  /// is set to, else this one.
+  String get shownKiosk =>
+      (editor.value == null ? null : preview.value?.kiosk) ?? kioskId;
+
+  /// Reads the dashboards again once the kiosk's fleet id changed, so
+  /// their cards show the entities picked for it.
+  void _readForKiosk() {
+    if (dashboards.value.isEmpty) return;
+    dashboards.value = Map.unmodifiable({
+      for (final MapEntry(key: id, value: d) in dashboards.value.entries)
+        id: NativeDashboard.fromJson(d.toJson()),
+    });
+    _resolveHome();
+    if (current.value case final d?) current.value = dashboards.value[d.id];
+    if (screensaver.value case final d?) {
+      screensaver.value = dashboards.value[d.id];
+    }
+  }
 
   /// The people Ground Control knows and the kiosks of the fleet, this one
   /// included, for the editor's visibility conditions. Set by the
@@ -458,6 +488,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   List<({String id, String name})> Function() userList = () => const [];
   List<({String id, String name})> Function() roleList = () => const [];
   List<({String id, String name})> Function() kiosks = () => const [];
+
+  /// Where each kiosk of the fleet answers, this one included, to find its
+  /// device in Home Assistant ([ownEntities]). Set by the container.
+  List<({String id, String name, List<String> addresses, int port})> Function()
+  kioskHosts = () => const [];
 
   /// Bumped each minute while a dashboard reads the clock, for `time`.
   final _minute = ValueNotifier<int>(0);
@@ -1133,6 +1168,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     editor.addListener(() {
       if (editor.value != null) closePopup();
     });
+    // Preview as another kiosk shows the entities picked for it too.
+    preview.addListener(() => editor.value?.kiosk = preview.value?.kiosk);
     // A question goes with what it was asked over: the view, a popup that
     // closed and a dashboard that went into edit mode.
     void refuse() => answerConfirmation(false);
@@ -2646,6 +2683,34 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
               changed: DateTime.tryParse('${e['last_changed'] ?? ''}'),
             ),
       ];
+    } finally {
+      socket.close();
+    }
+  }
+
+  /// The entity of each kiosk that is to it what [entityId] is to its own,
+  /// by fleet id: every kiosk's Battery for one kiosk's Battery. Empty for
+  /// an entity that belongs to no kiosk of the fleet, or when Home
+  /// Assistant cannot be reached.
+  Future<Map<String, String>> ownEntities(String entityId) async {
+    if (!await socket.open()) {
+      socket.close();
+      return const {};
+    }
+    try {
+      final (devices, entities) = await (
+        socket.call({'type': 'config/device_registry/list'}),
+        socket.call({'type': 'config/entity_registry/list'}),
+      ).wait;
+      return kioskOwnEntities(
+        entityId,
+        devices: devices?['result'],
+        entities: entities?['result'],
+        kiosks: kioskHosts(),
+      );
+    } catch (e) {
+      log.warn(name, 'Could not read the entities of the kiosks: $e');
+      return const {};
     } finally {
       socket.close();
     }

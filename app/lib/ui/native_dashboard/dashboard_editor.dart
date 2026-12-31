@@ -10,6 +10,7 @@ import '../../l10n/messages.dart';
 import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_gradient.dart';
+import '../../managers/native_dashboards/dashboard_kiosks.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/native_dashboard_manager.dart';
 import '../../managers/native_dashboards/plugin_cards.dart';
@@ -29,6 +30,7 @@ import 'dock_widgets.dart';
 import 'fleet_errors.dart';
 import 'gradient_field.dart';
 import 'holder_cards.dart';
+import 'kiosk_entity_field.dart';
 import 'settings_schema.dart';
 
 /// The native dashboard editor, on the device: the edit bar, the dashboard
@@ -1094,12 +1096,16 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
 
     final rawView = ((doc['views'] as List)[v] as Map).cast<String, Object?>();
     final sections = (rawView['sections'] as List?) ?? const [];
-    return DashboardView.fromJson({
-      ...rawView,
-      'header': withAdd(rawView['header']),
-      'footer': withAdd(rawView['footer']),
-      'sections': [for (final s in sections) withAdd(s)],
-    }, v);
+    return DashboardView.fromJson(
+      {
+        ...rawView,
+        'header': withAdd(rawView['header']),
+        'footer': withAdd(rawView['footer']),
+        'sections': [for (final s in sections) withAdd(s)],
+      },
+      v,
+      kiosk: editor.kiosk,
+    );
   }
 
   /// Scrolls the canvas while a drag nears its top or bottom edge.
@@ -1454,7 +1460,7 @@ class DashboardEditCanvasState extends State<DashboardEditCanvas> {
             (pickedCard || pickedSection != null || pickedDock != null));
     final dashboardNow = identical(doc, editor.doc)
         ? editor.dashboard
-        : NativeDashboard.fromJson(doc);
+        : NativeDashboard.fromJson(doc, kiosk: editor.kiosk);
     final docksNow = dashboardNow.docks;
     if (_reveal) {
       _reveal = false;
@@ -3226,24 +3232,6 @@ class _SchemaRowState extends State<_SchemaRow> {
     super.dispose();
   }
 
-  Future<String?> _pick({String? selected, bool allowClear = false}) async {
-    final row = widget.row;
-    final picked = await showItemPicker(
-      context,
-      title: row.title,
-      spec: entitySpec(
-        context,
-        widget.manager.commands,
-        domains: row.domains ?? const [],
-      ),
-      selected: selected,
-      allowClear: allowClear,
-      pinned: row.pinned,
-    );
-    if (picked == null || !mounted) return null;
-    return picked.id ?? '';
-  }
-
   /// Several entities at once for a list such as a Glance card's: the
   /// picks in the order they were checked.
   Future<List<String>> _pickMany() async {
@@ -3295,25 +3283,18 @@ class _SchemaRowState extends State<_SchemaRow> {
           ),
         );
       case 'entity':
-        return _Row(
+        return KioskEntityField(
           title: row.title,
-          child: PickFieldBox(
-            spec: entitySpec(
-              context,
-              widget.manager.commands,
-              domains: row.domains ?? const [],
-            ),
-            value: row.value as String? ?? '',
-            placeholder: row.placeholder ?? l.entityPickerChoose,
-            empty: row.pinned,
-            onTap: () async {
-              final id = await _pick(
-                selected: row.value as String?,
-                allowClear: row.allowClear,
-              );
-              if (id != null) changed(id.isEmpty ? null : id);
-            },
-          ),
+          manager: widget.manager,
+          value: row.value as String?,
+          kiosks: row.kiosks,
+          domains: row.domains ?? const [],
+          placeholder: row.placeholder,
+          allowClear: row.allowClear,
+          pinned: row.pinned,
+          onChanged: changed,
+          row: (trailing, child) =>
+              _Row(title: row.title, trailing: trailing, child: child),
         );
       case 'service':
         // Home Assistant's own actions, under their integrations.
@@ -3457,6 +3438,10 @@ class _SchemaRowState extends State<_SchemaRow> {
             (e as Map).cast<String, Object?>(),
         ];
         final scheme = Theme.of(context).colorScheme;
+        bool perKiosk(Map<String, Object?> e) =>
+            kioskEntitiesOf(e, 'entity') != null;
+        String entityOf(Map<String, Object?> e) =>
+            entryEntity(e, widget.manager.shownKiosk);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -3486,6 +3471,9 @@ class _SchemaRowState extends State<_SchemaRow> {
                         context: context,
                         builder: (_) => _EntityRowDialog(
                           entry: e,
+                          manager: widget.manager,
+                          title: l.settingScreensaverCelestialEntityTitle,
+                          domains: row.domains ?? const [],
                           own: _entityName(row, '${e['entity']}'),
                           icons: row.rowIcons,
                           colors: row.colors && row.rowIcons,
@@ -3500,14 +3488,15 @@ class _SchemaRowState extends State<_SchemaRow> {
                     child: _Row(
                       // Its name, its own or the entity's, over its id.
                       title:
-                          e['name'] as String? ??
-                          _entityName(row, '${e['entity']}'),
-                      subtitle:
-                          (e['name'] as String? ??
-                                  _entityName(row, '${e['entity']}')) ==
-                              '${e['entity']}'
+                          e['name'] as String? ?? _entityName(row, entityOf(e)),
+                      subtitle: perKiosk(e)
+                          ? l.nativeDashboardsPerKiosk
+                          : (e['name'] as String? ??
+                                    _entityName(row, '${e['entity']}')) ==
+                                '${e['entity']}'
                           ? null
                           : '${e['entity']}',
+                      subtitleIcon: perKiosk(e) ? Icons.devices : null,
                       leading: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -3766,12 +3755,15 @@ class _Row extends StatelessWidget {
     this.trailing,
     this.leading,
     this.subtitle,
+    this.subtitleIcon,
   });
 
   final String title;
 
-  /// A second, smaller line under the title, such as an entity's id.
+  /// A second, smaller line under the title, such as an entity's id, with
+  /// [subtitleIcon] before it.
   final String? subtitle;
+  final IconData? subtitleIcon;
   final Widget? child;
   final Widget? trailing;
   final Widget? leading;
@@ -3812,14 +3804,28 @@ class _Row extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            Text(
-                              subtitle!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                fontSize: 12.5,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
+                            Row(
+                              children: [
+                                if (subtitleIcon != null) ...[
+                                  Icon(
+                                    subtitleIcon,
+                                    size: 15,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: 6),
+                                ],
+                                Flexible(
+                                  child: Text(
+                                    subtitle!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontSize: 12.5,
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -5054,6 +5060,9 @@ class _NavButtons extends StatelessWidget {
 class _EntityRowDialog extends StatefulWidget {
   const _EntityRowDialog({
     required this.entry,
+    required this.manager,
+    required this.title,
+    required this.domains,
     required this.own,
     required this.icons,
     required this.colors,
@@ -5061,6 +5070,11 @@ class _EntityRowDialog extends StatefulWidget {
   });
 
   final Map<String, Object?> entry;
+  final NativeDashboardManager manager;
+
+  /// The title of its Entity setting and the domains it offers.
+  final String title;
+  final List<String> domains;
   final String own;
   final bool icons;
   final bool colors;
@@ -5081,6 +5095,9 @@ class _EntityRowDialogState extends State<_EntityRowDialog> {
   late String? _color = widget.entry['color'] as String?;
   late bool _shown = showsOwnName(widget.entry);
 
+  /// The entry with the entity as picked here, one or one per kiosk.
+  late Map<String, Object?> _entry = widget.entry;
+
   @override
   void dispose() {
     _name.dispose();
@@ -5090,6 +5107,8 @@ class _EntityRowDialogState extends State<_EntityRowDialog> {
   @override
   Widget build(BuildContext context) {
     final l = l10n(context);
+    final picks = kioskEntitiesOf(_entry, 'entity');
+    final entity = '${_entry['entity'] ?? ''}';
     return AlertDialog(
       title: Text(l.nativeDashboardsEditEntity),
       content: SizedBox(
@@ -5099,11 +5118,39 @@ class _EntityRowDialogState extends State<_EntityRowDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // The entity to change, once the fleet has kiosks to pick
+              // others for.
+              if (picks != null || widget.manager.kiosks().length > 1)
+                KioskEntityField(
+                  title: widget.title,
+                  manager: widget.manager,
+                  value: entity,
+                  kiosks: KioskEntities(
+                    picks: picks?.picks,
+                    others: picks?.others,
+                  ),
+                  domains: widget.domains,
+                  entry: true,
+                  onChanged: (v) =>
+                      setState(() => _entry = withEntryEntity(_entry, v)),
+                  row: (trailing, child) => _Row(
+                    title: widget.title,
+                    trailing: trailing,
+                    child: child,
+                  ),
+                ),
               _Row(
                 title: l.calendarEditName,
                 child: TextField(
                   controller: _name,
-                  decoration: InputDecoration(hintText: widget.own),
+                  decoration: InputDecoration(
+                    hintText: picks != null
+                        ? l.nativeDashboardsFromEntity
+                        : entity == widget.entry['entity']
+                        ? widget.own
+                        : widget.manager.entities[entity]?.friendlyName ??
+                              l.nativeDashboardsFromEntity,
+                  ),
                 ),
               ),
               if (widget.names)
@@ -5134,11 +5181,7 @@ class _EntityRowDialogState extends State<_EntityRowDialog> {
         FilledButton(
           onPressed: () {
             final name = _name.text.trim();
-            var next = withField(
-              widget.entry,
-              'name',
-              name.isEmpty ? null : name,
-            );
+            var next = withField(_entry, 'name', name.isEmpty ? null : name);
             if (widget.icons) next = withField(next, 'icon', _icon);
             if (widget.colors) next = withField(next, 'color', _color);
             if (widget.names) next = withNameShown(next, _shown);

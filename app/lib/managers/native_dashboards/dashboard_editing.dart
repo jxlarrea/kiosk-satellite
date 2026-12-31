@@ -1068,7 +1068,18 @@ class DashboardEditor extends ChangeNotifier {
   /// Whether anything changed since edit mode began.
   bool get changed => _undo.isNotEmpty;
 
-  void _parse() => _dashboard = NativeDashboard.fromJson(_doc);
+  void _parse() => _dashboard = NativeDashboard.fromJson(_doc, kiosk: _kiosk);
+
+  /// The kiosk whose entities the cards show, by its fleet id, or null for
+  /// this one: what Preview as is set to.
+  String? get kiosk => _kiosk;
+  String? _kiosk;
+  set kiosk(String? id) {
+    if (id == _kiosk) return;
+    _kiosk = id;
+    _parse();
+    notifyListeners();
+  }
 
   /// Takes [next] as the document, one step the undo can go back on, with
   /// [select] picked. Changes with the same [merge] key in a row are one

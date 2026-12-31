@@ -4236,6 +4236,13 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'nativeDashboardsDropdown': (s) => s.nativeDashboardsDropdown,
   'nativeDashboardsModes': (s) => s.nativeDashboardsModes,
   'nativeDashboardsEditEntity': (s) => s.nativeDashboardsEditEntity,
+  'nativeDashboardsPerKiosk': (s) => s.nativeDashboardsPerKiosk,
+  'nativeDashboardsOtherKiosks': (s) => s.nativeDashboardsOtherKiosks,
+  'nativeDashboardsSameAsOtherKiosks': (s) =>
+      s.nativeDashboardsSameAsOtherKiosks,
+  'nativeDashboardsKioskCardHidden': (s) => s.nativeDashboardsKioskCardHidden,
+  'nativeDashboardsKioskEntityHidden': (s) =>
+      s.nativeDashboardsKioskEntityHidden,
   'nativeDashboardsViewport': (s) => s.nativeDashboardsViewport,
   'nativeDashboardsShowClock': (s) => s.nativeDashboardsShowClock,
   'nativeDashboardsShowWeather': (s) => s.nativeDashboardsShowWeather,

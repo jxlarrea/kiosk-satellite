@@ -10,9 +10,12 @@
 /// three lights, and one entity on two cards stays one slot.
 ///
 /// Without entity IDs, what only means something in the exporting home
-/// goes too: the Kiosk visibility condition, which names kiosks, and
-/// Camera cards on a kiosk camera view, which name this kiosk's cameras.
+/// goes too: the Kiosk visibility condition, which names kiosks,
+/// the entities picked per kiosk and Camera cards on a kiosk camera view,
+/// which name this kiosk's cameras.
 library;
+
+import 'dashboard_kiosks.dart' show kioskEntitiesKey;
 
 /// The `format` of a dashboard file, and the newest `version` this app
 /// reads.
@@ -311,8 +314,8 @@ Set<String> _pluginsOf(Object? v) {
   return out;
 }
 
-/// [v] without the Kiosk visibility condition, which names kiosks, and
-/// Camera cards on a kiosk camera view, which name this kiosk's cameras.
+/// [v] without the Kiosk visibility condition and the entities picked per
+/// kiosk, which name kiosks, and Camera cards on a kiosk camera view, which name this kiosk's cameras.
 Object? _stripHomeOnly(Object? v) {
   bool homeOnly(Object? i) =>
       i is Map &&
@@ -325,7 +328,10 @@ Object? _stripHomeOnly(Object? v) {
     ];
   }
   if (v is Map) {
-    return {for (final e in v.entries) '${e.key}': _stripHomeOnly(e.value)};
+    return {
+      for (final e in v.entries)
+        if (e.key != kioskEntitiesKey) '${e.key}': _stripHomeOnly(e.value),
+    };
   }
   return v;
 }

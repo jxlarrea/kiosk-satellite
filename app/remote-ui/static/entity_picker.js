@@ -346,6 +346,14 @@ function itemState(item) {
   return item.state || (item.available === false ? mediaText('Offline') : null);
 }
 
+// What a list holds for [id], for a field that draws a pick itself: the
+// item, the state on its right and whether it is gone from the list.
+export function pickedOf(spec, id) {
+  const list = cachedList(spec.key);
+  const item = id ? findIn(list, id) : null;
+  return { item, state: item ? itemState(item) : null, missing: !!id && !!list && !item };
+}
+
 function itemRow(item, { picked, multiple, disabled, query, onClick }) {
   const b = el('button', 'dp-row ep-row' + (picked ? ' picked' : '') + (disabled || !item.available ? ' dim' : ''));
   b.type = 'button';

@@ -2473,6 +2473,24 @@ select.field.nde-select { width: auto; height: 38px; margin: 0; font-size: 14px;
 .nds-badge-entity { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
 .nds-badge-entity > :first-child { flex: 1; min-width: 0; }
 .nds-row .dp-field, .nds-condition .dp-field { width: 100%; max-width: none; box-sizing: border-box; }
+.nds-per-kiosk { flex: none; height: 44px; margin: -2px 0; padding: 0; display: inline-flex; align-items: center; border: none; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+.nds-per-kiosk > span { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 17px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.nds-per-kiosk:hover > span { border-color: var(--muted); }
+.nds-per-kiosk.on > span { background: var(--secondary-container); border-color: var(--secondary-container); color: var(--on-secondary-container); }
+.nds-kiosks { display: flex; flex-direction: column; gap: 6px; container-type: inline-size; }
+.nds-kiosk { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 8px 6px 12px; box-sizing: border-box; width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.nds-kiosk.unset { background: transparent; }
+.nds-kiosk.missing { border-color: var(--error); }
+.nds-kiosk-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.nds-kiosk-text > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nds-kiosk-name { font-size: 12.5px; color: var(--muted); }
+.nds-kiosk-entity { font-size: 15px; font-weight: 500; }
+.nds-kiosk.unset .nds-kiosk-entity { font-weight: 400; color: var(--muted); }
+.nds-kiosk-chev { transform: rotate(-90deg); }
+.nds-kiosk-more { align-self: flex-start; }
+/* A phone's dialog has room for the name alone. */
+@container (max-width: 300px) { .nds-kiosk .ep-field-state { display: none; } }
+.nds-nav-per-kiosk { display: inline-flex; align-items: center; gap: 6px; }
 .nds-icon-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; }
 .nds-icon-btn:disabled { opacity: .35; cursor: default; }
 .nds-seg { align-self: flex-start; max-width: 100%; overflow-x: auto; }

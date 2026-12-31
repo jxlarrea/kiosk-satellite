@@ -4122,6 +4122,12 @@ class UiStrings {
   String get nativeDashboardsDropdown => _msg('nativeDashboardsDropdown');
   String get nativeDashboardsModes => _msg('nativeDashboardsModes');
   String get nativeDashboardsEditEntity => _msg('nativeDashboardsEditEntity');
+  String get nativeDashboardsPerKiosk => _msg('nativeDashboardsPerKiosk');
+  String get nativeDashboardsOtherKiosks => _msg('nativeDashboardsOtherKiosks');
+  String get nativeDashboardsSameAsOtherKiosks => _msg('nativeDashboardsSameAsOtherKiosks');
+  String get nativeDashboardsKioskCardHidden => _msg('nativeDashboardsKioskCardHidden');
+  String get nativeDashboardsKioskEntityHidden => _msg('nativeDashboardsKioskEntityHidden');
+  String nativeDashboardsShowMoreKiosks(String count) => _fmt('nativeDashboardsShowMoreKiosks', <String, String>{'count': count});
   String get nativeDashboardsViewport => _msg('nativeDashboardsViewport');
   String get nativeDashboardsShowClock => _msg('nativeDashboardsShowClock');
   String get nativeDashboardsShowWeather => _msg('nativeDashboardsShowWeather');

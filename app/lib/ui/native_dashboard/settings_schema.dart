@@ -15,6 +15,7 @@ import '../../managers/native_dashboards/dashboard_conditions.dart';
 import '../../managers/native_dashboards/dashboard_editing.dart';
 import '../../managers/native_dashboards/dashboard_energy.dart';
 import '../../managers/native_dashboards/dashboard_gradient.dart';
+import '../../managers/native_dashboards/dashboard_kiosks.dart';
 import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/dashboard_popup.dart';
 import '../../managers/native_dashboards/entity_store.dart';
@@ -107,6 +108,7 @@ class SettingRow {
     this.list,
     this.pinned,
     this.dark = false,
+    this.kiosks,
   });
 
   final String id;
@@ -182,6 +184,11 @@ class SettingRow {
   /// look ([gradientsDark]).
   final bool dark;
 
+  /// An `entity` row that takes the Per kiosk switch: what each kiosk
+  /// picked. Its [apply] takes a [KioskPick] besides one entity
+  /// ([perKiosk]).
+  final KioskEntities? kiosks;
+
   /// This row with [apply] in place of its own, such as a badge's setting
   /// that gives the Badges card with the badge changed.
   SettingRow withApply(Map<String, Object?> Function(Object? value) apply) =>
@@ -210,7 +217,44 @@ class SettingRow {
         list: list,
         pinned: pinned,
         dark: dark,
+        kiosks: kiosks,
       );
+
+  /// This `entity` row with the Per kiosk switch. [part] is what holds its
+  /// entity under [key], and [apply] gives that part with another one: a
+  /// card, a badge or a part of a card. [hides] for a card that is hidden
+  /// on the kiosks nothing is picked for.
+  SettingRow perKiosk(
+    Map<String, Object?> part, {
+    String? key,
+    bool hides = false,
+  }) {
+    final of = key ?? id;
+    final own = kioskEntitiesOf(part, of);
+    final set = apply!;
+    return SettingRow(
+      id: id,
+      kind: kind,
+      title: title,
+      value: value,
+      shown: shown,
+      placeholder: placeholder,
+      domains: domains,
+      allowClear: allowClear,
+      parent: parent,
+      pinned: pinned,
+      kiosks: KioskEntities(
+        picks: own?.picks,
+        others: own?.others,
+        hides: hides,
+      ),
+      // A plain entity, as an older page sends it, leaves the picks.
+      apply: (v) => switch (KioskPick.of(v)) {
+        null => set(v),
+        final pick => pick.applyTo(part, of, set: set, pinned: pinned != null),
+      },
+    );
+  }
 
   /// For a setting of the whole dashboard, as every row of Dashboard
   /// settings is: the dashboard document with the value set, in place of
@@ -247,6 +291,12 @@ class SettingRow {
     'list': ?list,
     if (pinned case final p?)
       'pinned': {'name': p.name, 'sub': ?p.sub, 'icon': ?p.icon},
+    if (kiosks case final k?)
+      'kiosks': {
+        'picks': ?k.picks,
+        'others': ?k.others,
+        if (k.hides) 'hides': true,
+      },
     // A named color resolves on the kiosk, so the browser gets its RGB.
     if (kind == 'color')
       if (settingColor(value) case final c?) 'rgb': _rgbText(c),
@@ -263,6 +313,18 @@ class SettingRow {
           when rgbs.isNotEmpty)
         'rgbs': rgbs,
   };
+}
+
+/// What the kiosks picked for an `entity` row: [picks] by fleet id, null
+/// while the row has one entity for every kiosk, and [others], what the
+/// kiosks with no pick show, null for nothing. [hides] when a kiosk with
+/// nothing hides the card.
+class KioskEntities {
+  const KioskEntities({this.picks, this.others, this.hides = false});
+
+  final Map<String, String>? picks;
+  final String? others;
+  final bool hides;
 }
 
 String _rgbText(Color c) =>
@@ -377,7 +439,14 @@ List<SettingGroup> cardSettings(
   // The names of a list's entities, for the editors to show over their ids.
   List<(String, String)> entityNames(Object? rows) => [
     for (final r in (rows is List ? rows : const []))
-      if ((r is Map ? r['entity'] : r) case final String id)
+      for (final id in {
+        if ((r is Map ? r['entity'] : r) case final String id) id,
+        if (r is Map)
+          ...?kioskEntitiesOf(
+            r.cast<String, Object?>(),
+            'entity',
+          )?.picks.values,
+      })
         (id, manager?.entities[id]?.friendlyName ?? id),
   ];
   // A field Home Assistant renders as a template: several lines, in a
@@ -630,7 +699,7 @@ List<SettingGroup> cardSettings(
       placeholder: l.fleetNone,
       allowClear: true,
       apply: (v) => set('dot_entity', v),
-    ),
+    ).perKiosk(card),
   ];
   final kioskCameras = manager?.cameras?.list ?? const [];
   final kioskCamera = card['camera'] is String;
@@ -817,7 +886,7 @@ List<SettingGroup> cardSettings(
         placeholder: l.entityPickerChoose,
         allowClear: true,
         apply: (v) => set('image_entity', v),
-      ),
+      ).perKiosk(card),
       // The entity whose name and state show across the picture's foot, as
       // on Home Assistant's Picture entity card.
       SettingRow(
@@ -828,7 +897,7 @@ List<SettingGroup> cardSettings(
         placeholder: l.entityPickerChoose,
         allowClear: true,
         apply: (v) => withCardEntity(card, v as String?),
-      ),
+      ).perKiosk(card, hides: hidesWithoutEntity(card)),
       if (textOf(card['entity']) != null)
         SettingRow(
           id: 'name',
@@ -857,7 +926,7 @@ List<SettingGroup> cardSettings(
           icon: 'mdi:tablet-cellphone',
         ),
         apply: (v) => set('entity', v as String?),
-      ),
+      ).perKiosk(card, hides: hidesWithoutEntity(card)),
       if (textOf(card['entity']) == null)
         SettingRow(
           id: 'player_note',
@@ -931,7 +1000,7 @@ List<SettingGroup> cardSettings(
         // A popup's header and a Pill card's Name type need none.
         allowClear: popup || type == 'pill',
         apply: (v) => withCardEntity(card, v as String?),
-      ),
+      ).perKiosk(card, hides: hidesWithoutEntity(card)),
     if (!const {
           'heading',
           'entities',
@@ -1623,13 +1692,12 @@ List<SettingGroup> cardSettings(
               placeholder: clockTimePatternDefault(h24: h24),
               parent: 'time_format',
             ),
-            letters('time_pattern', const [
-              'HH',
-              'h',
-              'mm',
-              'ss',
-              'a',
-            ], sample, parent: 'time_format'),
+            letters(
+              'time_pattern',
+              const ['HH', 'h', 'mm', 'ss', 'a'],
+              sample,
+              parent: 'time_format',
+            ),
           ] else
             toggle(
               'show_seconds',
@@ -1681,15 +1749,12 @@ List<SettingGroup> cardSettings(
                 placeholder: clockDatePatternDefault,
                 parent: 'show_date',
               ),
-              letters('date_pattern', const [
-                'EEE',
-                'EEEE',
-                'd',
-                'MMM',
-                'MMMM',
-                'MM',
-                'yyyy',
-              ], now, parent: 'show_date'),
+              letters(
+                'date_pattern',
+                const ['EEE', 'EEEE', 'd', 'MMM', 'MMMM', 'MM', 'yyyy'],
+                now,
+                parent: 'show_date',
+              ),
             ],
           ];
         }(),
@@ -2721,7 +2786,7 @@ List<SettingGroup> cardSettings(
             placeholder: l.nativeDashboardsCardEntity,
             allowClear: true,
             apply: (v) => set('corner_entity', v),
-          ),
+          ).perKiosk(card),
         if (const {'icon', 'entity', 'button'}.contains(card['corner']))
           SettingRow(
             id: 'corner_icon',
@@ -2885,7 +2950,7 @@ List<SettingGroup> cardSettings(
       placeholder: l.entityPickerChoose,
       allowClear: true,
       apply: (v) => set('toggle_entity', v),
-    ),
+    ).perKiosk(card),
     if (card['toggle_entity'] != null) ...[
       SettingRow(
         id: 'toggle_icon',
@@ -3101,7 +3166,7 @@ List<SettingGroup> cardSettings(
             placeholder: l.entityPickerChoose,
             allowClear: true,
             apply: (v) => set('battery_entity', v),
-          ),
+          ).perKiosk(card),
         ];
 
   // The controls a fan shows, of those it supports once it is known and
@@ -3187,7 +3252,7 @@ List<SettingGroup> cardSettings(
             placeholder: l.entityPickerChoose,
             allowClear: true,
             apply: (v) => set('light_entity', v),
-          ),
+          ).perKiosk(card),
         ];
 
   final entities = [
@@ -3756,7 +3821,7 @@ List<SettingGroup> cardSettings(
       placeholder: l.fleetNone,
       allowClear: true,
       apply: (v) => set('shade_entity', v),
-    ),
+    ).perKiosk(card),
     for (final (key, title) in [
       ('from', l.nativeDashboardsGraphRangeFrom),
       ('to', l.nativeDashboardsGraphRangeTo),
@@ -3819,7 +3884,7 @@ List<SettingGroup> cardSettings(
       placeholder: l.entityPickerChoose,
       allowClear: true,
       apply: (v) => set('temperature_sensor', v),
-    ),
+    ).perKiosk(card),
   ];
 
   final featureOn = {
@@ -4529,7 +4594,7 @@ SettingRow _pluginRow(
       apply: (v) => key == 'entity'
           ? withCardEntity(card, v as String?)
           : set(v is String && v.isNotEmpty ? v : null),
-    ),
+    ).perKiosk(card, hides: key == 'entity' && hidesWithoutEntity(card)),
     'entities' => SettingRow(
       id: key,
       kind: 'entities',
@@ -6178,14 +6243,16 @@ List<SettingGroup> badgeSettings(
             final id = '${v ?? ''}'.trim();
             return id.isEmpty ? badge : set('entity', id);
           },
-        ),
+        ).perKiosk(badge),
         SettingRow(
           id: 'name',
           kind: 'text',
           title: l.calendarEditName,
           value: '${badge['name'] ?? ''}',
           placeholder:
-              manager?.entities[entity]?.friendlyName ??
+              (badge[kioskEntitiesKey] == null
+                  ? manager?.entities[entity]?.friendlyName
+                  : null) ??
               l.nativeDashboardsFromEntity,
           merge: true,
           apply: (v) => set('name', '${v ?? ''}'.trim()),

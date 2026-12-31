@@ -57,6 +57,9 @@ const _common = <String, Object?>{
   'transition': 3,
   'tab_name': 'Tab',
   'tab_icon': 'mdi:tab',
+  'kiosk_entities': {
+    'entity': {'kiosk': 'sensor.b', 'others': true},
+  },
 };
 
 const _row = {

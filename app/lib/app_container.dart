@@ -1050,6 +1050,10 @@ class AppContainer {
         ...known,
       ];
     };
+    d.kioskHosts = () => [
+      for (final k in fleet.devices)
+        (id: k.id, name: k.name, addresses: k.allAddresses, port: k.port),
+    ];
   }
 
   /// The plugins' skins as last read, so a list that did not change for

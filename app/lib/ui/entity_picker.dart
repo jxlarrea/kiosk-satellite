@@ -394,10 +394,7 @@ PickSpec drawerItemSpec(BuildContext context, AppContainer container) {
     'now_playing': (strings.drawerNowPlaying, 'mdi:album'),
     'screensaver': (strings.drawerScreensaver, 'mdi:weather-night'),
     'lockdown': (strings.drawerLockdown, 'mdi:lock-outline'),
-    'hold': (
-      strings.settingKioskAllowHoldTitle,
-      'mdi:pause-circle-outline',
-    ),
+    'hold': (strings.settingKioskAllowHoldTitle, 'mdi:pause-circle-outline'),
     'battery_saver': (
       strings.settingKioskAllowBatterySaverTitle,
       'mdi:battery-plus-variant',
@@ -1320,6 +1317,10 @@ String? _stateOf(BuildContext context, PickItem item) {
   if (state != null && state.isNotEmpty) return state;
   return item.available ? null : mediaText(context, 'Offline');
 }
+
+/// The same for a field that draws a pick itself.
+String? pickState(BuildContext context, PickItem item) =>
+    _stateOf(context, item);
 
 /// An item's icon: its MDI icon, else a generic one.
 class PickIcon extends StatelessWidget {

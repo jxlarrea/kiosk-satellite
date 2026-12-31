@@ -5280,6 +5280,89 @@
       "remoteAdmin": []
     }
   },
+  "nativeDashboardsPerKiosk": "Per kiosk",
+  "@nativeDashboardsPerKiosk": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button beside an Entity setting of a native dashboard card. While it is on, each kiosk that shows the dashboard shows its own entity on that card. Also the second line of an entity in a list that has it on.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsOtherKiosks": "Other kiosks",
+  "@nativeDashboardsOtherKiosks": {
+    "context": "Native Dashboards:Editor",
+    "description": "Last row under Per kiosk: the entity shown on every kiosk that has none of its own.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsSameAsOtherKiosks": "Same as other kiosks",
+  "@nativeDashboardsSameAsOtherKiosks": {
+    "context": "Native Dashboards:Editor",
+    "description": "A kiosk under Per kiosk with no entity of its own. It shows the one of the Other kiosks row.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsKioskCardHidden": "The card is hidden on kiosks that are not set.",
+  "@nativeDashboardsKioskCardHidden": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Per kiosk rows of a card while Other kiosks has no entity: a kiosk with no entity picked does not show the card.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsKioskEntityHidden": "This entity is left out on kiosks that are not set.",
+  "@nativeDashboardsKioskEntityHidden": {
+    "context": "Native Dashboards:Editor",
+    "description": "Note under the Per kiosk rows of one entity of a list while Other kiosks has none: a kiosk with no entity picked leaves this entry out of the list.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    }
+  },
+  "nativeDashboardsShowMoreKiosks": "Show {count} more",
+  "@nativeDashboardsShowMoreKiosks": {
+    "context": "Native Dashboards:Editor",
+    "description": "Button under the Per kiosk rows that shows the rest of the kiosks. {count} is how many there are.",
+    "x-locations": {
+      "device": [
+        "Native dashboard in edit mode"
+      ],
+      "remoteAdmin": [
+        "Native Dashboards editor"
+      ]
+    },
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "nativeDashboardsViewport": "Viewport",
   "@nativeDashboardsViewport": {
     "context": "Native Dashboards:Editor",

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_builder.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_editing.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_fields.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/dashboard_kiosks.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_model.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_yaml.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_theme.dart';
@@ -32,6 +33,11 @@ List<Object?> _probes(SettingRow row) {
       'input_select.probe',
       'sensor.probe',
       null,
+      if (row.kiosks != null) ...const [
+        KioskPick({'k1': 'light.probe', 'k2': 'sensor.probe'}, 'light.probe'),
+        KioskPick({'k1': 'sensor.probe'}, null),
+        KioskPick(null, 'light.probe'),
+      ],
     ],
     'choice' || 'select' => [for (final o in row.options) o.$1],
     'switch' => [true, false],
@@ -47,6 +53,9 @@ List<Object?> _probes(SettingRow row) {
       [
         entityRow,
         {'entity': 'light.b'},
+        withEntryEntity(const {
+          'entity': 'light.c',
+        }, const KioskPick({'k1': 'light.d'}, null)),
       ],
       const <Object?>[],
     ],
@@ -186,6 +195,31 @@ void main() {
       // same is refused: it is the keys and their values that must agree.
       if (!i.warning && i.code != 'missingKey') '${i.message} in $part',
   ];
+
+  test('entities picked per kiosk are checked as entities', () {
+    List<String> codes(Object? picks) => [
+      for (final i in checkDashboardCode(CodeScope.card, {
+        'type': 'tile',
+        'entity': 'light.a',
+        'kiosk_entities': picks,
+      }))
+        i.code,
+    ];
+    expect(
+      codes({
+        'entity': {'3f2a': 'light.b', '7b': '', 'others': false},
+      }),
+      isEmpty,
+    );
+    expect(
+      codes({
+        'entity': {'3f2a': 'kitchen', 'others': 'no'},
+      }),
+      ['badEntity', 'expectFlag'],
+    );
+    expect(codes({'entity': 'light.b'}), hasLength(1));
+    expect(codes(true), hasLength(1));
+  });
 
   group('every key the settings panels write is known', () {
     for (final type in [...editableCardTypes, 'horizontal-stack']) {

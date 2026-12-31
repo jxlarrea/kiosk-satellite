@@ -82,6 +82,32 @@ Tap a card to select it and open its settings beside the picture. Drag a selecte
 
 A setting with a number has a minus and a plus button around it. Tap the number to type it instead. It is set when you tap **Done** on the keyboard, press Enter or tap anywhere else. A number the setting does not take becomes the closest one it does, so 500 typed where the most is 60 gives 60.
 
+### Per kiosk entities
+
+A dashboard shared by several kiosks can show a different entity on each of them, such as the temperature of the room the kiosk is in or the kiosk's own battery. Turn on **Per kiosk** beside **Entity** in a card's settings. It shows once the home has more than one kiosk.
+
+- Each kiosk gets a row under **Entity**. Tap a row and pick what that kiosk shows.
+- **Other kiosks** is what every kiosk without a pick shows, including one added later. It starts with the entity the card had, so nothing changes until you pick.
+- For an entity that belongs to a kiosk, such as its battery or volume, every kiosk gets its own right away.
+- With nothing under **Other kiosks**, the card is hidden on the kiosks that are not set.
+- Turning **Per kiosk** off goes back to one entity, the one of **Other kiosks**.
+
+For a card with a list, such as Glance or Entities, tap an entity in the list and turn on **Per kiosk** there. Its name, icon, color and place in the list stay the same on every kiosk. With nothing under **Other kiosks**, the entity is left out on the kiosks that are not set. The card is hidden when that leaves its list empty.
+
+Entity IDs typed in a template are the same on every kiosk. Use **Preview as** in the kiosk's own editor to see the dashboard as another kiosk shows it.
+
+In a dashboard's file the picks are in `kiosk_entities` on the card or on the entity of its list, by setting and then by the kiosk's ID. `others: false` means the kiosks without a pick show nothing:
+
+```yaml
+type: tile
+entity: sensor.kitchen_temperature
+kiosk_entities:
+  entity:
+    3f2a9c41: sensor.bedroom_temperature
+```
+
+A kiosk on an app version without this feature shows `entity`.
+
 ### Cards
 
 | Group | Cards |
@@ -1091,7 +1117,7 @@ If the dashboard changes somewhere else while you type, the editor says so and s
 **Export as file** asks whether to include entity IDs:
 
 - **Include** keeps every entity as it is. The file brings the dashboard back unchanged, on your other kiosks or from a backup.
-- **Leave out** is for sharing. Each card then only says what kind of entity it needs, such as a light, a temperature sensor or a camera. An entity used on two cards stays one. Cards on one of this kiosk's camera views and the **Kiosk** visibility condition are left out, as they name things only this home has. Names and headings you typed stay in the file either way.
+- **Leave out** is for sharing. Each card then only says what kind of entity it needs, such as a light, a temperature sensor or a camera. An entity used on two cards stays one. Cards on one of this kiosk's camera views, the **Kiosk** visibility condition and [entities picked per kiosk](#per-kiosk-entities) are left out, as they name things only this home has. Names and headings you typed stay in the file either way.
 
 The file also names the skin the dashboard was made with and the plugins its cards and skin need.
 

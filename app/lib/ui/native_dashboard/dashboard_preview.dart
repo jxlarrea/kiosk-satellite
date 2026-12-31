@@ -813,6 +813,27 @@ class _DashboardPreviewHostState extends State<DashboardPreviewHost> {
       )
       ..register(
         Command(
+          name: 'dashboardOwnEntities',
+          description:
+              'The entity of each kiosk of the fleet that is to it what one '
+              'kiosk\'s entity is to that one, such as the battery of every '
+              'kiosk, by fleet id, for the remote editor. Empty for an '
+              'entity that belongs to no kiosk.',
+          params: const {'entity': 'the entity ID'},
+          quiet: true,
+          handler: (p) async {
+            final host = _host;
+            if (host == null || !host.mounted) {
+              return const CommandResult.fail('the kiosk screen is not up');
+            }
+            return CommandResult.ok(
+              await host.widget.manager.ownEntities('${p['entity'] ?? ''}'),
+            );
+          },
+        ),
+      )
+      ..register(
+        Command(
           name: 'dashboardGradient',
           description:
               'What a gradient background is, for the remote admin: the '

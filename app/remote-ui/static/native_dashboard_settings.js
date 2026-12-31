@@ -1,6 +1,6 @@
 import { t } from './localization.js';
 import { cmd } from './core.js';
-import { entitySpec, pickEntity, pickField, pickItem, pickItems, pinnedItem, serviceSpec } from './entity_picker.js';
+import { ENTITY_ICONS, cachedList, entitySpec, loadList, onListLoaded, pickEntity, pickField, pickItem, pickItems, pickedOf, pinnedItem, serviceSpec } from './entity_picker.js';
 import { groundControlTag } from './ground_control.js';
 import { actionField, iconField, iconPaths, listSetting } from './plugin_lists.js';
 import { orderable } from './orderable.js';
@@ -176,6 +176,160 @@ function entityField({ value, placeholder, domains, title, allowClear, pinned, o
       if (picked) onPick(picked.id || null);
     },
   }).el;
+}
+
+/* ------------------------------------------------------------- per kiosk */
+
+// An entity picked per kiosk, as the kiosk keeps it (dashboard_kiosks.dart):
+// the picks stand beside the entity in kiosk_entities, by the setting's key
+// and then by the kiosk's fleet id, and others: false says the kiosks with
+// no pick show nothing. The kiosk writes a card's picks itself. An entry of
+// a list is sent whole, so the same is done here.
+const KIOSKS_KEY = 'kiosk_entities';
+const DEVICES = 'M4,6H22V4H4C2.9,4 2,4.9 2,6V17H0V20H14V17H4V6M23,8H17A1,1 0 0,0 16,9V19A1,1 0 0,0 17,20H23A1,1 0 0,0 24,19V9A1,1 0 0,0 23,8M22,17H18V10H22V17Z';
+const TABLET = 'M21,4H3C1.9,4 1,4.9 1,6V18C1,19.1 1.9,20 3,20H21C22.1,20 23,19.1 23,18V6C23,4.9 22.1,4 21,4M19,18H5V6H19V18Z';
+const KIOSK_ROWS = 6;
+
+// The picks of an entry of a list and what the kiosks with none show, null
+// for nothing. Null while it has one entity for every kiosk.
+export function entryPicks(entry) {
+  const own = entry[KIOSKS_KEY]?.entity;
+  if (!own || typeof own !== 'object') return null;
+  const picks = Object.fromEntries(Object.entries(own).filter(([id, v]) => id !== 'others' && typeof v === 'string'));
+  return { picks, others: own.others === false ? null : entry.entity || null };
+}
+
+// The entry with [value] as its entity: an entity ID, or the picks and what
+// the other kiosks show. An entry is its entity: with none it keeps the one
+// it had.
+export function withEntryEntity(entry, value) {
+  if (!value || typeof value !== 'object') return value ? { ...entry, entity: value } : entry;
+  const { picks, others } = value;
+  const next = { ...entry };
+  const rest = { ...entry[KIOSKS_KEY] };
+  delete rest.entity;
+  if (picks) {
+    const shown = Object.values(picks).filter(Boolean);
+    next.entity = others || (shown.includes(entry.entity) ? entry.entity : shown[0]) || entry.entity;
+    rest.entity = { ...picks, ...(others ? {} : { others: false }) };
+  } else if (others) {
+    next.entity = others;
+  }
+  if (Object.keys(rest).length) next[KIOSKS_KEY] = rest; else delete next[KIOSKS_KEY];
+  return next;
+}
+
+// The one entity a setting goes back to when Per kiosk is turned off: what
+// the other kiosks show, else what [kiosk] shows, else the first pick.
+export const sharedEntity = ({ picks, others }, kiosk) =>
+  others || picks[kiosk] || Object.values(picks).find(Boolean) || null;
+
+// The entity to name an entry by: what it shows on [kiosk], else the first
+// pick.
+export function entryEntity(entry, kiosk) {
+  const own = entryPicks(entry);
+  return own ? sharedEntity({ picks: own.picks, others: own.picks[kiosk] || own.others }, kiosk) || entry.entity : entry.entity;
+}
+
+// An Entity setting: one field, with Per kiosk beside its title once the
+// fleet has other kiosks, and a row for each of them while it is on.
+// [kiosks] is what the setting has per kiosk ({picks, others, hides}), null
+// for a setting without it. [fleet] is the panel's kiosks and kioskId, and
+// [keep] remembers the open list of a long fleet. onPick gets an entity ID,
+// null, or {picks, others}.
+export function entityRow({ title, value, kiosks, fleet, keep = {}, entry = false, onPick, ...field }) {
+  const known = fleet?.kiosks || [];
+  const picks = kiosks?.picks || null;
+  let trailing = null;
+  if (kiosks && (known.length > 1 || picks)) {
+    trailing = el('button', 'nds-per-kiosk' + (picks ? ' on' : ''));
+    trailing.type = 'button';
+    trailing.setAttribute('aria-pressed', String(!!picks));
+    const chip = el('span');
+    chip.append(icon(DEVICES, 18), el('span', null, t('nativeDashboardsPerKiosk')));
+    trailing.appendChild(chip);
+    trailing.addEventListener('click', async () => {
+      if (picks) {
+        onPick({ picks: null, others: sharedEntity(kiosks, fleet.kioskId) });
+        return;
+      }
+      trailing.disabled = true;
+      trailing.classList.add('on');
+      // An entity of one kiosk, such as its battery, is each kiosk's own.
+      let own = {};
+      if (value) {
+        try { own = (await cmd('dashboardOwnEntities', { entity: value })).data || {}; } catch (_) { own = {}; }
+      }
+      onPick(Object.keys(own).length ? { picks: own, others: null } : { picks: {}, others: value || null });
+    });
+  }
+  if (!picks) {
+    return rowShell(title, { trailing, child: entityField({ value, title, onPick, ...field }) });
+  }
+
+  const lead = pinnedItem(field.pinned);
+  const spec = entitySpec({ domains: field.domains || [] });
+  const others = kiosks.others || null;
+  const empty = !others && !lead;
+  const wrap = el('div', 'nds-kiosks');
+  const pick = (name, selected, allowClear) =>
+    pickEntity({ title: name, selected, domains: field.domains || [], allowClear, pinned: lead });
+
+  // [id] is the entity, '' for the pinned choice and null for none.
+  const kioskRow = (name, id, bare, unset, onClick) => {
+    const row = el('button', 'nds-kiosk' + (id == null ? ' unset' : ''));
+    row.type = 'button';
+    const paint = () => {
+      const { item, state, missing } = id === '' ? { item: lead } : pickedOf(spec, id);
+      const mark = el('span', 'dp-field-icon' + (missing ? ' error' : id == null ? '' : ' primary'));
+      mark.appendChild(icon(id == null ? bare : missing ? ENTITY_ICONS.warn : item?.iconPath || ENTITY_ICONS.generic, 22));
+      const text = el('span', 'nds-kiosk-text');
+      text.append(el('span', 'nds-kiosk-name', name), el('span', 'nds-kiosk-entity', id == null ? unset : item?.name || id));
+      const chev = el('span', 'dp-field-chev nds-kiosk-chev');
+      chev.appendChild(icon(CHEVRON));
+      row.classList.toggle('missing', !!missing);
+      row.replaceChildren(mark, text, ...(state ? [el('span', 'ep-field-state', state)] : []), chev);
+    };
+    onListLoaded(spec.key, row, paint);
+    paint();
+    row.addEventListener('click', onClick);
+    return row;
+  };
+
+  // The kiosks with an entity of their own lead once some are folded.
+  const has = (k) => Object.hasOwn(picks, k.id);
+  const sorted = known.length <= KIOSK_ROWS ? known : [...known.filter(has), ...known.filter((k) => !has(k))];
+  const shown = keep.all ? sorted : sorted.slice(0, KIOSK_ROWS);
+  const rowOf = (k) => {
+    const name = k.name || t('voiceThisKiosk');
+    return kioskRow(name, has(k) ? picks[k.id] : null, TABLET,
+      empty ? t('screensaverOverlayNotSet') : t('nativeDashboardsSameAsOtherKiosks'), async () => {
+        const out = await pick(name, has(k) ? picks[k.id] : null, has(k));
+        if (!out) return;
+        const next = { ...picks };
+        if (out.id == null) delete next[k.id]; else next[k.id] = out.id;
+        onPick({ picks: next, others });
+      });
+  };
+  wrap.append(...shown.map(rowOf));
+  if (sorted.length > shown.length) {
+    const more = el('button', 'btn-text nds-kiosk-more', t('nativeDashboardsShowMoreKiosks', { count: String(sorted.length - shown.length) }));
+    more.type = 'button';
+    more.addEventListener('click', () => {
+      keep.all = true;
+      more.replaceWith(...sorted.slice(shown.length).map(rowOf));
+    });
+    wrap.appendChild(more);
+  }
+  wrap.appendChild(kioskRow(t('nativeDashboardsOtherKiosks'), others ?? (lead ? '' : null), DEVICES, t('screensaverOverlayNotSet'), async () => {
+    const out = await pick(t('nativeDashboardsOtherKiosks'), others, !!others && !lead);
+    if (out) onPick({ picks, others: out.id || null });
+  }));
+  if (empty && (entry || kiosks.hides)) {
+    wrap.appendChild(el('div', 'nds-note', t(entry ? 'nativeDashboardsKioskEntityHidden' : 'nativeDashboardsKioskCardHidden')));
+  }
+  if (!cachedList(spec.key)) loadList(spec);
+  return rowShell(title, { trailing, child: wrap });
 }
 
 // "r,g,b" or "r,g,b,a" from the picker as a card writes it: #rrggbb, or
@@ -674,6 +828,8 @@ export function settingsPanel({
   const jsonText = new Map();
   // What a gradient's field keeps when it is drawn again, by row.
   const gradients = new Map();
+  // The same for the rows of an entity picked per kiosk.
+  const opened = new Map();
 
   function paint() {
     const data = st.data;
@@ -823,8 +979,10 @@ export function settingsPanel({
         return rowShell(row.title, { child: area });
       }
       case 'entity':
-        return rowShell(row.title, {
-          child: entityField({ value: row.value, placeholder: row.placeholder, domains: row.domains, title: row.title, allowClear: row.allowClear, pinned: row.pinned, onPick: send }),
+        if (!opened.has(row.id)) opened.set(row.id, {});
+        return entityRow({
+          title: row.title, value: row.value, kiosks: row.kiosks, fleet: data, keep: opened.get(row.id),
+          placeholder: row.placeholder, domains: row.domains, allowClear: row.allowClear, pinned: row.pinned, onPick: send,
         });
       case 'service': {
         // Home Assistant's own actions, under their integrations.
@@ -948,15 +1106,22 @@ export function settingsPanel({
               send(list.map((x, j) => (j === i ? withKey(x, 'color', color) : x)))));
           }
           // Its name, its own or the entity's, over its id, as on the kiosk.
-          const own = (row.options || []).find(([v]) => v === e.entity)?.[1] ?? e.entity;
-          const name = e.name || own;
+          // One picked per kiosk goes by what this kiosk shows.
+          const nameOf = (id) => (row.options || []).find(([v]) => v === id)?.[1] ?? id;
+          const own = nameOf(e.entity);
+          const per = !!entryPicks(e);
+          const name = e.name || nameOf(entryEntity(e, data.kioskId));
           const shell = rowShell('', {
             leading,
             trailing: iconButton(CLOSE, t('commonRemove'), () => send(list.filter((_, j) => j !== i))),
           });
           const text = el('span', 'nds-nav-text nds-entity-text');
           text.append(el('span', null, name));
-          if (name !== e.entity) text.append(el('span', 'nds-nav-where', e.entity));
+          if (per) {
+            const where = el('span', 'nds-nav-where nds-nav-per-kiosk');
+            where.append(icon(DEVICES, 15), el('span', null, t('nativeDashboardsPerKiosk')));
+            text.append(where);
+          } else if (name !== e.entity) text.append(el('span', 'nds-nav-where', e.entity));
           shell.querySelector('.nds-row-title').replaceWith(text);
           // A click renames it, and gives it an icon and color. Not the
           // release of a drag, the handle or the color.
@@ -970,7 +1135,7 @@ export function settingsPanel({
             if (row.opens && onOpenRow) { onOpenRow(i); return; }
             const next = await editEntityRow(e, {
               own, icons: row.rowIcons !== false, colors: !!row.colors && row.rowIcons !== false,
-              names: !!row.rowNames,
+              names: !!row.rowNames, fleet: data, domains: row.domains,
             });
             if (next) send(list.map((x, j) => (j === i ? next : x)));
           });
@@ -1406,7 +1571,7 @@ function editNavButton(button, views) {
 // name too: off writes show_name: false and keeps the name, and a name of
 // no text reads as off, as the kiosk's showsOwnName. Other keys of the
 // entry stay.
-function editEntityRow(entry, { own, icons, colors, names = false }) {
+function editEntityRow(entry, { own, icons, colors, names = false, fleet = null, domains = [] }) {
   return new Promise((resolve) => {
     const st = {
       icon: entry.icon || '',
@@ -1418,8 +1583,22 @@ function editEntityRow(entry, { own, icons, colors, names = false }) {
     const name = el('input', 'field');
     name.type = 'text';
     name.value = entry.name || '';
-    name.placeholder = own;
-    shell.body.append(rowShell(t('calendarEditName'), { child: name }));
+    // The entity to change, once the fleet has kiosks to pick others for.
+    let now = entry;
+    const entityBox = el('div');
+    const keep = {};
+    const paintEntity = () => {
+      const per = entryPicks(now);
+      name.placeholder = per ? t('nativeDashboardsFromEntity')
+        : now.entity === entry.entity ? own : pickedOf(entitySpec(), now.entity).item?.name || now.entity;
+      if (!per && !((fleet?.kiosks || []).length > 1)) return;
+      entityBox.replaceChildren(entityRow({
+        title: t('settingScreensaverCelestialEntityTitle'), value: now.entity, kiosks: per || {}, fleet, keep, domains,
+        entry: true, onPick: (v) => { now = withEntryEntity(now, v); paintEntity(); },
+      }));
+    };
+    paintEntity();
+    shell.body.append(entityBox, rowShell(t('calendarEditName'), { child: name }));
     if (names) {
       shell.body.append(rowShell(t('nativeDashboardsShowName'), {
         trailing: toggle(st.shown, (v) => { st.shown = v; }),
@@ -1441,7 +1620,7 @@ function editEntityRow(entry, { own, icons, colors, names = false }) {
     const save = el('button', 'btn-primary', t('commonSave'));
     save.type = 'button';
     save.addEventListener('click', () => {
-      const next = { ...entry };
+      const next = { ...now };
       const named = name.value.trim();
       if (named) next.name = named; else delete next.name;
       if (icons) { if (st.icon) next.icon = st.icon; else delete next.icon; }
