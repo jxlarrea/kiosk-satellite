@@ -46,5 +46,9 @@
   "screensaverSummaryNowPlayingOn": "Reproduciendo Ahora: activado",
   "screensaverSummaryNowPlayingOff": "Reproduciendo Ahora: desactivado",
   "screensaverBrightnessPercent": "Brillo del {percent} %",
-  "screensaverScreenOffAfter": "Apagar la pantalla después de {minutes} min"
+  "screensaverScreenOffAfter": "Apagar la pantalla después de {minutes} min",
+  "screensaverScheduleImmichAlbums": "Álbumes",
+  "screensaverScheduleImmichNotReady": "Configura y valida Immich primero.",
+  "screensaverScheduleImmichFollow": "Seguir la configuración de Immich",
+  "screensaverScheduleImmichFollowHelp": "Usa el origen multimedia elegido en Immich. Desactívalo para elegir álbumes durante estas horas o deja todos sin marcar para mostrar todo el contenido."
 }

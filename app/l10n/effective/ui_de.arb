@@ -68394,6 +68394,58 @@
       }
     }
   },
+  "screensaverScheduleImmichAlbums": "Alben",
+  "@screensaverScheduleImmichAlbums": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Label and picker title for an Immich schedule entry's album override.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
+  "screensaverScheduleImmichNotReady": "Richte Immich zuerst ein und überprüfe die Verbindung.",
+  "@screensaverScheduleImmichNotReady": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Helper below the Albums field when Immich has not been validated yet.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
+  "screensaverScheduleImmichFollow": "Immich-Einstellung verwenden",
+  "@screensaverScheduleImmichFollow": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Switch label in the scheduled Immich album picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
+  "screensaverScheduleImmichFollowHelp": "Verwendet die in Immich gewählte Medienquelle. Schalte dies aus, um für diese Zeiten Alben auszuwählen oder lasse alles deaktiviert, um alle Inhalte zu zeigen.",
+  "@screensaverScheduleImmichFollowHelp": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Help below the Follow Immich Media setting switch.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
   "screensaverWeatherMood": "Wetterstimmung",
   "@screensaverWeatherMood": {
     "context": "Settings:Screensaver:Weather Mood screensaver",

@@ -38,6 +38,20 @@ int? scheduleMinutes(String hhmm) {
   return h * 60 + m;
 }
 
+/// Decodes an entry's `immich_album` override list (`[{id, name}]`, or `[]`
+/// for All media), or null when absent or not a list.
+List<Map<String, String>>? parseScheduleImmichAlbums(Object? raw) {
+  if (raw is! List) return null;
+  return [
+    for (final item in raw)
+      if (item is Map && '${item['id'] ?? ''}'.trim().isNotEmpty)
+        {
+          'id': '${item['id']}'.trim(),
+          'name': '${item['name'] ?? ''}',
+        },
+  ];
+}
+
 /// The stored schedule JSON as validated entries, sorted by time. Malformed
 /// entries (bad time, missing mode) are dropped rather than breaking the
 /// whole schedule; garbage input is an empty schedule.
@@ -52,9 +66,13 @@ List<Map<String, Object?>> parseScreensaverSchedule(String json) {
       final mode = e['mode'];
       if (at is! String || mode is! String) continue;
       if (scheduleMinutes(at) == null) continue;
+      final immichAlbums = mode == 'immich'
+          ? parseScheduleImmichAlbums(e['immich_album'])
+          : null;
       entries.add({
         'at': at,
         'mode': mode,
+        'immich_album': ?immichAlbums,
         if (e['brightness'] is num)
           'brightness': (e['brightness'] as num).clamp(0, 1),
         // Tri-state motion override (issue #89): absent follows the
@@ -2218,6 +2236,10 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
   /// false leaves only the scheduled screensaver visible.
   final ValueNotifier<bool?> scheduleNowPlaying = ValueNotifier(null);
 
+  /// JSON signature of the active schedule entry's Immich album override, or
+  /// null when the entry follows the Immich Media setting.
+  final ValueNotifier<String?> scheduleImmichAlbum = ValueNotifier(null);
+
   /// Corners the running mode has taken for itself, which the corner
   /// widgets stand down from for as long as it holds them. The Immich
   /// screensaver claims both bottom corners while a pair of portrait photos
@@ -2942,6 +2964,12 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     scheduleNowPlaying.value = entry?['now_playing'] as bool?;
     scheduleWidgets.value = entry?['widgets'] as bool?;
     scheduleGlance.value = entry?['glance'] as bool?;
+    scheduleImmichAlbum.value =
+        entry != null &&
+            entry['mode'] == 'immich' &&
+            entry['immich_album'] is List
+        ? jsonEncode(entry['immich_album'])
+        : null;
     _syncScreenOffTimer();
     // The voice overlay over the screensaver reads at the saved level,
     // whatever the mode dims to, and so do an announcement's card and an
@@ -3191,6 +3219,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     scheduleNowPlaying.value = null;
     scheduleWidgets.value = null;
     scheduleGlance.value = null;
+    scheduleImmichAlbum.value = null;
     claimedCorners.value = const {};
     weatherChipsHeight.value = 0;
     modeControlsShown.value = false;
@@ -3284,6 +3313,7 @@ class ScreensaverManager extends Manager with WidgetsBindingObserver {
     pluginTint.dispose();
     dashboardShowing.dispose();
     scheduleNowPlaying.dispose();
+    scheduleImmichAlbum.dispose();
     sessionNowPlaying.dispose();
     modeOverride.dispose();
   }

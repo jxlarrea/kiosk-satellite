@@ -39286,5 +39286,29 @@
     "translation": "82c97d78c854c8f4cfa80d996a8fc8c6b2d3b59093661ea1a0ee106029879fd6",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "screensaverScheduleImmichAlbums": {
+    "source": "be54f9bafc4828b76527ed23f8d00a3fed7989ea825a48e3079a9904bfb7b11a",
+    "translation": "f92a71b0ba8f8a27697ea91487e860c435ce64b122521f358bd312123d9e087a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "screensaverScheduleImmichNotReady": {
+    "source": "4d194c29a542994d5d5bdfdd1ebc688742cfb84088faa8ed50ddc7aeb9922e23",
+    "translation": "7c1677e14eb0cfc981ecf0ac192c6ee48d381cde137305c6d165fab3423ee8a9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "screensaverScheduleImmichFollow": {
+    "source": "d9bdc386b32aaf5f98be82a45360f9f351a6aa20373206f27b2b961b072f2aec",
+    "translation": "862b7664c8ed533bc009f10750eb5563ead8d4b13a18a396990c833bde98c557",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "screensaverScheduleImmichFollowHelp": {
+    "source": "a99adea8c40eb38ec6f148c4f84475f305c5b84e5197e108c47e546b7e83b694",
+    "translation": "519749cd2b0f83023d17cb581606531bef2409ffe5e60036368c6cec932e11d1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

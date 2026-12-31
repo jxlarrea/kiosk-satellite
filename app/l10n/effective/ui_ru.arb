@@ -68394,6 +68394,58 @@
       }
     }
   },
+  "screensaverScheduleImmichAlbums": "Альбомы",
+  "@screensaverScheduleImmichAlbums": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Label and picker title for an Immich schedule entry's album override.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
+  "screensaverScheduleImmichNotReady": "Сначала настройте и проверьте «Медиа Immich».",
+  "@screensaverScheduleImmichNotReady": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Helper below the Albums field when Immich has not been validated yet.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
+  "screensaverScheduleImmichFollow": "Следовать настройке «Медиа Immich»",
+  "@screensaverScheduleImmichFollow": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Switch label in the scheduled Immich album picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
+  "screensaverScheduleImmichFollowHelp": "Использует источник медиа, выбранный в «Медиа Immich». Отключите, чтобы выбрать альбомы для этих часов, или оставьте все без отметок для всех медиа.",
+  "@screensaverScheduleImmichFollowHelp": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Help below the Follow Immich Media setting switch.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
   "screensaverWeatherMood": "Погода",
   "@screensaverWeatherMood": {
     "context": "Settings:Screensaver:Weather Mood screensaver",

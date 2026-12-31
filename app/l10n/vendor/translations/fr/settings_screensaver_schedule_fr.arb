@@ -46,5 +46,9 @@
   "screensaverSummaryNowPlayingOn": "Lecture en cours activée",
   "screensaverSummaryNowPlayingOff": "Lecture en cours désactivée",
   "screensaverBrightnessPercent": "Luminosité {percent} %",
-  "screensaverScreenOffAfter": "Écran éteint après {minutes} min"
+  "screensaverScreenOffAfter": "Écran éteint après {minutes} min",
+  "screensaverScheduleImmichAlbums": "Albums",
+  "screensaverScheduleImmichNotReady": "Configurez et validez d'abord Média Immich.",
+  "screensaverScheduleImmichFollow": "Suivre le paramètre de Média Immich",
+  "screensaverScheduleImmichFollowHelp": "Utilise la source multimédia choisie dans Média Immich. Désactivez cette option pour choisir des albums pendant ces heures ou laissez tout décoché pour tous les médias."
 }

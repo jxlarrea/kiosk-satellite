@@ -46,5 +46,9 @@
   "screensaverSummaryNowPlayingOn": "«Сейчас играет» вкл",
   "screensaverSummaryNowPlayingOff": "«Сейчас играет» выкл",
   "screensaverBrightnessPercent": "Яркость {percent}%",
-  "screensaverScreenOffAfter": "Экран выключится через {minutes} мин"
+  "screensaverScreenOffAfter": "Экран выключится через {minutes} мин",
+  "screensaverScheduleImmichAlbums": "Альбомы",
+  "screensaverScheduleImmichNotReady": "Сначала настройте и проверьте «Медиа Immich».",
+  "screensaverScheduleImmichFollow": "Следовать настройке «Медиа Immich»",
+  "screensaverScheduleImmichFollowHelp": "Использует источник медиа, выбранный в «Медиа Immich». Отключите, чтобы выбрать альбомы для этих часов, или оставьте все без отметок для всех медиа."
 }

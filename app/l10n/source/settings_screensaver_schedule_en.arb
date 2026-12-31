@@ -622,5 +622,57 @@
         "description": "Whole minutes."
       }
     }
+  },
+  "screensaverScheduleImmichAlbums": "Albums",
+  "@screensaverScheduleImmichAlbums": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Label and picker title for an Immich schedule entry's album override.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
+  "screensaverScheduleImmichNotReady": "Set up and validate Immich Media first.",
+  "@screensaverScheduleImmichNotReady": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Helper below the Albums field when Immich has not been validated yet.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
+  "screensaverScheduleImmichFollow": "Follow Immich Media setting",
+  "@screensaverScheduleImmichFollow": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Switch label in the scheduled Immich album picker.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
+  },
+  "screensaverScheduleImmichFollowHelp": "Use the media source chosen in Immich Media. Turn this off to pick albums for these hours or leave all unchecked for all media.",
+  "@screensaverScheduleImmichFollowHelp": {
+    "context": "Settings:Screensaver:Scheduled Screensavers",
+    "description": "Help below the Follow Immich Media setting switch.",
+    "x-locations": {
+      "device": [
+        "Settings > Screensaver > Scheduled Screensavers"
+      ],
+      "remoteAdmin": [
+        "Screensaver > Scheduled Screensavers"
+      ]
+    }
   }
 }

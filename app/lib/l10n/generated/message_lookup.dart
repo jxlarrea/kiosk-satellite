@@ -5915,6 +5915,12 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'screensaverSummaryGlanceOff': (s) => s.screensaverSummaryGlanceOff,
   'screensaverSummaryNowPlayingOn': (s) => s.screensaverSummaryNowPlayingOn,
   'screensaverSummaryNowPlayingOff': (s) => s.screensaverSummaryNowPlayingOff,
+  'screensaverScheduleImmichAlbums': (s) => s.screensaverScheduleImmichAlbums,
+  'screensaverScheduleImmichNotReady': (s) =>
+      s.screensaverScheduleImmichNotReady,
+  'screensaverScheduleImmichFollow': (s) => s.screensaverScheduleImmichFollow,
+  'screensaverScheduleImmichFollowHelp': (s) =>
+      s.screensaverScheduleImmichFollowHelp,
   'screensaverWeatherMood': (s) => s.screensaverWeatherMood,
   'screensaverWeatherMoodPage': (s) => s.screensaverWeatherMoodPage,
   'screensaverWeatherMoodSummary': (s) => s.screensaverWeatherMoodSummary,

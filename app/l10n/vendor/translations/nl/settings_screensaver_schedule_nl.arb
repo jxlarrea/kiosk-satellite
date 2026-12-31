@@ -46,5 +46,9 @@
   "screensaverSummaryNowPlayingOn": "Speelt nu aan",
   "screensaverSummaryNowPlayingOff": "Speelt nu uit",
   "screensaverBrightnessPercent": "{percent}% helderheid",
-  "screensaverScreenOffAfter": "Scherm uitschakelen na {minutes} min"
+  "screensaverScreenOffAfter": "Scherm uitschakelen na {minutes} min",
+  "screensaverScheduleImmichAlbums": "Albums",
+  "screensaverScheduleImmichNotReady": "Stel eerst Immich-media in en valideer de verbinding.",
+  "screensaverScheduleImmichFollow": "Instelling van Immich-media volgen",
+  "screensaverScheduleImmichFollowHelp": "Gebruikt de mediabron die in Immich-media is gekozen. Zet dit uit om voor deze uren albums te kiezen of laat alles uitgevinkt voor alle media."
 }

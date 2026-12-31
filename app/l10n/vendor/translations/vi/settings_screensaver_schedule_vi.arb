@@ -46,5 +46,9 @@
   "screensaverSummaryNowPlayingOn": "Bật Đang phát",
   "screensaverSummaryNowPlayingOff": "Tắt Đang phát",
   "screensaverBrightnessPercent": "Độ sáng {percent}%",
-  "screensaverScreenOffAfter": "Tắt màn hình sau {minutes} phút"
+  "screensaverScreenOffAfter": "Tắt màn hình sau {minutes} phút",
+  "screensaverScheduleImmichAlbums": "Album",
+  "screensaverScheduleImmichNotReady": "Hãy thiết lập và xác thực Phương tiện Immich trước.",
+  "screensaverScheduleImmichFollow": "Theo cài đặt Phương tiện Immich",
+  "screensaverScheduleImmichFollowHelp": "Dùng nguồn phương tiện đã chọn trong Phương tiện Immich. Tắt tùy chọn này để chọn album cho khung giờ này hoặc bỏ chọn tất cả để hiển thị tất cả phương tiện."
 }

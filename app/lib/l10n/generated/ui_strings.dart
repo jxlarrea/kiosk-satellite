@@ -5398,6 +5398,10 @@ class UiStrings {
   String get screensaverSummaryNowPlayingOff => _msg('screensaverSummaryNowPlayingOff');
   String screensaverBrightnessPercent(String percent) => _fmt('screensaverBrightnessPercent', <String, String>{'percent': percent});
   String screensaverScreenOffAfter(String minutes) => _fmt('screensaverScreenOffAfter', <String, String>{'minutes': minutes});
+  String get screensaverScheduleImmichAlbums => _msg('screensaverScheduleImmichAlbums');
+  String get screensaverScheduleImmichNotReady => _msg('screensaverScheduleImmichNotReady');
+  String get screensaverScheduleImmichFollow => _msg('screensaverScheduleImmichFollow');
+  String get screensaverScheduleImmichFollowHelp => _msg('screensaverScheduleImmichFollowHelp');
   String get screensaverWeatherMood => _msg('screensaverWeatherMood');
   String get screensaverWeatherMoodPage => _msg('screensaverWeatherMoodPage');
   String get screensaverWeatherMoodSummary => _msg('screensaverWeatherMoodSummary');

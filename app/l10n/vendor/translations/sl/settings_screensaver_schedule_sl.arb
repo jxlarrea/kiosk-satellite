@@ -46,5 +46,9 @@
   "screensaverSummaryNowPlayingOn": "Zdaj se predvaja: vklopljeno",
   "screensaverSummaryNowPlayingOff": "Zdaj se predvaja: izklopljeno",
   "screensaverBrightnessPercent": "Svetlost {percent} %",
-  "screensaverScreenOffAfter": "Izklop zaslona po {minutes} min"
+  "screensaverScreenOffAfter": "Izklop zaslona po {minutes} min",
+  "screensaverScheduleImmichAlbums": "Albumi",
+  "screensaverScheduleImmichNotReady": "Najprej nastavite in preverite povezavo za Mediji Immich.",
+  "screensaverScheduleImmichFollow": "Sledi nastavitvi Mediji Immich",
+  "screensaverScheduleImmichFollowHelp": "Uporabi vir medijev, izbran v Mediji Immich. Izklopite, če želite izbrati albume za te ure, ali pustite vse neoznačeno za vse medije."
 }

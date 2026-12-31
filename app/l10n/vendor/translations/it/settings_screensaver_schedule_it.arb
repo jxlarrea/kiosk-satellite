@@ -46,5 +46,9 @@
   "screensaverSummaryNowPlayingOn": "In riproduzione: attivato",
   "screensaverSummaryNowPlayingOff": "In riproduzione: disattivato",
   "screensaverBrightnessPercent": "Luminosità al {percent}%",
-  "screensaverScreenOffAfter": "Schermo spento dopo {minutes} min"
+  "screensaverScreenOffAfter": "Schermo spento dopo {minutes} min",
+  "screensaverScheduleImmichAlbums": "Album",
+  "screensaverScheduleImmichNotReady": "Configura e verifica prima Contenuti multimediali Immich.",
+  "screensaverScheduleImmichFollow": "Segui l'impostazione di Contenuti multimediali Immich",
+  "screensaverScheduleImmichFollowHelp": "Usa l'origine dei contenuti scelta in Contenuti multimediali Immich. Disattiva per scegliere gli album per queste ore o lascia tutto deselezionato per tutti i contenuti."
 }

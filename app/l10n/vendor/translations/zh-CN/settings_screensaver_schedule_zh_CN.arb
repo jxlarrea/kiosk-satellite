@@ -46,5 +46,9 @@
   "screensaverSummaryNowPlayingOn": "“正在播放”开启",
   "screensaverSummaryNowPlayingOff": "“正在播放”关闭",
   "screensaverBrightnessPercent": "亮度 {percent}%",
-  "screensaverScreenOffAfter": "{minutes} 分钟后关闭屏幕"
+  "screensaverScreenOffAfter": "{minutes} 分钟后关闭屏幕",
+  "screensaverScheduleImmichAlbums": "相册",
+  "screensaverScheduleImmichNotReady": "请先设置并验证 Immich 媒体。",
+  "screensaverScheduleImmichFollow": "遵循 Immich 媒体设置",
+  "screensaverScheduleImmichFollowHelp": "使用在 Immich 媒体中选择的媒体来源。关闭此项可为该时段选择相册，或全部留空以显示所有媒体。"
 }

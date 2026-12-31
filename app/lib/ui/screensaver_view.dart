@@ -5974,6 +5974,8 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
   int? _pairIndex;
   ImageProvider? _pairImage;
   double? _pairAspect;
+  ImmichAsset? _shownAsset;
+  ImmichAsset? _shownPairAsset;
 
   /// Whether the showing pair sits side by side (two portrait photos on a
   /// landscape panel) or one above the other (two landscape photos on a
@@ -6062,11 +6064,15 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
   /// What the last hand-off put on screen, for the remote API.
   List<ScreensaverPhoto> _onScreen = const [];
 
+  String? _loadedAlbumScope;
+
   AppContainer get c => widget.container;
 
   @override
   void initState() {
     super.initState();
+    _loadedAlbumScope = c.immich.effectiveAlbumScope();
+    c.screensaver.scheduleImmichAlbum.addListener(_onScheduleAlbumChanged);
     _watchPhotoScreen(c);
     _watchPhotoSettings(c, {
       defs.screensaverImmichFill.key,
@@ -6159,12 +6165,25 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
     return pending.whenComplete(() => _stepping = null);
   }
 
+  void _onScheduleAlbumChanged() {
+    if (!mounted || !c.screensaver.isActive) return;
+    final nextScope = c.immich.effectiveAlbumScope();
+    if (nextScope == _loadedAlbumScope) return;
+    _loadedAlbumScope = nextScope;
+    _timer?.cancel();
+    _retry?.cancel();
+    _prepared.clear();
+    unawaited(_load(fresh: true));
+  }
+
   /// [fresh] asks the server for the playlist again, dropping the one the
   /// manager kept: a retry after every photo failed to fetch may be
   /// looking at deleted assets.
   Future<void> _load({bool fresh = false}) async {
+    final loadEpoch = ++_windowEpoch;
+    _refilling = null;
     await _waitForPhotoScreen();
-    if (!mounted) return;
+    if (!mounted || loadEpoch != _windowEpoch) return;
     if (!c.settings.get(defs.screensaverImmichValidated)) {
       setState(
         () => _problem = 'Immich is not connected. Validate it in Settings.',
@@ -6176,7 +6195,9 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
       // The manager keeps the playlist between sessions and readies the
       // first photo ahead of the idle clock (issue #659), so this waits on
       // the server only when nothing was kept.
+      _loadedAlbumScope = c.immich.effectiveAlbumScope();
       final assets = await c.immich.startOrder(fresh: fresh);
+      if (!mounted || loadEpoch != _windowEpoch) return;
       if (assets.isEmpty) {
         setState(
           () => _problem = immichFiltersActive(c.settings)
@@ -6185,7 +6206,10 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
         );
         return;
       }
-      if (!mounted) return;
+      if (_stepping != null) {
+        await _stepping;
+        if (!mounted || loadEpoch != _windowEpoch) return;
+      }
       // On the shuffled order, so a photo reaches for its partner in the
       // order the slideshow will actually run in.
       final size = MediaQuery.of(context).size;
@@ -6204,8 +6228,6 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
       _failures = 0;
       _lastFailure = null;
       _retryDelay = widget.retryFloor;
-      _windowEpoch++;
-      _refilling = null;
       setState(() {
         _assets = arranged;
         _problem = null;
@@ -6367,6 +6389,8 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
           _pairImage = null;
           _pairAspect = null;
           _pairing = null;
+          _shownAsset = asset;
+          _shownPairAsset = null;
           _onScreen = [_describe(asset)];
         });
         _claimCorners();
@@ -6430,6 +6454,10 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
         _pairImage = slide.pair?.image;
         _pairAspect = slide.pair?.aspect;
         _pairing = slide.pairing;
+        _shownAsset = asset;
+        _shownPairAsset = slide.pairIndex == null
+            ? null
+            : _assets[slide.pairIndex!];
         _onScreen = [
           _describe(asset),
           if (slide.pairIndex case final i?) _describe(_assets[i]),
@@ -6754,6 +6782,7 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
 
   @override
   void dispose() {
+    c.screensaver.scheduleImmichAlbum.removeListener(_onScheduleAlbumChanged);
     c.screensaver.detachSlides(_step);
     _timer?.cancel();
     _retry?.cancel();
@@ -6909,11 +6938,13 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
       final transition = _transition;
       final isVideoSlide = video != null && video.value.isInitialized;
       final pairIndex = _pairIndex;
+      final shownAsset = _shownAsset;
+      final shownPairAsset = _shownPairAsset;
       // A pair is one slide, and its key names both halves so the switcher
       // hands off once, not twice.
       final key = ValueKey(
-        '$_index:${_assets[_index].id}'
-        '${pairIndex == null ? '' : '+${_assets[pairIndex].id}'}',
+        '$_index:${shownAsset?.id ?? ''}'
+        '${shownPairAsset == null ? '' : '+${shownPairAsset.id}'}',
       );
       final size = MediaQuery.of(context).size;
       final Widget inner;
@@ -6997,9 +7028,11 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
               ),
             );
     }
+    final shownAsset = _shownAsset;
+    final shownPairAsset = _shownPairAsset;
     final showMetadata =
         _problem == null &&
-        _assets.isNotEmpty &&
+        shownAsset != null &&
         (_image != null || video != null) &&
         immichMetadataShown(c.settings);
     final pairIndex = _pairIndex;
@@ -7014,8 +7047,8 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
             // rather than one panel speaking for a photo it may not
             // even be next to. The corners are fixed here (the widget
             // layer stands down from both while the pair holds them).
-            if (pairIndex == null)
-              _immichMetadata(_assets[_index])
+            if (pairIndex == null || shownPairAsset == null)
+              _immichMetadata(shownAsset)
             else ...[
               if (_pairing == ImmichPairing.stacked)
                 // The top photo's panel lives in the top half, so its
@@ -7031,19 +7064,19 @@ class _ImmichScreensaverState extends State<ImmichScreensaver>
                   right: 0,
                   height: MediaQuery.sizeOf(context).height / 2,
                   child: _immichMetadata(
-                    _assets[_index],
+                    shownAsset,
                     corner: _pairCorners[0],
                     reportCaption: false,
                   ),
                 )
               else
                 _immichMetadata(
-                  _assets[_index],
+                  shownAsset,
                   corner: _pairCorners[0],
                   captionHalf: _CaptionHalf.left,
                 ),
               _immichMetadata(
-                _assets[pairIndex],
+                shownPairAsset,
                 corner: _pairCorners[1],
                 captionHalf: _pairing == ImmichPairing.stacked
                     ? null

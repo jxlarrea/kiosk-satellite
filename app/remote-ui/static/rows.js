@@ -39,6 +39,7 @@ import {
   decodeToastsHidden,
   decodeWakeSources,
   openImmichNamesPicker,
+  openImmichScheduleAlbumsPicker,
   openImmichSharedAlbumsPicker,
   openLauncherAppsPicker,
   openMediaBrowser,
@@ -1029,6 +1030,11 @@ export function settingRow(s) {
     const modes = (modeDef && modeDef.options) || [];
     const labels = (modeDef && modeDef.optionLabels) || {};
     const label = (m) => labels[m] || (m?.startsWith('plugin:') ? screensaverText('Unavailable plugin screensaver') : (m ? m[0].toUpperCase() + m.slice(1) : m));
+    const immichAlbumText = (albums) => {
+      if (!Array.isArray(albums)) return screensaverText('Default');
+      if (!albums.length) return screensaverText('All media');
+      return albums.map((a) => (a && (a.name || a.id)) || '').filter(Boolean).join(', ');
+    };
 
     // Real siblings, not a wrapper: the card's dividers are drawn between
     // adjacent .row elements (see the glance editor above).
@@ -1080,6 +1086,47 @@ export function settingRow(s) {
       const modeSel = cameraSelectField(screensaverText('Screensaver'),
         choices.map((m) => ({ value: m, label: label(m) })),
         choices.includes(start.mode) ? start.mode : ((modeDef && modeDef.value) || 'clock'));
+
+      let immichAlbums = Array.isArray(start.immich_album)
+        ? start.immich_album
+          .filter((a) => a && String(a.id || '').trim())
+          .map((a) => ({ id: String(a.id).trim(), name: String(a.name || '') }))
+        : null;
+      const immichValidated = ((state.settings || [])
+        .find((x) => x.key === 'screensaver.immich_validated') || {}).value === true;
+      const albumWrap = document.createElement('div');
+      albumWrap.className = 'form-field';
+      const albumTitle = document.createElement('span');
+      albumTitle.className = 'desc';
+      albumTitle.textContent = screensaverText('Albums');
+      const albumBox = choiceBox(
+        immichAlbumText(immichAlbums),
+        immichValidated
+          ? async () => {
+              const picked = await openImmichScheduleAlbumsPicker({
+                title: screensaverText('Albums'),
+                current: immichAlbums,
+              });
+              if (!picked) return;
+              immichAlbums = picked.albums;
+              albumBox.setText(immichAlbumText(immichAlbums));
+            }
+          : null,
+      );
+      albumWrap.append(albumTitle, albumBox.el);
+      if (!immichValidated) {
+        const hint = screensaverText('Set up and validate Immich Media first.');
+        albumBox.el.title = hint;
+        const albumHint = document.createElement('span');
+        albumHint.className = 'desc';
+        albumHint.textContent = hint;
+        albumWrap.appendChild(albumHint);
+      }
+      const syncModeFields = () => {
+        albumWrap.style.display = modeSel.select.value === 'immich' ? '' : 'none';
+      };
+      syncModeFields();
+      modeSel.select.addEventListener('change', syncModeFields);
 
       // The same switch as the main screensaver page: off, the entry
       // follows the Screensaver brightness setting outside the schedule
@@ -1234,7 +1281,7 @@ export function settingRow(s) {
         + 'shared layout when Now Playing is enabled. Off hides Now Playing during these hours.');
       nowPlaying.wrap.append(nowPlayingHint);
 
-      body.append(timeWrap, modeSel.wrap, brightOn.wrap, brightWrap,
+      body.append(timeWrap, modeSel.wrap, albumWrap, brightOn.wrap, brightWrap,
         offOn.wrap, offWrap, motion.wrap, face.wrap, proximity.wrap);
       if (personShown) body.append(person.wrap);
       body.append(widgets.wrap, glance.wrap, nowPlaying.wrap);
@@ -1249,6 +1296,9 @@ export function settingRow(s) {
             at: time.value,
             mode: modeSel.select.value,
           };
+          if (entry.mode === 'immich' && Array.isArray(immichAlbums)) {
+            entry.immich_album = immichAlbums;
+          }
           if (brightOn.input.checked) entry.brightness = (+rng.value) / 100;
           if (offOn.input.checked) entry.screen_off = +offRng.value;
           // The person field rides along unseen where the page is hidden,
@@ -1270,6 +1320,10 @@ export function settingRow(s) {
     // "default"s. Kept word-for-word with the device's summary.
     const summary = (e) => {
       const parts = [label(e.mode)];
+      if (e.mode === 'immich' && Array.isArray(e.immich_album)) {
+        const valid = e.immich_album.filter((a) => a && String(a.id || '').trim());
+        parts.push(immichAlbumText(valid));
+      }
       if (typeof e.brightness === 'number') {
         parts.push(t('screensaverBrightnessPercent', {percent: String(Math.round(e.brightness * 100))}));
       }

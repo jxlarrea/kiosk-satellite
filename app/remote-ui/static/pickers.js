@@ -574,3 +574,124 @@ export function openImmichSharedAlbumsPicker({ title, current }) {
     })();
   });
 }
+
+// Per-entry Immich album override picker for Scheduled Screensavers: a
+// Follow Immich Media setting switch at the top and every album from
+// immichAlbums below it. Resolves to { albums: null } when following the
+// global setting, { albums: [{id, name}] } ([] for All media) when
+// overridden or null on cancel.
+export function openImmichScheduleAlbumsPicker({ title, current }) {
+  return new Promise((resolve) => {
+    let follow = !Array.isArray(current);
+    const selected = new Set(
+      Array.isArray(current) ? current.map((n) => n && n.id).filter(Boolean) : [],
+    );
+
+    const shell = modalShell({
+      title,
+      width: 520,
+      onDismiss: () => close(null),
+    });
+    const close = (val) => { shell.close(); resolve(val); };
+    const list = shell.body;
+    mediaPickerStatus(list, screensaverText('Loading…'));
+
+    const cancel = document.createElement('button');
+    cancel.className = 'btn-text'; cancel.textContent = screensaverText('Cancel');
+    cancel.addEventListener('click', () => close(null));
+    const okBtn = document.createElement('button');
+    okBtn.className = 'btn-primary'; okBtn.textContent = screensaverText('Save'); okBtn.disabled = true;
+    shell.foot.append(cancel, okBtn);
+
+    (async () => {
+      let options = [];
+      try {
+        const r = await cmd('immichAlbums');
+        if (!r.ok) throw new Error(r.error || screensaverText('listing failed'));
+        options = r.data || [];
+      } catch (e) {
+        list.innerHTML = '';
+        const err = document.createElement('div');
+        err.className = 'desc'; err.style.color = 'var(--error)';
+        err.textContent = t('screensaverMediaListError', {error: immichError(String(e.message || e))});
+        list.appendChild(err);
+        return;
+      }
+      list.innerHTML = '';
+
+      const followRow = document.createElement('div');
+      followRow.className = 'row';
+      const followInfo = document.createElement('div'); followInfo.className = 'info';
+      const followName = document.createElement('div'); followName.className = 'name';
+      followName.textContent = screensaverText('Follow Immich Media setting');
+      const followDesc = document.createElement('div'); followDesc.className = 'desc';
+      followDesc.textContent = screensaverText(
+        'Use the media source chosen in Immich Media. Turn this off to pick albums for these hours or leave all unchecked for all media.',
+      );
+      followInfo.append(followName, followDesc);
+      const sw = document.createElement('label'); sw.className = 'switch';
+      const swInput = document.createElement('input');
+      swInput.type = 'checkbox'; swInput.checked = follow;
+      const swSlider = document.createElement('span'); swSlider.className = 'slider';
+      sw.append(swInput, swSlider);
+      followRow.append(followInfo, sw);
+      list.appendChild(followRow);
+
+      const albumBoxes = [];
+      if (!options.length) {
+        const empty = document.createElement('div');
+        empty.className = 'desc';
+        empty.style.cssText = 'color:var(--muted); padding:10px 0 4px';
+        empty.textContent = screensaverText('No albums yet. Create one in Immich first.');
+        list.appendChild(empty);
+      } else {
+        for (const option of options) {
+          const r = document.createElement('label');
+          r.className = 'row';
+          const info = document.createElement('div'); info.className = 'info';
+          const name = document.createElement('div'); name.className = 'name';
+          name.textContent = option.name;
+          info.appendChild(name);
+          if (option.count != null) {
+            const desc = document.createElement('div'); desc.className = 'desc';
+            desc.textContent = t('screensaverMediaItems', {count: String(option.count)});
+            info.appendChild(desc);
+          }
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.addEventListener('change', () => {
+            if (box.checked) selected.add(option.id);
+            else selected.delete(option.id);
+          });
+          r.append(box, info);
+          list.appendChild(r);
+          albumBoxes.push({ row: r, box, id: option.id });
+        }
+      }
+
+      const syncBoxes = () => {
+        for (const item of albumBoxes) {
+          item.box.checked = !follow && selected.has(item.id);
+          item.box.disabled = follow;
+          item.row.style.cursor = follow ? 'default' : 'pointer';
+          item.row.style.opacity = follow ? '.55' : '';
+        }
+      };
+      syncBoxes();
+      swInput.addEventListener('change', () => {
+        follow = swInput.checked;
+        syncBoxes();
+      });
+
+      okBtn.disabled = false;
+      okBtn.addEventListener('click', () => close(
+        follow
+          ? { albums: null }
+          : {
+              albums: options.filter((o) => selected.has(o.id))
+                .map((o) => ({ id: o.id, name: o.name })),
+            },
+      ));
+    })();
+  });
+}

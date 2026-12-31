@@ -29,7 +29,11 @@ import '../managers/camera/models.dart'
 import '../managers/launcher/app_launcher_manager.dart'
     show LauncherApp, decodeLauncherApps;
 import '../managers/screensaver/immich_manager.dart'
-    show ImmichNamed, decodeImmichNamed, immichAllSharedAlbums;
+    show
+        ImmichNamed,
+        decodeImmichNamed,
+        decodeImmichNamedList,
+        immichAllSharedAlbums;
 import '../managers/notifications/notification_sounds.dart';
 import '../managers/screensaver/screensaver_manager.dart'
     show upsertScheduleEntry;
@@ -5849,10 +5853,26 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
         (mode.isEmpty ? mode : mode[0].toUpperCase() + mode.substring(1)),
   );
 
+  String _immichAlbumLabel(BuildContext context, List<ImmichNamed>? albums) {
+    if (albums == null) return screensaverText(context, 'Default');
+    if (albums.isEmpty) return screensaverText(context, 'All media');
+    return [
+      for (final a in albums) a.name.isEmpty ? a.id : a.name,
+    ].join(', ');
+  }
+
   /// The row's second line: the mode, then only the overrides actually set,
   /// so a plain entry reads as one word instead of a row of "default"s.
   String _summary(Map<String, Object?> entry) {
     final parts = <String>[_modeLabel('${entry['mode']}')];
+    if (entry['mode'] == 'immich' && entry['immich_album'] is List) {
+      parts.add(
+        _immichAlbumLabel(
+          context,
+          decodeImmichNamedList(entry['immich_album'] as List),
+        ),
+      );
+    }
     final brightness = entry['brightness'];
     if (brightness is num) {
       parts.add(
@@ -5950,6 +5970,10 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
       if (existing?['screen_off'] is num)
         'screen_off': (existing!['screen_off'] as num).clamp(0, 60).toInt(),
     };
+    List<ImmichNamed>? immichAlbums = existing?['immich_album'] is List
+        ? decodeImmichNamedList(existing!['immich_album'] as List)
+        : null;
+    final immichValidated = s.get(screensaverImmichValidated);
     // The value a screen-off slider drag started from, for the warning.
     var screenOffBefore = 0;
     final cameraOn = widget.container.deviceCamera.effectiveEnabled;
@@ -5978,6 +6002,7 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
           }) => LabeledField(
             label: title,
             child: DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: switch (entry[key]) {
                 true => 'on',
                 false => 'off',
@@ -6046,6 +6071,7 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
                     LabeledField(
                       label: screensaverText(context, 'Screensaver'),
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue:
                             (widget.container.settings
                                     .optionsFor(screensaverMode)
@@ -6072,6 +6098,66 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
                         ),
                       ),
                     ),
+                    if (entry['mode'] == 'immich')
+                      LabeledField(
+                        label: screensaverText(context, 'Albums'),
+                        helper: immichValidated
+                            ? null
+                            : screensaverText(
+                                context,
+                                'Set up and validate Immich Media first.',
+                              ),
+                        child: Opacity(
+                          opacity: immichValidated ? 1 : 0.5,
+                          child: ControlBox(
+                            onTap: immichValidated
+                                ? () async {
+                                    final picked =
+                                        await _pickScheduleImmichAlbums(
+                                          context,
+                                          immichAlbums,
+                                        );
+                                    if (picked != null) {
+                                      setDialogState(
+                                        () => immichAlbums = picked.albums,
+                                      );
+                                    }
+                                  }
+                                : null,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    _immichAlbumLabel(context, immichAlbums),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: immichAlbums == null
+                                              ? Theme.of(
+                                                  context,
+                                                ).colorScheme.onSurfaceVariant
+                                              : Theme.of(
+                                                  context,
+                                                ).colorScheme.onSurface,
+                                        ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Icon(
+                                  Icons.keyboard_arrow_down,
+                                  size: 20,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     // The same switch as the main screensaver page: off,
                     // the entry follows the Screensaver brightness setting
                     // outside the schedule (which may itself be off, leaving
@@ -6302,7 +6388,131 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
       ),
     );
     if (submitted != true) return;
+    if (entry['mode'] == 'immich' && immichAlbums != null) {
+      entry['immich_album'] = [for (final a in immichAlbums!) a.toJson()];
+    }
     await _save(upsertScheduleEntry(_entries(), entry, index));
+  }
+
+  Future<({List<ImmichNamed>? albums})?> _pickScheduleImmichAlbums(
+    BuildContext context,
+    List<ImmichNamed>? current,
+  ) async {
+    final result = await widget.container.commands.execute('immichAlbums', {});
+    if (!context.mounted) return null;
+    if (!result.ok) {
+      showToast(
+        context,
+        title: screensaverText(context, 'Could not list the albums'),
+        message: result.error == null
+            ? null
+            : immichError(context, result.error!),
+        kind: ToastKind.error,
+      );
+      return null;
+    }
+    final items = (result.data as List).cast<Map>();
+    final options = [
+      for (final item in items)
+        ImmichNamed(id: '${item['id']}', name: '${item['name']}'),
+    ];
+    final details = {
+      for (final item in items)
+        if (item['count'] != null)
+          '${item['id']}': l10n(
+            context,
+          ).screensaverMediaItems('${item['count']}'),
+    };
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    var follow = current == null;
+    final selected = {
+      if (current != null)
+        for (final n in current) n.id,
+    };
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(screensaverText(context, 'Albums')),
+          content: SizedBox(
+            width: 420,
+            child: EdgeFade(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: follow,
+                    title: Text(
+                      screensaverText(context, 'Follow Immich Media setting'),
+                    ),
+                    subtitle: Text(
+                      screensaverText(
+                        context,
+                        'Use the media source chosen in Immich Media. Turn '
+                        'this off to pick albums for these hours or leave all '
+                        'unchecked for all media.',
+                      ),
+                    ),
+                    onChanged: (on) => setState(() => follow = on),
+                  ),
+                  const Divider(),
+                  if (options.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(
+                        screensaverText(
+                          context,
+                          'No albums yet. Create one in Immich first.',
+                        ),
+                        style: TextStyle(color: muted),
+                      ),
+                    )
+                  else
+                    for (final option in options)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        value: !follow && selected.contains(option.id),
+                        title: Text(option.name),
+                        subtitle: details[option.id] != null
+                            ? Text(details[option.id]!)
+                            : null,
+                        onChanged: follow
+                            ? null
+                            : (on) => setState(() {
+                                if (on == true) {
+                                  selected.add(option.id);
+                                } else {
+                                  selected.remove(option.id);
+                                }
+                              }),
+                      ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(screensaverText(context, 'Cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(screensaverText(context, 'Save')),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (saved != true) return null;
+    return (
+      albums: follow
+          ? null
+          : [
+              for (final option in options)
+                if (selected.contains(option.id)) option,
+            ],
+    );
   }
 
   @override

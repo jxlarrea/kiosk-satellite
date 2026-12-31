@@ -46,5 +46,9 @@
   "screensaverSummaryNowPlayingOn": "Jetzt läuft: aktiviert",
   "screensaverSummaryNowPlayingOff": "Jetzt läuft: deaktiviert",
   "screensaverBrightnessPercent": "Helligkeit {percent} %",
-  "screensaverScreenOffAfter": "Bildschirm ausschalten nach {minutes} Min."
+  "screensaverScreenOffAfter": "Bildschirm ausschalten nach {minutes} Min.",
+  "screensaverScheduleImmichAlbums": "Alben",
+  "screensaverScheduleImmichNotReady": "Richte Immich zuerst ein und überprüfe die Verbindung.",
+  "screensaverScheduleImmichFollow": "Immich-Einstellung verwenden",
+  "screensaverScheduleImmichFollowHelp": "Verwendet die in Immich gewählte Medienquelle. Schalte dies aus, um für diese Zeiten Alben auszuwählen oder lasse alles deaktiviert, um alle Inhalte zu zeigen."
 }

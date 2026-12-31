@@ -18,6 +18,7 @@ import '../device/device_details.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import 'photo_metadata.dart';
+import 'screensaver_manager.dart' show currentScreensaverScheduleEntry;
 
 /// One entry of the Immich screensaver playlist.
 class ImmichAsset {
@@ -84,15 +85,21 @@ List<ImmichNamed> decodeImmichNamed(String json) {
   try {
     final decoded = jsonDecode(json);
     if (decoded is! List) return const [];
-    return [
-      for (final item in decoded)
-        if (item is Map && '${item['id'] ?? ''}'.isNotEmpty)
-          ImmichNamed(id: '${item['id']}', name: '${item['name'] ?? ''}'),
-    ];
+    return decodeImmichNamedList(decoded);
   } catch (_) {
     return const [];
   }
 }
+
+/// Decodes an already-parsed JSON list of `{id, name}` maps.
+List<ImmichNamed> decodeImmichNamedList(List raw) => [
+  for (final item in raw)
+    if (item is Map && '${item['id'] ?? ''}'.trim().isNotEmpty)
+      ImmichNamed(
+        id: '${item['id']}'.trim(),
+        name: '${item['name'] ?? ''}',
+      ),
+];
 
 /// Whether any filter narrows the playlist beyond the chosen source, so an
 /// empty playlist can say which of the two to look at.
@@ -720,6 +727,10 @@ class ImmichManager extends Manager {
   /// move ran on settings that no longer apply, so it lists again.
   int _playlistGeneration = 0;
 
+  /// Signature of the effective media source [_playlist] and [_warmOrder]
+  /// were built for, so schedule boundaries invalidate stale playlists.
+  String? _playlistAlbumScope;
+
   /// How old the kept playlist may get before a start refreshes it in the
   /// background for the one after: the session in hand still starts on the
   /// kept list. New uploads show within this plus one session.
@@ -799,8 +810,13 @@ class ImmichManager extends Manager {
     bus.on<ScreensaverCountdownChanged>().listen(_onCountdown);
     bus.on<SettingChanged>().listen((e) {
       if (_playlistKeys.contains(e.key)) {
+        _playlistAlbumScope = effectiveAlbumScope();
         _forgetPlaylist();
         _forgetDeck();
+      }
+      if (e.key == defs.screensaverSchedule.key ||
+          e.key == defs.screensaverScheduleEnabled.key) {
+        _syncAlbumScope();
       }
       // A changed server or key invalidates the validation — and with it
       // every dependent row, until the user validates again. NOT during an
@@ -980,11 +996,11 @@ class ImmichManager extends Manager {
     }
     final wait = due.difference(clock()) - warmLead;
     if (wait <= Duration.zero) {
-      unawaited(warmUp());
+      unawaited(warmUp(at: due));
     } else {
       _warmTimer = Timer(wait, () {
         _warmTimer = null;
-        unawaited(warmUp());
+        unawaited(warmUp(at: due));
       });
     }
   }
@@ -993,16 +1009,17 @@ class ImmichManager extends Manager {
   /// order and the first photo's bytes. Idempotent while a readied start is
   /// waiting. Never throws: a warm-up that fails leaves the start to the
   /// slideshow's own path, which reports the failure.
-  Future<void> warmUp() {
+  Future<void> warmUp({DateTime? at}) {
     if (!configured || !_settings.get(defs.screensaverImmichValidated)) {
       return Future.value();
     }
-    return _warming ??= _warm().whenComplete(() => _warming = null);
+    _syncAlbumScope(at: at);
+    return _warming ??= _warm(at: at).whenComplete(() => _warming = null);
   }
 
-  Future<void> _warm() async {
+  Future<void> _warm({DateTime? at}) async {
     try {
-      final order = _warmOrder ?? await _startOrder();
+      final order = _warmOrder ?? await _startOrder(at: at);
       if (order.isEmpty) return;
       _warmOrder = order;
       final first = order.first;
@@ -1028,6 +1045,7 @@ class ImmichManager extends Manager {
   /// after this one gets its own. [fresh] drops the kept playlist and the
   /// readied start first and lists again.
   Future<List<ImmichAsset>> startOrder({bool fresh = false}) {
+    _syncAlbumScope();
     if (fresh) _forgetPlaylist();
     final warm = _warmOrder;
     _warmOrder = null;
@@ -1035,8 +1053,8 @@ class ImmichManager extends Manager {
     return _startOrder();
   }
 
-  Future<List<ImmichAsset>> _startOrder() async {
-    final current = await playlist();
+  Future<List<ImmichAsset>> _startOrder({DateTime? at}) async {
+    final current = await playlist(at: at);
     if (_complete) {
       final deck = _dealt(current);
       return [
@@ -1158,19 +1176,24 @@ class ImmichManager extends Manager {
   /// the background for the next start when the whole library fits in one
   /// window; larger libraries advance window by window instead of resetting
   /// back to page 1 every ten minutes.
-  Future<List<ImmichAsset>> playlist() {
+  Future<List<ImmichAsset>> playlist({DateTime? at}) {
+    _syncAlbumScope(at: at);
     final kept = _playlist;
-    final at = _playlistAt;
-    if (kept != null && at != null) {
-      if (_complete && clock().difference(at) > playlistTtl) {
-        unawaited(_refreshPlaylist().catchError((_) => const <ImmichAsset>[]));
+    final atTime = _playlistAt;
+    if (kept != null && atTime != null) {
+      if (_complete && clock().difference(atTime) > playlistTtl) {
+        unawaited(
+          _refreshPlaylist(
+            at: at,
+          ).catchError((_) => const <ImmichAsset>[]),
+        );
       }
       return Future.value(kept);
     }
-    return _refreshPlaylist();
+    return _refreshPlaylist(at: at);
   }
 
-  Future<List<ImmichAsset>> _refreshPlaylist() =>
+  Future<List<ImmichAsset>> _refreshPlaylist({DateTime? at}) =>
       _playlistRefresh ??= () async {
         try {
           while (true) {
@@ -1179,7 +1202,7 @@ class ImmichManager extends Manager {
             final stream =
                 (!_complete && _stream != null && _stream!.shuffle == shuffle)
                 ? _stream!
-                : await _openWindowStream(shuffle: shuffle);
+                : await _openWindowStream(shuffle: shuffle, at: at);
             final assets = await _readStreamWindow(stream, windowSize);
             if (generation != _playlistGeneration) continue;
             _complete = stream.singleWindowComplete;
@@ -1198,9 +1221,47 @@ class ImmichManager extends Manager {
         }
       }();
 
-  /// The chosen albums, none meaning the whole library.
+  /// The chosen albums on the Immich Media page, none meaning the whole
+  /// library.
   List<ImmichNamed> get _albumPicks =>
       decodeImmichNamed(_settings.get(defs.screensaverImmichAlbum));
+
+  /// The albums in force at [at] (or [clock] now): the active schedule
+  /// entry's override when set on an Immich entry, else [_albumPicks].
+  List<ImmichNamed> _effectiveAlbumPicks({DateTime? at}) {
+    final entry = currentScreensaverScheduleEntry(
+      _settings,
+      now: at ?? clock(),
+    );
+    if (entry != null &&
+        entry['mode'] == 'immich' &&
+        entry['immich_album'] is List) {
+      return decodeImmichNamedList(entry['immich_album'] as List);
+    }
+    return _albumPicks;
+  }
+
+  /// Signature of the effective media source at [at] (picked albums or All
+  /// media plus shared-album picks), used to invalidate kept playlists and
+  /// reload a running slideshow across schedule boundaries.
+  String effectiveAlbumScope({DateTime? at}) {
+    final picks = _effectiveAlbumPicks(at: at);
+    if (picks.isNotEmpty) {
+      return 'albums:${jsonEncode([for (final p in picks) p.toJson()])}';
+    }
+    return 'all:${_settings.get(defs.screensaverImmichSharedAlbums)}';
+  }
+
+  void _syncAlbumScope({DateTime? at}) {
+    final scope = effectiveAlbumScope(at: at);
+    if (_playlistAlbumScope == scope) return;
+    final hadScope = _playlistAlbumScope != null;
+    _playlistAlbumScope = scope;
+    if (hadScope) {
+      _forgetPlaylist();
+      _forgetDeck();
+    }
+  }
 
   /// Fold the shape older installs stored, one bare album id plus its name
   /// in immich_album_name, into the [{id, name}] list. The write runs the
@@ -1337,6 +1398,7 @@ class ImmichManager extends Manager {
       for (final pick in picks)
         if (known.contains(pick.id)) pick,
     ];
+    await _dropMissingScheduledAlbums(known);
     if (kept.length == picks.length) return picks;
     final gone = [
       for (final pick in picks)
@@ -1352,6 +1414,52 @@ class ImmichManager extends Manager {
       jsonEncode([for (final pick in kept) pick.toJson()]),
     );
     return kept;
+  }
+
+  Future<void> _dropMissingScheduledAlbums(Set<String> known) async {
+    final raw = _settings.get(defs.screensaverSchedule);
+    List<dynamic> decoded;
+    try {
+      final parsed = jsonDecode(raw);
+      if (parsed is! List) return;
+      decoded = parsed;
+    } catch (_) {
+      return;
+    }
+    final gone = <String>[];
+    var changed = false;
+    final updated = <Object?>[];
+    for (final item in decoded) {
+      if (item is! Map || item['immich_album'] is! List) {
+        updated.add(item);
+        continue;
+      }
+      final entryAlbums = decodeImmichNamedList(item['immich_album'] as List);
+      final keptAlbums = <ImmichNamed>[];
+      for (final pick in entryAlbums) {
+        if (known.contains(pick.id)) {
+          keptAlbums.add(pick);
+        } else {
+          gone.add(pick.name.isEmpty ? pick.id : pick.name);
+        }
+      }
+      if (keptAlbums.length == entryAlbums.length) {
+        updated.add(item);
+      } else {
+        changed = true;
+        updated.add({
+          ...item,
+          'immich_album': [for (final pick in keptAlbums) pick.toJson()],
+        });
+      }
+    }
+    if (!changed) return;
+    log.warn(
+      name,
+      'validate: dropped scheduled albums the server no longer lists: '
+      '${gone.join(', ')}',
+    );
+    await _settings.set(defs.screensaverSchedule, jsonEncode(updated));
   }
 
   /// [e] as a message a settings page or the screensaver can show. An HTTP
@@ -1641,8 +1749,9 @@ class ImmichManager extends Manager {
   Future<_WindowStream> _openWindowStream({
     required bool shuffle,
     bool trackSeen = true,
+    DateTime? at,
   }) async {
-    final albums = _albumPicks;
+    final albums = _effectiveAlbumPicks(at: at);
     final sharedIds = <String>{};
     List<ImmichNamed> sharedAlbums = const [];
     if (albums.isEmpty) {
@@ -2526,9 +2635,8 @@ class ImmichManager extends Manager {
       _settings.get(defs.screensaverImmichApiKey),
       _settings.get(defs.screensaverImmichMetadata),
       _settings.get(defs.screensaverImmichMetadataAlbum),
-      _settings.get(defs.screensaverImmichAlbum),
+      effectiveAlbumScope(),
       _settings.get(defs.screensaverImmichAlbumName),
-      _settings.get(defs.screensaverImmichSharedAlbums),
     );
     if (scope != _detailsScope) {
       _detailsScope = scope;
@@ -2604,7 +2712,7 @@ class ImmichManager extends Manager {
       // a picked album preferred over any other it is also in. Turned off,
       // the line costs nothing at all: the extra request is never made.
       if (immichMetadataFieldOn(_settings, 'album')) {
-        final picks = _albumPicks;
+        final picks = _effectiveAlbumPicks();
         if (picks.length == 1 && picks.single.name.isNotEmpty) {
           out['album'] = picks.single.name;
         } else {

@@ -46,5 +46,9 @@
   "screensaverSummaryNowPlayingOn": "„Teraz odtwarzane”: włączone",
   "screensaverSummaryNowPlayingOff": "„Teraz odtwarzane”: wyłączone",
   "screensaverBrightnessPercent": "Jasność: {percent}%",
-  "screensaverScreenOffAfter": "Wyłączenie ekranu po {minutes} min"
+  "screensaverScreenOffAfter": "Wyłączenie ekranu po {minutes} min",
+  "screensaverScheduleImmichAlbums": "Albumy",
+  "screensaverScheduleImmichNotReady": "Najpierw skonfiguruj i sprawdź połączenie w Multimedia z Immich.",
+  "screensaverScheduleImmichFollow": "Używaj ustawienia z Multimedia z Immich",
+  "screensaverScheduleImmichFollowHelp": "Używa źródła multimediów wybranego w Multimedia z Immich. Wyłącz tę opcję, aby wybrać albumy na te godziny, lub pozostaw wszystkie niezaznaczone, aby wyświetlać wszystkie multimedia."
 }

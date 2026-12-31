@@ -46,5 +46,9 @@
   "screensaverSummaryNowPlayingOn": "Зараз грає увімкнено",
   "screensaverSummaryNowPlayingOff": "Зараз грає вимкнено",
   "screensaverBrightnessPercent": "{percent}% яскравості",
-  "screensaverScreenOffAfter": "Вимкнення екрана через {minutes} хв"
+  "screensaverScreenOffAfter": "Вимкнення екрана через {minutes} хв",
+  "screensaverScheduleImmichAlbums": "Альбоми",
+  "screensaverScheduleImmichNotReady": "Спочатку налаштуйте та перевірте «Медіа Immich».",
+  "screensaverScheduleImmichFollow": "Дотримуватися налаштування «Медіа Immich»",
+  "screensaverScheduleImmichFollowHelp": "Використовує джерело медіа, вибране в «Медіа Immich». Вимкніть, щоб вибрати альбоми для цих годин, або залиште всі без позначок для всіх медіа."
 }

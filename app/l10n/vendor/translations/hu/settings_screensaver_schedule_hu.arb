@@ -46,5 +46,9 @@
   "screensaverSummaryNowPlayingOn": "Most szól be",
   "screensaverSummaryNowPlayingOff": "Most szól ki",
   "screensaverBrightnessPercent": "{percent}% fényerő",
-  "screensaverScreenOffAfter": "Képernyő kikapcsolása {minutes} perc után"
+  "screensaverScreenOffAfter": "Képernyő kikapcsolása {minutes} perc után",
+  "screensaverScheduleImmichAlbums": "Albumok",
+  "screensaverScheduleImmichNotReady": "Először állítsd be és ellenőrizd az Immich-médiát.",
+  "screensaverScheduleImmichFollow": "Az Immich-média beállításának követése",
+  "screensaverScheduleImmichFollowHelp": "Az Immich-médiában választott médiaforrást használja. Kapcsold ki, ha ezekre az órákra külön albumokat választanál, vagy hagyd mindet jelöletlenül a minden médiához."
 }

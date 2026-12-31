@@ -14,7 +14,7 @@ The settings page is organized into five main sections: Server Connection, Media
 
 | Group | Setting | Default | Notes |
 | --- | --- | --- | --- |
-| Media | Media source | All media | Displays your whole library or specific albums you select from the server list, including shared albums. A shared album shows what everyone added to it, not only the media of the user the API key belongs to. Photos appearing in multiple selected albums are only shown once. |
+| Media | Media source | All media | Displays your whole library or specific albums you select from the server list, including shared albums. A shared album shows what everyone added to it, not only the media of the user the API key belongs to. Photos appearing in multiple selected albums are only shown once. Individual [scheduled screensaver](screensavers.md#schedule) entries for Immich Media can also override the album selection for specific times of day. |
 | Media | Shared albums | No shared albums | Includes albums shared with or by this account alongside All media, either all shared albums (including ones shared later) or only the shared albums you select. Shown when Media source is All media. |
 | Media | Photos only | off | Skips video assets during the slideshow. With videos on, a video whose buffering would not fit the device's memory is skipped on its own (the log says which), so a long phone video cannot crash a small kiosk. |
 | Media | Cache media locally | on | Stores previews on the device for faster loading. |
