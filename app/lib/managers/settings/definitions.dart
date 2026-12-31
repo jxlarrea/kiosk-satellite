@@ -9314,7 +9314,8 @@ const voiceStopWord = SettingDef<bool>(
   defaultValue: false,
   title: 'Stop word interruption',
   description:
-      'Say "stop" to cut off an answer, a timer alert or an announcement.',
+      'Say "OK stop" (KS-Wake and vsWakeWord) or "stop" (other engines) to '
+      'cut off an answer, a timer alert or an announcement.',
   category: 'Voice Satellite',
   subpage: 'Wake Word',
   dependsOn: 'voice.enabled',

@@ -30919,10 +30919,15 @@
     "translation": "e1417f5eb6334d7b385172278330659764a0a7c3ad1cf33fbd5ff808e2c1b92c"
   },
   "settingVoiceStopWordDescription": {
+    "source": "19b9bf83d3b19bbfd4cd4b874a455bc3fed44874c119c109e1369674ba9c6c3b",
+    "translation": "12d2c76fcb140fef7f7d60ae0e785319a14ace3d6857791c3ae783f8d4917f38",
     "author": "vinhtantran",
     "provenance": "5981e751e57a8239d0c682db5912d3974f4363fb456121b069436890358992d7",
-    "source": "392a6a5e66348b4405a808d9872cec05c7c53f18a2d9b075a950b09646c7a29f",
-    "translation": "4cccddb1bb33096d1776ba3a294f22db4514ec5b26047f24219eb390d72e818c"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "4cccddb1bb33096d1776ba3a294f22db4514ec5b26047f24219eb390d72e818c",
+      "reason": "Name the stop phrase of each wake word engine"
+    }
   },
   "settingVoiceStopWordFineTuneDescription": {
     "author": "vinhtantran",

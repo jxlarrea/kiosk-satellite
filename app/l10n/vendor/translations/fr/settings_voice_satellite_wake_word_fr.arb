@@ -51,7 +51,7 @@
   "settingVoiceNoiseGateTitle": "Porte de bruit du mot de réveil",
   "settingVoiceNoiseGateDescription": "Ignore la détection du mot de réveil tant que la pièce est calme, ce qui économise le processeur.",
   "settingVoiceStopWordTitle": "Interruption par mot d'arrêt",
-  "settingVoiceStopWordDescription": "Dites « stop » pour interrompre une réponse, une alerte de minuteur ou une annonce.",
+  "settingVoiceStopWordDescription": "Dites « OK stop » (KS-Wake et vsWakeWord) ou « stop » (autres moteurs) pour interrompre une réponse, une alerte de minuteur ou une annonce.",
   "settingVoiceStopWordFineTuneTitle": "Réglage fin de la sensibilité du mot d'arrêt",
   "settingVoiceStopWordFineTuneDescription": "Ajuste la sensibilité du mot d'arrêt par petits pas. Augmentez-la si vous devez souvent répéter « stop », baissez-la si les réponses s'arrêtent par erreur.",
   "settingVoiceWakeArbitrationTitle": "Activer l'arbitrage du mot de réveil",

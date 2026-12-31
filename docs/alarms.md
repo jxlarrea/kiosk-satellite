@@ -30,7 +30,7 @@ There is one alarm per time and repeat. Setting a time that already has an alarm
 
 The alarm wakes the screen, comes in front of the dashboard or another app and plays its tone on the Android alarm stream, so a muted media volume does not silence it. It rings until one of these happens:
 
-- **Stop** ends it. The stop word stops it too, the same way it stops a timer. Set **Stop word action** under **Settings > Alarms** to **Snooze the alarm** if you want it to snooze instead, so a "stop" heard by mistake or mumbled half asleep does not end the alarm. Set it to **Ignore** if the stop word should leave alarms alone.
+- **Stop** ends it. The stop word stops it too, the same way it stops a timer. Set **Stop word action** under **Settings > Alarms** to **Snooze the alarm** if you want it to snooze instead, so a stop word heard by mistake or mumbled half asleep does not end the alarm. Set it to **Ignore** if the stop word should leave alarms alone.
 - **Snooze** holds it off for the snooze length, then it rings again. In the list a snoozed alarm says until when and carries a **Stop** button.
 - **Silence after** runs out and it goes quiet on its own. It counts as stopped, not snoozed.
 
@@ -122,7 +122,7 @@ Home Assistant makes the speech with the **Text to speech engine**, **Language**
 | Alarm music | The music an alarm set to Default rings with instead of the tone, picked in the music picker. None by default. The tone rings when the music cannot play. |
 | Keep music playing after Stop | The default for alarms that ring with music and never chose: leave the music playing on its speaker when you stop the alarm, with the speaker's volume, shuffle and repeat put back and Now Playing still following that speaker. Snooze and **Silence after** still stop the music. Off by default. |
 | Snooze length | How long Snooze holds an alarm off, 1 to 60 minutes. 10 minutes by default. |
-| Stop word action | What saying "stop" does to a ringing alarm: **Stop the alarm** (the default), **Snooze the alarm** for the snooze length or **Ignore**. It needs **Stop word interruption** on under **Settings > Voice Satellite > Wake Word**. |
+| Stop word action | What the [stop word](voice-satellite.md) does to a ringing alarm: **Stop the alarm** (the default), **Snooze the alarm** for the snooze length or **Ignore**. It needs **Stop word interruption** on under **Settings > Voice Satellite > Wake Word**. |
 | Silence after | How long an alarm rings when nobody stops it, 5 to 30 minutes. |
 | Sunrise on new alarms | Turns on Sunrise for every new alarm: alarms set on the kiosk, in the remote admin and by voice. Each alarm keeps its own Sunrise switch after that, so turning this off leaves the alarms already set as they are. Off by default. |
 | Sunrise length | How long the screen takes to brighten before a sunrise alarm, from 1 to 30 minutes. |

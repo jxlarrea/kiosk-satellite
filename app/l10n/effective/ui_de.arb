@@ -74673,7 +74673,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordDescription": "Sag „stop“, um eine Antwort, einen Timer-Alarm oder eine Durchsage abzubrechen.",
+  "settingVoiceStopWordDescription": "Sag „OK stop“ (KS-Wake und vsWakeWord) oder „stop“ (andere Engines), um eine Antwort, einen Timer-Alarm oder eine Durchsage abzubrechen.",
   "@settingVoiceStopWordDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

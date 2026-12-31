@@ -74673,7 +74673,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordDescription": "Mondd, hogy „stop”, egy válasz, időzítőjelzés vagy bejelentés félbeszakításához.",
+  "settingVoiceStopWordDescription": "Mondd, hogy „OK stop” (KS-Wake és vsWakeWord) vagy „stop” (más motorok), egy válasz, időzítőjelzés vagy bejelentés félbeszakításához.",
   "@settingVoiceStopWordDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

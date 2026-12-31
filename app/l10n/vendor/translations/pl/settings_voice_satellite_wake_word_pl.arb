@@ -51,7 +51,7 @@
   "settingVoiceNoiseGateTitle": "Bramka szumów słowa wybudzającego",
   "settingVoiceNoiseGateDescription": "Pomijaj rozpoznawanie słowa wybudzającego, gdy w pomieszczeniu jest cicho, aby oszczędzać procesor.",
   "settingVoiceStopWordTitle": "Przerywanie słowem zatrzymującym",
-  "settingVoiceStopWordDescription": "Powiedz „stop”, aby przerwać odpowiedź, alarm minutnika lub ogłoszenie.",
+  "settingVoiceStopWordDescription": "Powiedz „OK stop” (KS-Wake i vsWakeWord) lub „stop” (inne silniki), aby przerwać odpowiedź, alarm minutnika lub ogłoszenie.",
   "settingVoiceStopWordFineTuneTitle": "Dokładne dostrajanie czułości słowa zatrzymującego",
   "settingVoiceStopWordFineTuneDescription": "Dostosowuje czułość słowa zatrzymującego w mniejszych krokach. Zwiększ ją, jeśli często musisz powtarzać „stop”, zmniejsz, jeśli odpowiedzi przerywają się przez pomyłkę.",
   "settingVoiceWakeArbitrationTitle": "Włącz arbitraż słowa wybudzającego",

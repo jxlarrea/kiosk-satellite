@@ -74673,7 +74673,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordDescription": "Nói \"stop\" để ngắt câu trả lời, chuông báo hẹn giờ hoặc thông báo.",
+  "settingVoiceStopWordDescription": "Nói \"OK stop\" (KS-Wake và vsWakeWord) hoặc \"stop\" (các bộ máy khác) để ngắt câu trả lời, chuông báo hẹn giờ hoặc thông báo.",
   "@settingVoiceStopWordDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

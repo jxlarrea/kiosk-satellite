@@ -31064,10 +31064,10 @@
     "translation": "eed868ada97a9be38666ba0ee249bd0414b8bf8408b4feb9da79ccce2bb1a59a"
   },
   "settingVoiceStopWordDescription": {
+    "source": "19b9bf83d3b19bbfd4cd4b874a455bc3fed44874c119c109e1369674ba9c6c3b",
+    "translation": "9b05f7a70581d2b98c8442f824281a6c194aefa0994cd8d9ef277ad1ac71c80c",
     "author": "Xavier Larrea",
-    "ownerAuthored": true,
-    "source": "392a6a5e66348b4405a808d9872cec05c7c53f18a2d9b075a950b09646c7a29f",
-    "translation": "fac806f90c419fd86f42ed9dfb210f3be8c37e9deeebffe03af9cf393c8cea39"
+    "ownerAuthored": true
   },
   "settingVoiceStopWordFineTuneDescription": {
     "author": "Xavier Larrea",

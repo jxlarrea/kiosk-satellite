@@ -51,7 +51,7 @@
   "settingVoiceNoiseGateTitle": "Prag šuma za aktivacijsko besedo",
   "settingVoiceNoiseGateDescription": "Ko je v prostoru tiho, preskoči prepoznavanje aktivacijske besede in tako razbremeni procesor.",
   "settingVoiceStopWordTitle": "Prekinitev z besedo za ustavitev",
-  "settingVoiceStopWordDescription": "Recite »stop«, da prekinete odgovor, opozorilo časovnika ali razglas.",
+  "settingVoiceStopWordDescription": "Recite »OK stop« (KS-Wake in vsWakeWord) ali »stop« (drugi mehanizmi), da prekinete odgovor, opozorilo časovnika ali razglas.",
   "settingVoiceStopWordFineTuneTitle": "Natančna nastavitev občutljivosti besede za ustavitev",
   "settingVoiceStopWordFineTuneDescription": "Prilagodi občutljivost besede za ustavitev v manjših korakih. Povečajte jo, če morate »stop« pogosto ponavljati, in jo zmanjšajte, če se odgovori po pomoti ustavijo.",
   "settingVoiceWakeArbitrationTitle": "Omogoči usklajevanje aktivacijske besede",

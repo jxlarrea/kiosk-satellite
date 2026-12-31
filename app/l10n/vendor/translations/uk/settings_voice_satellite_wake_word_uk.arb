@@ -51,7 +51,7 @@
   "settingVoiceNoiseGateTitle": "Шумовий поріг слова активації",
   "settingVoiceNoiseGateDescription": "Пропускає розпізнавання слова активації, поки в кімнаті тихо, заощаджуючи процесор.",
   "settingVoiceStopWordTitle": "Переривання стоп-словом",
-  "settingVoiceStopWordDescription": "Скажіть «stop», щоб перервати відповідь, сповіщення таймера або оголошення.",
+  "settingVoiceStopWordDescription": "Скажіть «OK stop» (KS-Wake і vsWakeWord) або «stop» (інші рушії), щоб перервати відповідь, сповіщення таймера або оголошення.",
   "settingVoiceStopWordFineTuneTitle": "Точне налаштування чутливості стоп-слова",
   "settingVoiceStopWordFineTuneDescription": "Змінює чутливість стоп-слова меншими кроками. Підвищте її, якщо часто доводиться повторювати «stop», і знизьте, якщо відповіді обриваються помилково.",
   "settingVoiceWakeArbitrationTitle": "Увімкнути арбітраж слова активації",

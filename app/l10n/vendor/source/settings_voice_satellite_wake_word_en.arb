@@ -492,7 +492,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordDescription": "Say \"stop\" to cut off an answer, a timer alert or an announcement.",
+  "settingVoiceStopWordDescription": "Say \"OK stop\" (KS-Wake and vsWakeWord) or \"stop\" (other engines) to cut off an answer, a timer alert or an announcement.",
   "@settingVoiceStopWordDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

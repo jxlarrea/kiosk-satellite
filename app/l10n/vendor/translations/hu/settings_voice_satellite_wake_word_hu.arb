@@ -51,7 +51,7 @@
   "settingVoiceNoiseGateTitle": "Ébresztőszó zajkapuja",
   "settingVoiceNoiseGateDescription": "Az ébresztőszó-felismerés kihagyása, amíg a szoba csendes, CPU-t takarítva meg.",
   "settingVoiceStopWordTitle": "Stop szóval történő félbeszakítás",
-  "settingVoiceStopWordDescription": "Mondd, hogy „stop”, egy válasz, időzítőjelzés vagy bejelentés félbeszakításához.",
+  "settingVoiceStopWordDescription": "Mondd, hogy „OK stop” (KS-Wake és vsWakeWord) vagy „stop” (más motorok), egy válasz, időzítőjelzés vagy bejelentés félbeszakításához.",
   "settingVoiceStopWordFineTuneTitle": "Stop szó érzékenységének finomhangolása",
   "settingVoiceStopWordFineTuneDescription": "Kisebb lépésekben állítja a stop szó érzékenységét. Emeld, ha gyakran meg kell ismételned a „stop” szót, csökkentsd, ha a válaszok tévedésből állnak le.",
   "settingVoiceWakeArbitrationTitle": "Ébresztőszó-döntőbíráskodás engedélyezése",
