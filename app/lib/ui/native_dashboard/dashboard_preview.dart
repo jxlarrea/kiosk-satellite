@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/command_registry.dart';
@@ -1534,6 +1535,17 @@ class _PreviewSession {
       }
     }
     _paint();
+    // Cards finish on the app's next frame what they start once they are
+    // laid out, such as a plugin's renderer or following an entity. This
+    // tree draws outside of it and a still screen draws none.
+    SchedulerBinding.instance.scheduleForcedFrame();
+  }
+
+  /// With the screen off the app draws no frames, and what changes under a
+  /// [LayoutBuilder] waits for one: asked for while the picture still loads.
+  void _frameWhileOff() {
+    final scheduler = SchedulerBinding.instance;
+    if (!scheduler.framesEnabled) scheduler.scheduleForcedFrame();
   }
 
   Future<void> _drainMicrotasks() async {
@@ -1589,6 +1601,7 @@ class _PreviewSession {
       var last = start;
       while (true) {
         await Future<void>.delayed(Duration(milliseconds: step));
+        _frameWhileOff();
         final now = DateTime.now();
         if (_dirty || measuredCardHeights.flushPending()) {
           _pump();
@@ -1604,6 +1617,7 @@ class _PreviewSession {
       while (_assetsBusy() &&
           DateTime.now().difference(start).inMilliseconds < 500) {
         await Future<void>.delayed(const Duration(milliseconds: 15));
+        _frameWhileOff();
         if (_dirty || measuredCardHeights.flushPending()) _pump();
       }
       await _drainMicrotasks();

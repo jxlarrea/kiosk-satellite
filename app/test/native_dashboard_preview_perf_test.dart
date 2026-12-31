@@ -9,6 +9,7 @@ import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/native_dashboard_manager.dart';
+import 'package:kiosk_satellite/managers/native_dashboards/plugin_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_cards.dart';
 import 'package:kiosk_satellite/ui/native_dashboard/dashboard_preview.dart';
 import 'package:kiosk_satellite/ui/theme.dart';
@@ -35,6 +36,35 @@ class _FakeSocket extends DashboardHaSocket {
 
   @override
   void unsubscribe(int handle) {}
+}
+
+/// Counts the surfaces a plugin's renderer is asked for.
+class _FakeTextures implements CardTextureHost {
+  final created = <Map<String, Object?>>[];
+
+  @override
+  Future<int?> create(
+    String plugin,
+    String key,
+    int width,
+    int height,
+    double density,
+    Map<String, Object?> args,
+  ) async {
+    created.add(args);
+    return created.length;
+  }
+
+  @override
+  void resize(int texture, int width, int height) {}
+  @override
+  void args(int texture, Map<String, Object?> args) {}
+  @override
+  void visible(int texture, bool visible) {}
+  @override
+  void touch(int texture, int action, double x, double y) {}
+  @override
+  void dispose(int texture) {}
 }
 
 Map<String, Object?> _doc() => {
@@ -179,6 +209,82 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets("a texture card's renderer starts with the screen off", (
+    tester,
+  ) async {
+    await mountHost(tester);
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    addTearDown(() {
+      for (final state in [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+    });
+    expect(tester.binding.framesEnabled, isFalse);
+    final textures = _FakeTextures();
+    cardTextureHost = textures;
+    addTearDown(() => cardTextureHost = null);
+    final card = PluginCard.fromManifest(
+      'charts',
+      {
+        'key': 'series',
+        'name': 'Series',
+        'settings': [
+          {'key': 'range', 'type': 'text', 'name': 'Range'},
+        ],
+      },
+      {
+        'type': 'stack',
+        'children': [
+          {
+            'type': 'texture',
+            'renderer': 'loader',
+            'height': 40,
+            'args': {'range': '=config.range'},
+          },
+        ],
+      },
+    )!;
+    dashboardPluginCards.replaceAll({card.type: card});
+    addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+    setPluginCardRenderers('charts', ['loader']);
+    addTearDown(() => setPluginCardRenderers('charts', const []));
+    final doc = _doc();
+    (doc['views'] as List).add({
+      'path': 'chart',
+      'title': 'Chart',
+      'sections': [
+        {
+          'cards': [
+            {'type': card.type, 'range': 'day'},
+          ],
+        },
+      ],
+    });
+    await tester.runAsync(() => manager.put(doc));
+
+    // The app draws no frame of its own now, so the preview asks for the
+    // one its cards wait for.
+    await tester.pump();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    await runOk(tester, 'dashboardPreview', {'view': 'chart'});
+    expect(tester.binding.hasScheduledFrame, isTrue);
+    await tester.pump();
+    expect(textures.created, [
+      {'range': 'day'},
+    ]);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'views that grow taller than the screen resize the preview surface cleanly',
