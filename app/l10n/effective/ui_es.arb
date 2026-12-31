@@ -74568,6 +74568,32 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "voiceStopWord": "Palabra de parada",
+  "@voiceStopWord": {
+    "context": "Settings > Voice Satellite > Wake Word",
+    "description": "Label of the row that shows the word that interrupts the assistant, such as Ok Stop. Also marks that word in the wake word tester and diagnostics.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake Word"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake Word"
+      ]
+    }
+  },
+  "voiceStopWordHelp": "Dila sola, sin la palabra de activación, para cortar una respuesta, una alerta de temporizador o un anuncio. Requiere tener activada «Interrupción con palabra de parada».",
+  "@voiceStopWordHelp": {
+    "context": "Settings > Voice Satellite > Wake Word",
+    "description": "Help below the Stop word row. Stop word interruption is the name of the switch further down: use its translated name.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake Word"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake Word"
+      ]
+    }
+  },
   "voiceCustomModels": "Modelos personalizados",
   "@voiceCustomModels": {
     "context": "Settings > Voice Satellite > Wake Word",
@@ -74673,7 +74699,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordDescription": "Di «OK stop» (KS-Wake y vsWakeWord) o «stop» (otros motores) para cortar una respuesta, una alerta de temporizador o un anuncio.",
+  "settingVoiceStopWordDescription": "Escucha la palabra de parada siempre que haya algo que interrumpir.",
   "@settingVoiceStopWordDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

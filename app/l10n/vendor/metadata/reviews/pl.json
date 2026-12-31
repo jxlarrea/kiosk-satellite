@@ -30904,14 +30904,14 @@
     "translation": "dcfe42827b828bfc7df7840b019bb5aeacc051d4062ba98c21a1592f51d7e756"
   },
   "settingVoiceStopWordDescription": {
-    "source": "19b9bf83d3b19bbfd4cd4b874a455bc3fed44874c119c109e1369674ba9c6c3b",
-    "translation": "4d5fe9ac2635001e99d2e2b1d0bff696592ab561634e0495f78f7a17513a3a0a",
+    "source": "6490c7ef3dac6a32ca21a1280198271a7abede7a9a7b00b86616bb267f5dcb9f",
+    "translation": "ad5b521ebc3e913c98c945b633f6a68ac6dff128b0a3cc123c6771d998c15090",
     "author": "ThePnx",
     "provenance": "54e470ac0c4d3c7af8b79b887e98809ed95dc98742ddde588d8861385f5414b3",
     "maintainerCorrection": {
       "reviewer": "Xavier Larrea",
       "originalTranslation": "3df3d272093e97eb8e49c6bec2b4731b1fe8e8140af8df7e406bb342c563da25",
-      "reason": "Name the stop phrase of each wake word engine"
+      "reason": "The Stop word row now shows the word itself"
     }
   },
   "settingVoiceStopWordFineTuneDescription": {
@@ -39362,6 +39362,18 @@
   "nativeDashboardsShowMoreKiosks": {
     "source": "23483c4febe4bd70512162963968de59ed423aeb6a292bc12f4757eb0a1fdb26",
     "translation": "8083c106d2cdd2dc397598708fb3931cad0f7902e76572558b750d54d6296386",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceStopWord": {
+    "source": "c6d76e56dedf6d4b9a5e9251df8a7eeb90fd97be799b9e3faccec4c1ae6de117",
+    "translation": "614be7c9ee6751ee32adc25343ef53308f065da7996518ff4b4975ed531cc644",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceStopWordHelp": {
+    "source": "fe02293a8064b2635d1617c79a1bfa5fa43c8935f2fb7748a8bca63bd0575c85",
+    "translation": "1f36876839a91e20aae3f16485aca9f82425860ec6596ae56a075133fe654735",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   }

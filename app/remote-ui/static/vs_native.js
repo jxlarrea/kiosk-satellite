@@ -53,6 +53,7 @@ const PIPELINE_ROWS = [
 const WAKE_ROWS = [
   ['wake_word', 'Wake word 1', 'The word that starts a voice command.'],
   ['wake_word_2', 'Wake word 2', 'A second wake word, answered by Assistant 2.'],
+  ['stop_word', 'Stop word', 'Say it on its own, without the wake word, to cut off an answer, a timer alert or an announcement. Needs Stop word interruption on.'],
 ];
 const PAGES = ['Wake Word', 'Assistant', 'Realtime', 'Appearance', 'Conversation', 'Chimes', 'Companion screens'];
 
@@ -205,6 +206,11 @@ async function haSelectRows(container, rows) {
       : key === 'vad_sensitivity' ? voiceVadOption(option) : option;
   const realtime = data.realtime || {};
   for (const [key, title, desc] of rows) {
+    // No select: the word the picked engine listens for.
+    if (key === 'stop_word') {
+      if (data.stopWord) container.appendChild(voiceRow(title, desc, `${data.stopWord}`));
+      continue;
+    }
     const entity = data[key];
     const options = Array.isArray(entity?.options) ? entity.options.map(String) : [];
     // Another engine's wake words, which Home Assistant learns as it

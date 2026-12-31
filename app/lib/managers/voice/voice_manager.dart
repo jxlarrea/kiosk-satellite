@@ -1776,7 +1776,8 @@ class VoiceManager extends Manager implements CompanionVoice {
   }
 
   /// Home Assistant's selects on the kiosk, for the settings pages:
-  /// {key: {entity_id, state, options, available}}, plus selectsMissing.
+  /// {key: {entity_id, state, options, available}}, plus selectsMissing and
+  /// the stop word.
   Future<Map<String, Object?>> haSelects() async {
     if (homeAssistant.value.entities.isEmpty) await refreshHomeAssistant();
     final out = <String, Object?>{};
@@ -1794,6 +1795,8 @@ class VoiceManager extends Manager implements CompanionVoice {
       };
     }
     out['selectsMissing'] = homeAssistant.value.selectsMissing;
+    // No select: shown under the wake words, and it follows the engine.
+    out['stopWord'] = stopWordPhrase;
     final wakeWord = out['wake_word'];
     out['wakeWordsPending'] =
         wakeWord is Map && _wakeWordsPending(wakeWord['options']);
@@ -2942,6 +2945,23 @@ class VoiceManager extends Manager implements CompanionVoice {
 
   /// The id of [slot]'s wake word model, empty when there is none.
   String _modelForSlot(int slot) => _modelOfSlot(slot)?.id ?? '';
+
+  /// The stop word the picked engine listens for, as it is said, or empty
+  /// when it has none. The same with Stop word interruption off.
+  String get stopWordPhrase =>
+      stopWordOf(
+        _engine,
+        listenedWakeWords(
+          _activeIds(),
+          offeredWakeWords(
+            _engine,
+            external: _external,
+            custom: _custom.models,
+            pryonLocale: _pryonLocale,
+          ),
+        ),
+      )?.phrase ??
+      '';
 
   /// Brings the wake word engine in line with the settings: configured and
   /// listening while enabled and unmuted, released otherwise (only when this

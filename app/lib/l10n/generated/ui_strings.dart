@@ -5990,6 +5990,8 @@ class UiStrings {
   String get voiceDiagnosticsClipped => _msg('voiceDiagnosticsClipped');
   String get voiceDiagnosticsHeard => _msg('voiceDiagnosticsHeard');
   String get voiceWake2HelpNative => _msg('voiceWake2HelpNative');
+  String get voiceStopWord => _msg('voiceStopWord');
+  String get voiceStopWordHelp => _msg('voiceStopWordHelp');
   String get voiceCustomModels => _msg('voiceCustomModels');
   String get voiceCustomNone => _msg('voiceCustomNone');
   String get voiceCustomManaged => _msg('voiceCustomManaged');

@@ -64,6 +64,7 @@ ha_selects = dict(
     vad_sensitivity=dict(available=True, state='default', options=['default', 'relaxed', 'aggressive']),
     wake_word=dict(available=True, state='Ok Nova', options=['Ok Nova', '<b>Original wake word</b>']),
     wake_word_2=dict(available=True, state='no_wake_word', options=['no_wake_word', 'Hey Jarvis']),
+    stopWord='Ok Stop',
 )
 commands = []
 writes = []
@@ -142,6 +143,8 @@ try:
         expect(root.locator('[data-key="voice.wake_word_engine"]')).to_be_visible()
         expect(row('Wake word 1').locator('select option:checked')).to_have_text('Ok Nova')
         expect(row('Wake word 2').locator('select option:checked')).to_have_text(label('None'))
+        expect(row('Stop word').locator('span').last).to_have_text('Ok Stop')
+        assert row('Wake word 2').evaluate("(a,b)=>a.nextElementSibling===b", row('Stop word').element_handle())
         with page.expect_response('**/api/commands/voiceSelectOption'):
             row('Wake word 1').locator('select').select_option('<b>Original wake word</b>')
         assert ('voiceSelectOption', dict(key='wake_word', option='<b>Original wake word</b>')) in commands

@@ -387,6 +387,32 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
+  "voiceStopWord": "Stop word",
+  "@voiceStopWord": {
+    "context": "Settings > Voice Satellite > Wake Word",
+    "description": "Label of the row that shows the word that interrupts the assistant, such as Ok Stop. Also marks that word in the wake word tester and diagnostics.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake Word"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake Word"
+      ]
+    }
+  },
+  "voiceStopWordHelp": "Say it on its own, without the wake word, to cut off an answer, a timer alert or an announcement. Needs Stop word interruption on.",
+  "@voiceStopWordHelp": {
+    "context": "Settings > Voice Satellite > Wake Word",
+    "description": "Help below the Stop word row. Stop word interruption is the name of the switch further down: use its translated name.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake Word"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake Word"
+      ]
+    }
+  },
   "voiceCustomModels": "Custom Models",
   "@voiceCustomModels": {
     "context": "Settings > Voice Satellite > Wake Word",
@@ -492,7 +518,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordDescription": "Say \"OK stop\" (KS-Wake and vsWakeWord) or \"stop\" (other engines) to cut off an answer, a timer alert or an announcement.",
+  "settingVoiceStopWordDescription": "Listen for the stop word whenever there is something to interrupt.",
   "@settingVoiceStopWordDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

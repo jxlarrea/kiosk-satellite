@@ -54,6 +54,19 @@ void main() {
     );
   });
 
+  test('the stop word of each engine reads as it is said', () {
+    String? phrase(WakeWordEngineType engine) => stopWordOf(
+      engine,
+      listenedWakeWords([], offeredWakeWords(engine)),
+    )?.phrase;
+    expect(phrase(WakeWordEngineType.ksWake), 'Ok Stop');
+    expect(phrase(WakeWordEngineType.vsWakeWord), 'Ok Stop');
+    expect(phrase(WakeWordEngineType.microWakeWord), 'Stop');
+    expect(phrase(WakeWordEngineType.openWakeWord), 'Stop');
+    // Amazon's engine without its files has no stop word to show.
+    expect(phrase(WakeWordEngineType.pryon), isNull);
+  });
+
   test('phrases match Voice Satellite, which Home Assistant dedupes on', () {
     expect(wakeWordPhraseFor('ok_nabu'), 'Okay Nabu');
     expect(wakeWordPhraseFor('hey_jarvis'), 'Hey Jarvis');

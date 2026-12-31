@@ -322,6 +322,15 @@ class _VoiceHaSelectsState extends State<VoiceHaSelects> {
     String description,
     Object? raw,
   ) {
+    if (key == 'stop_word') {
+      final phrase = widget.container.voice.stopWordPhrase;
+      if (phrase.isEmpty) return const SizedBox.shrink();
+      return SettingsRow(
+        title: Text(voiceText(context, title)),
+        subtitle: Text(voiceText(context, description)),
+        trailing: Text(phrase, style: Theme.of(context).textTheme.bodyMedium),
+      );
+    }
     final entity = raw is Map ? raw.cast<String, Object?>() : null;
     final options = [
       for (final o in (entity?['options'] as List? ?? const [])) '$o',
@@ -988,12 +997,20 @@ const voicePipelineRows = [
   ),
 ];
 
-/// The page's rows that pick the wake words: Home Assistant's selects.
+/// The page's rows that pick the wake words, Home Assistant's selects, and
+/// the stop word under them, which only shows the engine's own.
 const voiceWakeWordRows = [
   ('wake_word', 'Wake word 1', 'The word that starts a voice command.'),
   (
     'wake_word_2',
     'Wake word 2',
     'A second wake word, answered by Assistant 2.',
+  ),
+  (
+    'stop_word',
+    'Stop word',
+    'Say it on its own, without the wake word, to cut off an '
+        'answer, a timer alert or an announcement. Needs '
+        'Stop word interruption on.',
   ),
 ];

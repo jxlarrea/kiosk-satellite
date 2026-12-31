@@ -339,6 +339,30 @@ List<OfferedWakeWord> listenedWakeWords(
   return listened;
 }
 
+/// The stop word [engine] listens for along with [listened], or null when it
+/// has none. Amazon's is part of each model: the one of the first wake
+/// word's model, so listening needs no other model.
+OfferedWakeWord? stopWordOf(
+  WakeWordEngineType engine,
+  List<OfferedWakeWord> listened,
+) {
+  if (engine != WakeWordEngineType.pryon) {
+    final id = _stopIds[engine]!;
+    return OfferedWakeWord(
+      id,
+      wakeWordPhraseFor(id),
+      bundledModelManifest(engine, id),
+    );
+  }
+  if (listened.isEmpty) return null;
+  final stop = PryonCatalog.stopWordFor(
+    PryonCatalog.byUrl(listened.first.manifestUrl)?.model ?? '',
+  );
+  return stop == null
+      ? null
+      : OfferedWakeWord(stop.id, wakeWordPhraseFor(stop.id), stop.url);
+}
+
 /// The engine config for the settings: the active wake words (slot 1
 /// first), the stop classifier when stop word interruption is on, the gates
 /// the sensitivity and the fine-tunes resolve to. Ids the engine does not
@@ -395,26 +419,7 @@ WakeWordConfig buildWakeConfig({
     );
   }
 
-  // Amazon's stop word is part of each model: the one of the first wake
-  // word's model, so listening needs no other model.
-  final pryonStop = pryon && models.isNotEmpty
-      ? PryonCatalog.stopWordFor(
-          PryonCatalog.byUrl(models.first.manifestUrl)?.model ?? '',
-        )
-      : null;
-  final OfferedWakeWord? stopModel = pryon
-      ? pryonStop == null
-            ? null
-            : OfferedWakeWord(
-                pryonStop.id,
-                wakeWordPhraseFor(pryonStop.id),
-                pryonStop.url,
-              )
-      : OfferedWakeWord(
-          _stopIds[engine]!,
-          wakeWordPhraseFor(_stopIds[engine]!),
-          bundledModelManifest(engine, _stopIds[engine]!),
-        );
+  final stopModel = stopWordOf(engine, models);
   return WakeWordConfig(
     engine: engine,
     models: [for (final w in models) ref(w)],

@@ -632,6 +632,8 @@
   .row { display: flex; align-items: center; gap: 12px; padding: 13px 0;
     border-bottom: 1px solid var(--divider); }
   .row:last-child { border-bottom: none; }
+  /* The wake word rows sit in a block of their own inside the card. */
+  .vs-ha-selects:not(:last-child) > .row:last-child { border-bottom: 1px solid var(--divider); }
   /* Last on screen too: the rows after it hide while the kiosk is a
      companion screen. */
   .row:has(~ .companion-hidden):not(:has(~ :not(.companion-hidden))) { border-bottom: none; }

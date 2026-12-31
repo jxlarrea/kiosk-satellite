@@ -390,6 +390,15 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
   ),
   SettingsSearchEntry(
     category: 'Voice Satellite',
+    title: 'Stop word',
+    description:
+        'Say it on its own, without the wake word, to cut off an answer, a '
+        'timer alert or an announcement. Needs Stop word interruption on.',
+    anchorId: 'x:vs_wake',
+    subpage: 'Wake Word',
+  ),
+  SettingsSearchEntry(
+    category: 'Voice Satellite',
     title: 'Wake Word Tester',
     description: 'A live look at what the engine hears and scores.',
     anchorId: 'x:wake_word_tester',

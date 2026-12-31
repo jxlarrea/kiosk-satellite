@@ -8,7 +8,7 @@ Open the view from **Timers** in [Quick Controls](drawer-menu.md), from **Manage
 
 A timer that starts opens the full screen Timers view. It opens again when a timer is close to finishing and when it finishes. The timer that ends first shows large at the top with its name, the time left as hours, minutes and seconds, a bar that runs down and **Pause** and **Cancel** buttons. The other timers are listed with the same time and bar, beside it on a wide and short screen such as an Echo Show 5 and under it everywhere else. With more than three, the list scrolls.
 
-A finished timer takes the top in its alert color with **Time's up** and a **Dismiss** button. The stop word dismisses it too: say "OK stop" with KS-Wake or vsWakeWord or "stop" with the other wake word engines. Say it on its own. If you say the wake word first, the request goes to the voice assistant, which cannot dismiss a finished timer. The stop word needs **Stop word interruption** on under **Settings > Voice Satellite > Wake Word**.
+A finished timer takes the top in its alert color with **Time's up** and a **Dismiss** button. The stop word dismisses it too: say "OK stop" with KS-Wake or vsWakeWord or "stop" with the other wake word engines. Say it on its own. If you say the wake word first, the request goes to the voice assistant, which cannot dismiss a finished timer. **Settings > Voice Satellite > Wake Word** shows the word next to **Stop word**. It needs **Stop word interruption** on.
 
 The X closes the view until the next timer starts, nears its end or finishes. The view closes by itself once the last timer is gone.
 

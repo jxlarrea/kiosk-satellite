@@ -160,6 +160,8 @@ export const SEARCH_EXTRAS = [
     desc: 'The word that starts a voice command.' },
   { tab: 'voicesatellite', title: 'Wake word 2', sub: 'Wake Word',
     desc: 'A second wake word, answered by Assistant 2.' },
+  { tab: 'voicesatellite', title: 'Stop word', sub: 'Wake Word',
+    desc: 'Say it on its own, without the wake word, to cut off an answer, a timer alert or an announcement. Needs Stop word interruption on.' },
   { tab: 'voicesatellite', title: 'Required system permissions',
     desc: 'Microphone and the other grants wake word detection needs.',
     heading: 'Required system permissions' },

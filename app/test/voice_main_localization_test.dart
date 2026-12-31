@@ -8,6 +8,7 @@ import 'package:kiosk_satellite/l10n/generated/ui_strings_en.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart';
 import 'package:kiosk_satellite/ui/settings_screen.dart';
 import 'package:kiosk_satellite/ui/settings_search.dart';
+import 'package:kiosk_satellite/ui/voice_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Spanish extends UiStringsEn {
@@ -113,6 +114,45 @@ void main() {
       }
     },
   );
+  testWidgets('the Stop word row shows the word of the picked engine', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: UiStrings.supportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: StatefulBuilder(
+              builder: (_, setState) => Column(
+                children: [
+                  VoiceHaSelects(container: c, rows: voiceWakeWordRows),
+                  TextButton(
+                    onPressed: () => setState(() {}),
+                    child: const Text('redraw'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Stop word'), findsOneWidget);
+    expect(find.text('Ok Stop'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Stop word')).dy,
+      greaterThan(tester.getTopLeft(find.text('Wake word 2')).dy),
+    );
+    await c.settings.set(voiceWakeWordEngine, 'microwakeword');
+    await tester.tap(find.text('redraw'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ok Stop'), findsNothing);
+    expect(find.text('Stop'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets('permission guidance follows language at narrow width', (
     tester,
   ) async {

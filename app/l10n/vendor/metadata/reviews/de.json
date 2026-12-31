@@ -31064,8 +31064,8 @@
     "translation": "eed868ada97a9be38666ba0ee249bd0414b8bf8408b4feb9da79ccce2bb1a59a"
   },
   "settingVoiceStopWordDescription": {
-    "source": "19b9bf83d3b19bbfd4cd4b874a455bc3fed44874c119c109e1369674ba9c6c3b",
-    "translation": "9b05f7a70581d2b98c8442f824281a6c194aefa0994cd8d9ef277ad1ac71c80c",
+    "source": "6490c7ef3dac6a32ca21a1280198271a7abede7a9a7b00b86616bb267f5dcb9f",
+    "translation": "e9a502a243a1c07d7b9a6a2e1aa5f6379a65c57f4873658e0c61446942a99651",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   },
@@ -39507,6 +39507,18 @@
   "nativeDashboardsKioskCardHidden": {
     "source": "b982b75e35ed6a41b95db75b4743524776a4e0ce846ac8bd7feafb4bc40531a8",
     "translation": "4d105defe733a8185715c9f3a0b8b5182a0e4e0a35ae433c649c584040073c22",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceStopWordHelp": {
+    "source": "fe02293a8064b2635d1617c79a1bfa5fa43c8935f2fb7748a8bca63bd0575c85",
+    "translation": "2e408f0b23d02fa9bed067404475c5f10ab01d44bc5351aec54a1dfe7e726604",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceStopWord": {
+    "source": "c6d76e56dedf6d4b9a5e9251df8a7eeb90fd97be799b9e3faccec4c1ae6de117",
+    "translation": "0c4080a26bc3fae06d34c4fb09f41e877237042367eb4fa2fe9a9227027fdf85",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   }
