@@ -20883,7 +20883,7 @@
       ]
     }
   },
-  "settingAlarmsStopWordDescription": "Ce qui se passe quand vous dites « stop » pendant qu'une alarme sonne. « Interruption par mot d'arrêt » doit être activé.",
+  "settingAlarmsStopWordDescription": "Ce qui se passe quand vous dites le mot d'arrêt pendant qu'une alarme sonne. « Interruption par mot d'arrêt » doit être activé.",
   "@settingAlarmsStopWordDescription": {
     "context": "Settings > Alarms",
     "description": "Setting description.",
@@ -74683,7 +74683,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordFineTuneDescription": "Ajuste la sensibilité du mot d'arrêt par petits pas. Augmentez-la si vous devez souvent répéter « stop », baissez-la si les réponses s'arrêtent par erreur.",
+  "settingVoiceStopWordFineTuneDescription": "Ajuste la sensibilité du mot d'arrêt par petits pas. Augmentez-la si vous devez souvent répéter le mot d'arrêt, baissez-la si les réponses s'arrêtent par erreur.",
   "@settingVoiceStopWordFineTuneDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

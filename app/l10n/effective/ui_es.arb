@@ -20883,7 +20883,7 @@
       ]
     }
   },
-  "settingAlarmsStopWordDescription": "Qué ocurre al decir «stop» mientras suena una alarma. Requiere tener activada «Interrupción con palabra de parada».",
+  "settingAlarmsStopWordDescription": "Qué ocurre al decir la palabra de parada mientras suena una alarma. Requiere tener activada «Interrupción con palabra de parada».",
   "@settingAlarmsStopWordDescription": {
     "context": "Settings > Alarms",
     "description": "Setting description.",
@@ -74683,7 +74683,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordFineTuneDescription": "Ajusta la sensibilidad de la palabra de parada en pasos más pequeños. Súbelo si a menudo tienes que repetir «stop» y bájalo si las respuestas se detienen por error.",
+  "settingVoiceStopWordFineTuneDescription": "Ajusta la sensibilidad de la palabra de parada en pasos más pequeños. Súbelo si a menudo tienes que repetirla y bájalo si las respuestas se detienen por error.",
   "@settingVoiceStopWordFineTuneDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

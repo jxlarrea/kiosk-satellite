@@ -53,7 +53,7 @@
   "settingVoiceStopWordTitle": "Interruzione con parola di arresto",
   "settingVoiceStopWordDescription": "Di' \"OK stop\" (KS-Wake e vsWakeWord) o \"stop\" (altri motori) per interrompere una risposta, un avviso del timer o un annuncio.",
   "settingVoiceStopWordFineTuneTitle": "Regolazione fine della sensibilità della parola di arresto",
-  "settingVoiceStopWordFineTuneDescription": "Regola la sensibilità della parola di arresto a passi più piccoli. Aumentala se devi ripetere spesso \"stop\", abbassala se le risposte si interrompono per errore.",
+  "settingVoiceStopWordFineTuneDescription": "Regola la sensibilità della parola di arresto a passi più piccoli. Aumentala se devi ripetere spesso la parola di arresto, abbassala se le risposte si interrompono per errore.",
   "settingVoiceWakeArbitrationTitle": "Abilita l'arbitraggio della parola di attivazione",
   "settingVoiceWakeArbitrationDescription": "Quando più kiosk sentono la parola di attivazione, risponde quello più vicino. Aumenta la latenza di rilevamento.",
   "settingVoiceWakeArbitrationWindowTitle": "Finestra di arbitraggio",

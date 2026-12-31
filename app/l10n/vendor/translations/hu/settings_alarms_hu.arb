@@ -17,7 +17,7 @@
   "settingAlarmsSnoozeMinutesTitle": "Szundi hossza",
   "settingAlarmsSnoozeMinutesDescription": "Mennyi ideig tartja vissza a szundi az ébresztőt.",
   "settingAlarmsStopWordTitle": "Stop szó művelete",
-  "settingAlarmsStopWordDescription": "Mi történjen, ha „stop”-ot mondasz, miközben szól az ébresztő. Ehhez a „Stop szóval történő félbeszakítás” legyen bekapcsolva.",
+  "settingAlarmsStopWordDescription": "Mi történjen, ha kimondod a stop szót, miközben szól az ébresztő. Ehhez a „Stop szóval történő félbeszakítás” legyen bekapcsolva.",
   "settingAlarmsSilenceAfterMinutesTitle": "Elnémítás ennyi idő után",
   "settingAlarmsSilenceAfterMinutesDescription": "A senki által le nem állított ébresztő ennyi idő után elhallgat.",
   "settingAlarmsSunriseOnNewTitle": "Napfelkelte az új ébresztőknél",

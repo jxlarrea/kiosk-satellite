@@ -20883,7 +20883,7 @@
       ]
     }
   },
-  "settingAlarmsStopWordDescription": "Was bei einem klingelnden Wecker passiert, wenn du „stop“ sagst. „Unterbrechung per Stoppwort“ muss eingeschaltet sein.",
+  "settingAlarmsStopWordDescription": "Was bei einem klingelnden Wecker passiert, wenn du das Stoppwort sagst. „Unterbrechung per Stoppwort“ muss eingeschaltet sein.",
   "@settingAlarmsStopWordDescription": {
     "context": "Settings > Alarms",
     "description": "Setting description.",
@@ -74683,7 +74683,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordFineTuneDescription": "Passt die Empfindlichkeit des Stoppworts in kleineren Schritten an. Erhöhe sie, wenn du „stop“ oft wiederholen musst, und senke sie, wenn Antworten versehentlich abbrechen.",
+  "settingVoiceStopWordFineTuneDescription": "Passt die Empfindlichkeit des Stoppworts in kleineren Schritten an. Erhöhe sie, wenn du das Stoppwort oft wiederholen musst, und senke sie, wenn Antworten versehentlich abbrechen.",
   "@settingVoiceStopWordFineTuneDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

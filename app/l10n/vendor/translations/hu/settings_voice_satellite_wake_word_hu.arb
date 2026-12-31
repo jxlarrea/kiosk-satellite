@@ -53,7 +53,7 @@
   "settingVoiceStopWordTitle": "Stop szóval történő félbeszakítás",
   "settingVoiceStopWordDescription": "Mondd, hogy „OK stop” (KS-Wake és vsWakeWord) vagy „stop” (más motorok), egy válasz, időzítőjelzés vagy bejelentés félbeszakításához.",
   "settingVoiceStopWordFineTuneTitle": "Stop szó érzékenységének finomhangolása",
-  "settingVoiceStopWordFineTuneDescription": "Kisebb lépésekben állítja a stop szó érzékenységét. Emeld, ha gyakran meg kell ismételned a „stop” szót, csökkentsd, ha a válaszok tévedésből állnak le.",
+  "settingVoiceStopWordFineTuneDescription": "Kisebb lépésekben állítja a stop szó érzékenységét. Emeld, ha gyakran meg kell ismételned a stop szót, csökkentsd, ha a válaszok tévedésből állnak le.",
   "settingVoiceWakeArbitrationTitle": "Ébresztőszó-döntőbíráskodás engedélyezése",
   "settingVoiceWakeArbitrationDescription": "Amikor több kioszk hallja az ébresztőszót, a legközelebbi válaszol. Növeli az érzékelési késleltetést.",
   "settingVoiceWakeArbitrationWindowTitle": "Döntőbíráskodási ablak",

@@ -20883,7 +20883,7 @@
       ]
     }
   },
-  "settingAlarmsStopWordDescription": "Що станеться, якщо сказати «stop», коли дзвонить будильник. Потрібно ввімкнути «Переривання стоп-словом».",
+  "settingAlarmsStopWordDescription": "Що станеться, якщо сказати стоп-слово, коли дзвонить будильник. Потрібно ввімкнути «Переривання стоп-словом».",
   "@settingAlarmsStopWordDescription": {
     "context": "Settings > Alarms",
     "description": "Setting description.",
@@ -74683,7 +74683,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordFineTuneDescription": "Змінює чутливість стоп-слова меншими кроками. Підвищте її, якщо часто доводиться повторювати «stop», і знизьте, якщо відповіді обриваються помилково.",
+  "settingVoiceStopWordFineTuneDescription": "Змінює чутливість стоп-слова меншими кроками. Підвищте її, якщо часто доводиться повторювати стоп-слово, і знизьте, якщо відповіді обриваються помилково.",
   "@settingVoiceStopWordFineTuneDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

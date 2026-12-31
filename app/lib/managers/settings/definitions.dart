@@ -9334,7 +9334,8 @@ const voiceStopWordFineTune = SettingDef<num>(
   title: 'Fine-tune stop word sensitivity',
   description:
       'Adjusts the stop word sensitivity in smaller steps. Raise it if you '
-      'often have to repeat "stop", lower it if answers stop by mistake.',
+      'often have to repeat the stop word, lower it if answers stop by '
+      'mistake.',
   category: 'Voice Satellite',
   subpage: 'Wake Word',
   perDevice: true,
@@ -14829,7 +14830,7 @@ const alarmsStopWord = SettingDef<String>(
   defaultValue: 'stop',
   title: 'Stop word action',
   description:
-      'What saying "stop" does to a ringing alarm. Needs Stop word '
+      'What the stop word does to a ringing alarm. Needs Stop word '
       'interruption on.',
   category: 'Alarms',
   section: 'Defaults',

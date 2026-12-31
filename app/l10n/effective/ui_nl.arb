@@ -20883,7 +20883,7 @@
       ]
     }
   },
-  "settingAlarmsStopWordDescription": "Wat er gebeurt als je 'stop' zegt terwijl een alarm afgaat. 'Onderbreken met stopwoord' moet aanstaan.",
+  "settingAlarmsStopWordDescription": "Wat er gebeurt als je het stopwoord zegt terwijl een alarm afgaat. 'Onderbreken met stopwoord' moet aanstaan.",
   "@settingAlarmsStopWordDescription": {
     "context": "Settings > Alarms",
     "description": "Setting description.",
@@ -74683,7 +74683,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordFineTuneDescription": "Past de gevoeligheid van het stopwoord in kleinere stappen aan. Verhoog dit als je 'stop' vaak moet herhalen en verlaag het als antwoorden per ongeluk stoppen.",
+  "settingVoiceStopWordFineTuneDescription": "Past de gevoeligheid van het stopwoord in kleinere stappen aan. Verhoog dit als je het stopwoord vaak moet herhalen en verlaag het als antwoorden per ongeluk stoppen.",
   "@settingVoiceStopWordFineTuneDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

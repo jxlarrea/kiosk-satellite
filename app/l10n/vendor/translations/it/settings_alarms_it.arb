@@ -15,7 +15,7 @@
   "settingAlarmsSnoozeMinutesTitle": "Durata del posticipo",
   "settingAlarmsSnoozeMinutesDescription": "Per quanto tempo Posticipa rimanda una sveglia.",
   "settingAlarmsStopWordTitle": "Azione della parola di arresto",
-  "settingAlarmsStopWordDescription": "Cosa succede quando dici \"stop\" mentre suona una sveglia. Richiede \"Interruzione con parola di arresto\" attiva.",
+  "settingAlarmsStopWordDescription": "Cosa succede quando dici la parola di arresto mentre suona una sveglia. Richiede \"Interruzione con parola di arresto\" attiva.",
   "settingAlarmsSilenceAfterMinutesTitle": "Silenzia dopo",
   "settingAlarmsSilenceAfterMinutesDescription": "Una sveglia che nessuno ferma si silenzia dopo questo tempo.",
   "settingAlarmsSunriseOnNewTitle": "Alba nelle nuove sveglie",

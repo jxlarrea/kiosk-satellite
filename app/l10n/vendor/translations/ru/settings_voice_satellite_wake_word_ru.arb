@@ -53,7 +53,7 @@
   "settingVoiceStopWordTitle": "Перебивание стоп-словом",
   "settingVoiceStopWordDescription": "Скажите «OK stop» (KS-Wake и vsWakeWord) или «stop» (другие движки), чтобы оборвать ответ, оповещение таймера или объявление.",
   "settingVoiceStopWordFineTuneTitle": "Точная настройка чувствительности стоп-слова",
-  "settingVoiceStopWordFineTuneDescription": "Меняет чувствительность стоп-слова более мелкими шагами. Повысьте, если «стоп» часто приходится повторять, и понизьте, если ответы обрываются по ошибке.",
+  "settingVoiceStopWordFineTuneDescription": "Меняет чувствительность стоп-слова более мелкими шагами. Повысьте, если стоп-слово часто приходится повторять, и понизьте, если ответы обрываются по ошибке.",
   "settingVoiceWakeArbitrationTitle": "Включить арбитраж слова пробуждения",
   "settingVoiceWakeArbitrationDescription": "Когда несколько киосков слышат слово пробуждения, отвечает ближайший. Увеличивает задержку определения.",
   "settingVoiceWakeArbitrationWindowTitle": "Окно арбитража",

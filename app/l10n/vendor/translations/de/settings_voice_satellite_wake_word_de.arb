@@ -53,7 +53,7 @@
   "settingVoiceStopWordTitle": "Unterbrechung per Stoppwort",
   "settingVoiceStopWordDescription": "Sag „OK stop“ (KS-Wake und vsWakeWord) oder „stop“ (andere Engines), um eine Antwort, einen Timer-Alarm oder eine Durchsage abzubrechen.",
   "settingVoiceStopWordFineTuneTitle": "Empfindlichkeit des Stoppworts feinjustieren",
-  "settingVoiceStopWordFineTuneDescription": "Passt die Empfindlichkeit des Stoppworts in kleineren Schritten an. Erhöhe sie, wenn du „stop“ oft wiederholen musst, und senke sie, wenn Antworten versehentlich abbrechen.",
+  "settingVoiceStopWordFineTuneDescription": "Passt die Empfindlichkeit des Stoppworts in kleineren Schritten an. Erhöhe sie, wenn du das Stoppwort oft wiederholen musst, und senke sie, wenn Antworten versehentlich abbrechen.",
   "settingVoiceWakeArbitrationTitle": "Aktivierungswort-Arbitrierung aktivieren",
   "settingVoiceWakeArbitrationDescription": "Wenn mehrere Kiosks das Aktivierungswort hören, antwortet der nächstgelegene. Erhöht die Erkennungslatenz.",
   "settingVoiceWakeArbitrationWindowTitle": "Arbitrierungsfenster",

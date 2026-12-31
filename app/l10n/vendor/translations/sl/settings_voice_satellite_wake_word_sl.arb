@@ -53,7 +53,7 @@
   "settingVoiceStopWordTitle": "Prekinitev z besedo za ustavitev",
   "settingVoiceStopWordDescription": "Recite »OK stop« (KS-Wake in vsWakeWord) ali »stop« (drugi mehanizmi), da prekinete odgovor, opozorilo časovnika ali razglas.",
   "settingVoiceStopWordFineTuneTitle": "Natančna nastavitev občutljivosti besede za ustavitev",
-  "settingVoiceStopWordFineTuneDescription": "Prilagodi občutljivost besede za ustavitev v manjših korakih. Povečajte jo, če morate »stop« pogosto ponavljati, in jo zmanjšajte, če se odgovori po pomoti ustavijo.",
+  "settingVoiceStopWordFineTuneDescription": "Prilagodi občutljivost besede za ustavitev v manjših korakih. Povečajte jo, če morate besedo za ustavitev pogosto ponavljati, in jo zmanjšajte, če se odgovori po pomoti ustavijo.",
   "settingVoiceWakeArbitrationTitle": "Omogoči usklajevanje aktivacijske besede",
   "settingVoiceWakeArbitrationDescription": "Ko aktivacijsko besedo sliši več kioskov, se odzove najbližji. Poveča zakasnitev zaznavanja.",
   "settingVoiceWakeArbitrationWindowTitle": "Okno usklajevanja",

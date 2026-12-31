@@ -33548,10 +33548,15 @@
     "provenance": "5f805c2e4bff32fb5268dbb39155d9c8a6eb3fc11acf8a059459ecb998451b1b"
   },
   "settingVoiceStopWordFineTuneDescription": {
-    "source": "8cf9b1fdd0a89be1d971f507427c4c019b2ae648d5c7f4d9d53a77670cb5633e",
-    "translation": "2f8a01221002eca9aa17d2b62f0fd92669b8b5ccf7de6a01f4c188deb556ed48",
+    "source": "d4e13cc0d68289d269570eff9ea77b10c6ce8253dbaaa21a5daa6acd79fe8f22",
+    "translation": "59069193f783a380a7ca1441c97793dd828f4ded3e3a48cb76b83cb912564576",
     "author": "vednolacni",
-    "provenance": "5f805c2e4bff32fb5268dbb39155d9c8a6eb3fc11acf8a059459ecb998451b1b"
+    "provenance": "5f805c2e4bff32fb5268dbb39155d9c8a6eb3fc11acf8a059459ecb998451b1b",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "2f8a01221002eca9aa17d2b62f0fd92669b8b5ccf7de6a01f4c188deb556ed48",
+      "reason": "Say the stop word because the phrase depends on the engine"
+    }
   },
   "settingVoiceWakeArbitrationTitle": {
     "source": "253c0ac773fff81fdaf2bf8c6e4c71e1c2376eaab37f5a662cf77fb0ab09bc80",
@@ -37934,8 +37939,8 @@
     "ownerAuthored": true
   },
   "settingAlarmsStopWordDescription": {
-    "source": "7287bd91edbad20a959c2ec1378b3ce2621963b9d0ebc7a1a05e5984170ff49d",
-    "translation": "db8784cb17914be96f37645b5df1422a874cc4c8faba8b9bb37a3822f0af486e",
+    "source": "44696221a326d8c6417334b4e82800bff9550877930dfc36102846f9f4317328",
+    "translation": "d7a5c1bae9837ec4207893c8c2e4dfa71febbfdb76646d77fa7e89cbd8c6be55",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   },

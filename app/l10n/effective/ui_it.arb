@@ -20883,7 +20883,7 @@
       ]
     }
   },
-  "settingAlarmsStopWordDescription": "Cosa succede quando dici \"stop\" mentre suona una sveglia. Richiede \"Interruzione con parola di arresto\" attiva.",
+  "settingAlarmsStopWordDescription": "Cosa succede quando dici la parola di arresto mentre suona una sveglia. Richiede \"Interruzione con parola di arresto\" attiva.",
   "@settingAlarmsStopWordDescription": {
     "context": "Settings > Alarms",
     "description": "Setting description.",
@@ -74683,7 +74683,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordFineTuneDescription": "Regola la sensibilità della parola di arresto a passi più piccoli. Aumentala se devi ripetere spesso \"stop\", abbassala se le risposte si interrompono per errore.",
+  "settingVoiceStopWordFineTuneDescription": "Regola la sensibilità della parola di arresto a passi più piccoli. Aumentala se devi ripetere spesso la parola di arresto, abbassala se le risposte si interrompono per errore.",
   "@settingVoiceStopWordFineTuneDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

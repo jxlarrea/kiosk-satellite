@@ -20883,7 +20883,7 @@
       ]
     }
   },
-  "settingAlarmsStopWordDescription": "Điều xảy ra khi bạn nói \"stop\" lúc báo thức đang reo. Cần bật \"Ngắt lời bằng từ dừng\".",
+  "settingAlarmsStopWordDescription": "Điều xảy ra khi bạn nói từ dừng lúc báo thức đang reo. Cần bật \"Ngắt lời bằng từ dừng\".",
   "@settingAlarmsStopWordDescription": {
     "context": "Settings > Alarms",
     "description": "Setting description.",
@@ -74683,7 +74683,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordFineTuneDescription": "Điều chỉnh độ nhạy từ dừng theo các bước nhỏ hơn. Tăng mức này nếu bạn thường phải lặp lại \"stop\", giảm nếu câu trả lời bị dừng nhầm.",
+  "settingVoiceStopWordFineTuneDescription": "Điều chỉnh độ nhạy từ dừng theo các bước nhỏ hơn. Tăng mức này nếu bạn thường phải lặp lại từ dừng, giảm nếu câu trả lời bị dừng nhầm.",
   "@settingVoiceStopWordFineTuneDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

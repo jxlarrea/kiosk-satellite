@@ -20883,7 +20883,7 @@
       ]
     }
   },
-  "settingAlarmsStopWordDescription": "Co się stanie, gdy powiesz „stop”, kiedy dzwoni budzik. Wymaga włączonej opcji „Przerywanie słowem zatrzymującym”.",
+  "settingAlarmsStopWordDescription": "Co się stanie, gdy powiesz słowo zatrzymujące, kiedy dzwoni budzik. Wymaga włączonej opcji „Przerywanie słowem zatrzymującym”.",
   "@settingAlarmsStopWordDescription": {
     "context": "Settings > Alarms",
     "description": "Setting description.",
@@ -74683,7 +74683,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordFineTuneDescription": "Dostosowuje czułość słowa zatrzymującego w mniejszych krokach. Zwiększ ją, jeśli często musisz powtarzać „stop”, zmniejsz, jeśli odpowiedzi przerywają się przez pomyłkę.",
+  "settingVoiceStopWordFineTuneDescription": "Dostosowuje czułość słowa zatrzymującego w mniejszych krokach. Zwiększ ją, jeśli często musisz powtarzać słowo zatrzymujące, zmniejsz, jeśli odpowiedzi przerywają się przez pomyłkę.",
   "@settingVoiceStopWordFineTuneDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

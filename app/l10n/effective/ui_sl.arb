@@ -20883,7 +20883,7 @@
       ]
     }
   },
-  "settingAlarmsStopWordDescription": "Kaj naj se zgodi, ko med zvonjenjem alarma izgovorite »stop«. Vklopljena mora biti možnost »Prekinitev z besedo za ustavitev«.",
+  "settingAlarmsStopWordDescription": "Kaj naj se zgodi, ko med zvonjenjem alarma izgovorite besedo za ustavitev. Vklopljena mora biti možnost »Prekinitev z besedo za ustavitev«.",
   "@settingAlarmsStopWordDescription": {
     "context": "Settings > Alarms",
     "description": "Setting description.",
@@ -74683,7 +74683,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "settingVoiceStopWordFineTuneDescription": "Prilagodi občutljivost besede za ustavitev v manjših korakih. Povečajte jo, če morate »stop« pogosto ponavljati, in jo zmanjšajte, če se odgovori po pomoti ustavijo.",
+  "settingVoiceStopWordFineTuneDescription": "Prilagodi občutljivost besede za ustavitev v manjših korakih. Povečajte jo, če morate besedo za ustavitev pogosto ponavljati, in jo zmanjšajte, če se odgovori po pomoti ustavijo.",
   "@settingVoiceStopWordFineTuneDescription": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."

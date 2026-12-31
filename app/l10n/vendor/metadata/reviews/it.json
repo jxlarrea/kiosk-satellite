@@ -30885,10 +30885,15 @@
     }
   },
   "settingVoiceStopWordFineTuneDescription": {
+    "source": "d4e13cc0d68289d269570eff9ea77b10c6ce8253dbaaa21a5daa6acd79fe8f22",
+    "translation": "732980b1914e6110f779c9e5bbe56e3651766c54e8b126c347df2aff57d003bf",
     "author": "spita90",
     "provenance": "a9c13469b8478f83914e3db126b0efe3401a55a2955d95208ceb573065d33a10",
-    "source": "8cf9b1fdd0a89be1d971f507427c4c019b2ae648d5c7f4d9d53a77670cb5633e",
-    "translation": "8175817015bb189b6e659f237c4186d79564523725eeaea82350d3609fb80e77"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "8175817015bb189b6e659f237c4186d79564523725eeaea82350d3609fb80e77",
+      "reason": "Say the stop word because the phrase depends on the engine"
+    }
   },
   "settingVoiceStopWordFineTuneTitle": {
     "author": "spita90",
@@ -37616,8 +37621,8 @@
     "ownerAuthored": true
   },
   "settingAlarmsStopWordDescription": {
-    "source": "7287bd91edbad20a959c2ec1378b3ce2621963b9d0ebc7a1a05e5984170ff49d",
-    "translation": "b519ebbc9d08737d5dc9951d41b1944b4792b1b8d8022f8a03c41ee2d7367760",
+    "source": "44696221a326d8c6417334b4e82800bff9550877930dfc36102846f9f4317328",
+    "translation": "b6de907afe385c155f1a98ffeb719cbbab0eb37eae205f7415bab0c668732c75",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   },

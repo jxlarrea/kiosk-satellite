@@ -53,7 +53,7 @@
   "settingVoiceStopWordTitle": "Ngắt lời bằng từ dừng",
   "settingVoiceStopWordDescription": "Nói \"OK stop\" (KS-Wake và vsWakeWord) hoặc \"stop\" (các bộ máy khác) để ngắt câu trả lời, chuông báo hẹn giờ hoặc thông báo.",
   "settingVoiceStopWordFineTuneTitle": "Tinh chỉnh độ nhạy từ dừng",
-  "settingVoiceStopWordFineTuneDescription": "Điều chỉnh độ nhạy từ dừng theo các bước nhỏ hơn. Tăng mức này nếu bạn thường phải lặp lại \"stop\", giảm nếu câu trả lời bị dừng nhầm.",
+  "settingVoiceStopWordFineTuneDescription": "Điều chỉnh độ nhạy từ dừng theo các bước nhỏ hơn. Tăng mức này nếu bạn thường phải lặp lại từ dừng, giảm nếu câu trả lời bị dừng nhầm.",
   "settingVoiceWakeArbitrationTitle": "Bật phân xử từ đánh thức",
   "settingVoiceWakeArbitrationDescription": "Khi nhiều kiosk cùng nghe thấy từ đánh thức, thiết bị ở gần nhất sẽ trả lời. Làm tăng độ trễ nhận diện.",
   "settingVoiceWakeArbitrationWindowTitle": "Cửa sổ phân xử",
