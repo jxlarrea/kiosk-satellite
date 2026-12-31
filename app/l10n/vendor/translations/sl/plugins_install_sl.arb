@@ -49,5 +49,6 @@
   "pluginListedChip": "V imeniku vtičnikov skupnosti",
   "pluginNotListedChip": "Ni v imeniku vtičnikov skupnosti",
   "pluginReleaseNotes": "Opombe ob izdaji",
-  "pluginNoCodeNotice": "Ta vtičnik nima kode in sam ne izvaja ničesar. Aplikaciji Kiosk Satellite doda samo datoteke, kot so preobleke in kartice za nadzorne plošče."
+  "pluginNoCodeNotice": "Ta vtičnik nima kode in sam ne izvaja ničesar. Aplikaciji Kiosk Satellite doda samo datoteke, kot so preobleke in kartice za nadzorne plošče.",
+  "pluginSystemOverlayNotice": "Ta vtičnik lahko prikaže svoje prekrivne elemente nad drugimi aplikacijami."
 }

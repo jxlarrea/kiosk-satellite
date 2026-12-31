@@ -1163,6 +1163,8 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'pluginStorageReadError': (s) => s.pluginStorageReadError,
   'pluginStorageClearError': (s) => s.pluginStorageClearError,
   'pluginStorageNote': (s) => s.pluginStorageNote,
+  'pluginSystemOverlayHeld': (s) => s.pluginSystemOverlayHeld,
+  'pluginSystemOverlayMissing': (s) => s.pluginSystemOverlayMissing,
   'pluginAddPlugin': (s) => s.pluginAddPlugin,
   'pluginInstallFromAGithubRepository': (s) =>
       s.pluginInstallFromAGithubRepository,
@@ -1221,6 +1223,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'pluginNotListedChip': (s) => s.pluginNotListedChip,
   'pluginReleaseNotes': (s) => s.pluginReleaseNotes,
   'pluginNoCodeNotice': (s) => s.pluginNoCodeNotice,
+  'pluginSystemOverlayNotice': (s) => s.pluginSystemOverlayNotice,
   'pluginCharts': (s) => s.pluginCharts,
   'pluginReadings': (s) => s.pluginReadings,
   'pluginWaitingForSamples': (s) => s.pluginWaitingForSamples,

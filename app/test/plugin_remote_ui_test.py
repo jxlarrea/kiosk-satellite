@@ -56,6 +56,8 @@ delay_preview = False
 delay_zip = False
 # The preview declares device.owner, so the review shows its notice.
 owner_preview = False
+# Whether the kiosk holds Display over other apps.
+overlay_granted = False
 # What the host reports for the plugin's storage. None until the plugin asks for it.
 storage = {'exists': False, 'bytes': 0, 'files': 0}
 preview = {
@@ -70,7 +72,7 @@ preview = {
 
 
 def api(route):
-    global installed, plugins_enabled
+    global installed, plugins_enabled, overlay_granted
     name = route.request.url.rsplit('/', 1)[-1]
     params = route.request.post_data_json or {}
     requests.append((name, params))
@@ -84,7 +86,7 @@ def api(route):
     elif name == 'previewPluginRepository':
         result = {**preview, 'compatible': compatible, 'compatibilityError': 'Unsupported SDK' if not compatible else ''}
         if owner_preview:
-            result['manifest'] = {**plugin, 'capabilities': [*plugin.get('capabilities', []), 'device.owner']}
+            result['manifest'] = {**plugin, 'capabilities': [*plugin.get('capabilities', []), 'device.owner', 'overlay.system']}
         if delay_preview:
             held.append((route, result))
             return
@@ -95,6 +97,12 @@ def api(route):
         if delay_zip:
             held.append((route, result))
             return
+    elif name == 'getSystemPermissions':
+        result = {'displayOverOtherApps': overlay_granted}
+    elif name == 'requestOsPermissions':
+        assert params == {'which': ['overlay']}
+        overlay_granted = True
+        result = {}
     elif name == 'getPluginStorage':
         assert params == {'id': 'hello-world'}
         result = storage
@@ -362,7 +370,8 @@ try:
         owner_preview = True
         open_preview()
         expect(modal.get_by_text(owner_notice, exact=True)).to_be_visible()
-        expect(modal.locator('.plugin-review-notice.device-owner + .plugin-review-notice')).to_contain_text('expose private information')
+        expect(modal.locator('.plugin-review-notice.device-owner + .system-overlay')).to_contain_text('This plugin can show its overlays over other apps.')
+        expect(modal.locator('.plugin-review-notice.system-overlay + .plugin-review-notice')).to_contain_text('expose private information')
         modal.get_by_role('button', name='Cancel').click()
         owner_preview = False
         compatible = False
@@ -392,6 +401,7 @@ try:
         row.locator('label.switch').click()
         expect(row.get_by_role('checkbox')).to_be_checked()
         check.click()
+        plugin['capabilities'].append('overlay.system')
         modal.get_by_role('button', name='Trust and update').click()
         expect(row.get_by_role('checkbox')).to_be_checked()
         assert sum(name == 'installPluginRepository' for name, _ in requests) == installs_before + 1
@@ -403,7 +413,14 @@ try:
         modal.get_by_role('button', name='Close', exact=True).click()
         row.get_by_text('Hello World', exact=True).click()
         expect(root.locator('.plugin-readme')).to_have_count(0)
+        permission = root.locator('.plugin-overlay-permission')
+        expect(permission).to_contain_text('Without this the plugin cannot show its overlays over other apps.')
+        expect(permission).to_contain_text('Missing')
         page.set_viewport_size({'width': 390, 'height': 844})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        permission.get_by_role('button', name='Grant on device').click()
+        expect(permission).to_contain_text('Granted')
+        expect(permission.get_by_role('button')).to_have_count(0)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.locator('#pageTitle').get_by_role('button', name='Back').click()
         expect(row).to_be_visible()

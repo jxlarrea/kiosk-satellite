@@ -40,5 +40,7 @@
   "pluginStorageClearMessage": "S tem izbrišete datoteke vtičnika. Če je vtičnik zagnan, se brez teh datotek znova zažene.",
   "pluginStorageReadError": "Shrambe ni bilo mogoče prebrati.",
   "pluginStorageClearError": "Datotek ni bilo mogoče počistiti.",
-  "pluginStorageNote": "Datoteke, ki jih je vtičnik prenesel ali shranil na ta kiosk. Ob odstranitvi vtičnika se izbrišejo."
+  "pluginStorageNote": "Datoteke, ki jih je vtičnik prenesel ali shranil na ta kiosk. Ob odstranitvi vtičnika se izbrišejo.",
+  "pluginSystemOverlayHeld": "Vtičnik lahko prikaže svoje prekrivne elemente nad drugimi aplikacijami.",
+  "pluginSystemOverlayMissing": "Brez tega vtičnik ne more prikazati svojih prekrivnih elementov nad drugimi aplikacijami."
 }

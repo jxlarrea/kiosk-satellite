@@ -249,5 +249,11 @@ const pluginTextMessageIds = <String, String>{
   "This plugin has no code and runs nothing on its own. It only adds files to Kiosk Satellite, such as dashboard skins and cards.": "pluginNoCodeNotice",
   "Quick Controls": "pluginQuickControls",
   "Show in Quick Controls": "pluginShowInQuickControls",
-  "Also available while locked if Quick Controls is allowed.": "pluginAlsoAvailableWhileLockedQc"
+  "Also available while locked if Quick Controls is allowed.": "pluginAlsoAvailableWhileLockedQc",
+  "This plugin can show its overlays over other apps.": "pluginSystemOverlayNotice",
+  "The plugin can show its overlays over other apps.": "pluginSystemOverlayHeld",
+  "Without this the plugin cannot show its overlays over other apps.": "pluginSystemOverlayMissing",
+  "Required system permissions": "deviceRequiredPermissions",
+  "Display over other apps": "deviceOverlay",
+  "Grant": "commonGrant"
 };

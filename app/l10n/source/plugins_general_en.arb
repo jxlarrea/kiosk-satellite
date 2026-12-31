@@ -559,5 +559,31 @@
         "Plugin Manager > a plugin"
       ]
     }
+  },
+  "pluginSystemOverlayHeld": "The plugin can show its overlays over other apps.",
+  "@pluginSystemOverlayHeld": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Text of the Display over other apps row on a plugin's page when the permission is granted. An overlay is a small window such as a clock.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginSystemOverlayMissing": "Without this the plugin cannot show its overlays over other apps.",
+  "@pluginSystemOverlayMissing": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Text of the Display over other apps row on a plugin's page when the permission is missing.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
   }
 }

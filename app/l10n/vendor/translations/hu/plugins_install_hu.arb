@@ -49,5 +49,6 @@
   "pluginListedChip": "Szerepel a Community Plugins-ben",
   "pluginNotListedChip": "Nem szerepel a Community Plugins-ben",
   "pluginReleaseNotes": "Kiadási megjegyzések",
-  "pluginNoCodeNotice": "Ennek a bővítménynek nincs kódja, és önmagában semmit sem futtat. Csak fájlokat ad a Kiosk Satellite-hez, például vezérlőpult-felületeket és kártyákat."
+  "pluginNoCodeNotice": "Ennek a bővítménynek nincs kódja, és önmagában semmit sem futtat. Csak fájlokat ad a Kiosk Satellite-hez, például vezérlőpult-felületeket és kártyákat.",
+  "pluginSystemOverlayNotice": "Ez a bővítmény más alkalmazások felett is megjelenítheti az átfedéseit."
 }

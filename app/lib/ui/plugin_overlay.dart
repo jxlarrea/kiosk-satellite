@@ -9,10 +9,12 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../managers/plugins/plugin_manager.dart';
+import '../managers/settings/definitions.dart' as defs;
+import '../managers/settings/settings_manager.dart';
 import '../l10n/messages.dart';
 import 'calendar_overlay.dart' show calendarGround;
 import 'theme.dart';
-import 'ui_scale.dart' show UiScaleExempt, UiScaleScope;
+import 'ui_scale.dart' show UiScaleExempt, UiScaleScope, uiScaleFactor;
 import 'compass/compass_touch_claims.dart';
 
 /// Plugin overlays and floating windows stay below the kiosk drawer and
@@ -49,6 +51,21 @@ class PluginOverlay extends StatelessWidget {
     ],
   );
 }
+
+/// What plugin overlays over other apps draw with. Both palettes go along,
+/// since Android picks one by the system's own dark mode under the System
+/// theme and can do that with no Activity up.
+Map<String, Object?> pluginSystemOverlayLook(SettingsManager settings) => {
+  'mode': switch (settings.get(defs.uiTheme)) {
+    'dark' => 'dark',
+    'system' => 'system',
+    _ => 'light',
+  },
+  'light': pluginOverlayTheme(buildTheme(Brightness.light)),
+  'dark': pluginOverlayTheme(buildTheme(Brightness.dark)),
+  'scale': uiScaleFactor(settings.get(defs.uiScale)),
+  'locked': settings.get(defs.lockdownEnabled),
+};
 
 /// The theme native overlays draw with: the Material 3 color roles plus
 /// success, as ARGB, and whether it is dark.

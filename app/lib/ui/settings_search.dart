@@ -746,6 +746,19 @@ List<SettingsSearchEntry> pluginSettingsSearchEntries(
         subpage: '${plugin['id']}',
         anchorId: 'plugin:${plugin['id']}:shizuku',
       ),
+    if ((plugin['capabilities'] as List? ?? const []).contains(
+      'overlay.system',
+    ))
+      SettingsSearchEntry(
+        category: 'Plugins',
+        title:
+            textFor?.call('Display over other apps') ??
+            'Display over other apps',
+        englishAlias: 'Display over other apps',
+        description: '',
+        subpage: '${plugin['id']}',
+        anchorId: 'plugin:${plugin['id']}:permissions',
+      ),
     for (final raw
         in (plugin['settings'] as List? ?? const []).whereType<Map>())
       SettingsSearchEntry(

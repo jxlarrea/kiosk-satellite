@@ -670,5 +670,18 @@
         "Plugin Manager > Add plugin"
       ]
     }
+  },
+  "pluginSystemOverlayNotice": "This plugin can show its overlays over other apps.",
+  "@pluginSystemOverlayNotice": {
+    "context": "Settings > Plugin Manager > Add plugin",
+    "description": "Notice on the review of a plugin that declares access to show windows over other apps. An overlay is a small window such as a clock.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > Add plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > Add plugin"
+      ]
+    }
   }
 }

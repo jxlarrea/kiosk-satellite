@@ -16221,6 +16221,32 @@
       ]
     }
   },
+  "pluginSystemOverlayHeld": "Плагин может показывать свои наложения поверх других приложений.",
+  "@pluginSystemOverlayHeld": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Text of the Display over other apps row on a plugin's page when the permission is granted. An overlay is a small window such as a clock.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
+  "pluginSystemOverlayMissing": "Без этого плагин не может показывать свои наложения поверх других приложений.",
+  "@pluginSystemOverlayMissing": {
+    "context": "Settings > Plugin Manager > a plugin",
+    "description": "Text of the Display over other apps row on a plugin's page when the permission is missing.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > a plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > a plugin"
+      ]
+    }
+  },
   "pluginAddPlugin": "Добавить плагин",
   "@pluginAddPlugin": {
     "context": "Settings > Plugin Manager > Add plugin or Install from ZIP",
@@ -16883,6 +16909,19 @@
   "@pluginNoCodeNotice": {
     "context": "Settings > Plugin Manager > Add plugin",
     "description": "Notice on the review before installing a plugin that has no code, only files such as native dashboard skins and cards. It replaces the warning that plugins run code. Skins are the looks of native dashboards, the same word as for Voice Satellite skins.",
+    "x-locations": {
+      "device": [
+        "Settings > Plugin Manager > Add plugin"
+      ],
+      "remoteAdmin": [
+        "Plugin Manager > Add plugin"
+      ]
+    }
+  },
+  "pluginSystemOverlayNotice": "Этот плагин может показывать свои наложения поверх других приложений.",
+  "@pluginSystemOverlayNotice": {
+    "context": "Settings > Plugin Manager > Add plugin",
+    "description": "Notice on the review of a plugin that declares access to show windows over other apps. An overlay is a small window such as a clock.",
     "x-locations": {
       "device": [
         "Settings > Plugin Manager > Add plugin"

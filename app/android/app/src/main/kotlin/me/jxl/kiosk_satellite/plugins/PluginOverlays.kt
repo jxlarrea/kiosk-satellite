@@ -7,7 +7,7 @@ package me.jxl.kiosk_satellite.plugins
  * builds a fresh view from the new factory instead of keeping the old one.
  */
 internal class PluginOverlays<F : Any>(private val clock: () -> Long = System::nanoTime) {
-    class Entry<F>(val key: String, val placement: Map<String, Any>, val factory: F, val generation: Int)
+    class Entry<F>(val key: String, val placement: Map<String, Any>, val factory: F, val generation: Int, val spec: Placement)
 
     /** Where and how one overlay shows. Lengths are dp, insets left, top, right, bottom, the duration ms. */
     data class Placement(
@@ -27,6 +27,8 @@ internal class PluginOverlays<F : Any>(private val clock: () -> Long = System::n
         val duration: Int = 200,
         /** The view hides everything under a full screen overlay. */
         val opaque: Boolean = false,
+        /** Takes the keys. System overlays only, so Dart never hears it. */
+        val focusable: Boolean = false,
     )
 
     private val entries = linkedMapOf<String, Entry<F>>()
@@ -59,7 +61,7 @@ internal class PluginOverlays<F : Any>(private val clock: () -> Long = System::n
             "closeOnBack" to p.closeOnBack, "layer" to p.layer, "touchable" to p.touchable,
             "closeOnOutsideTouch" to p.closeOnOutsideTouch, "passOutsideTouch" to p.passOutsideTouch,
             "enter" to p.enter, "exit" to p.exit, "duration" to p.duration, "opaque" to p.opaque,
-        ), factory, ++generation)
+        ), factory, ++generation, p)
         // A replacement moves to the top, like a new overlay.
         entries.remove(key)
         entries[key] = entry
@@ -74,6 +76,9 @@ internal class PluginOverlays<F : Any>(private val clock: () -> Long = System::n
         !closed && entries[key]?.generation == generation && entries.remove(key) != null
 
     @Synchronized fun get(key: String, generation: Int): Entry<F>? = entries[key]?.takeIf { it.generation == generation }
+
+    /** The live entries, bottom first, for the overlays Android shows without Flutter. */
+    @Synchronized fun live(): List<Entry<F>> = entries.values.toList()
 
     @Synchronized fun snapshot(): List<Map<String, Any>> =
         entries.values.map { it.placement + mapOf("key" to it.key, "generation" to it.generation) }

@@ -1395,6 +1395,8 @@ class UiStrings {
   String get pluginStorageReadError => _msg('pluginStorageReadError');
   String get pluginStorageClearError => _msg('pluginStorageClearError');
   String get pluginStorageNote => _msg('pluginStorageNote');
+  String get pluginSystemOverlayHeld => _msg('pluginSystemOverlayHeld');
+  String get pluginSystemOverlayMissing => _msg('pluginSystemOverlayMissing');
   String get pluginAddPlugin => _msg('pluginAddPlugin');
   String get pluginInstallFromAGithubRepository => _msg('pluginInstallFromAGithubRepository');
   String get pluginMakeSureYouTrustThePluginSAuthorAnd => _msg('pluginMakeSureYouTrustThePluginSAuthorAnd');
@@ -1445,6 +1447,7 @@ class UiStrings {
   String get pluginNotListedChip => _msg('pluginNotListedChip');
   String get pluginReleaseNotes => _msg('pluginReleaseNotes');
   String get pluginNoCodeNotice => _msg('pluginNoCodeNotice');
+  String get pluginSystemOverlayNotice => _msg('pluginSystemOverlayNotice');
   String get pluginCharts => _msg('pluginCharts');
   String get pluginReadings => _msg('pluginReadings');
   String get pluginWaitingForSamples => _msg('pluginWaitingForSamples');

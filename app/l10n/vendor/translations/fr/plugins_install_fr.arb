@@ -49,5 +49,6 @@
   "pluginListedChip": "Répertorié dans Plugins de la communauté",
   "pluginNotListedChip": "Absent de Plugins de la communauté",
   "pluginReleaseNotes": "Notes de version",
-  "pluginNoCodeNotice": "Ce plugin ne contient aucun code et n'exécute rien par lui-même. Il ajoute seulement des fichiers à Kiosk Satellite, comme des habillages et des cartes de tableau de bord."
+  "pluginNoCodeNotice": "Ce plugin ne contient aucun code et n'exécute rien par lui-même. Il ajoute seulement des fichiers à Kiosk Satellite, comme des habillages et des cartes de tableau de bord.",
+  "pluginSystemOverlayNotice": "Ce plugin peut afficher ses superpositions par-dessus d'autres applications."
 }

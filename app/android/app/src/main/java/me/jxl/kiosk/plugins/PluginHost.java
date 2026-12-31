@@ -232,6 +232,21 @@ public interface PluginHost {
     /** SDK 1, overlay. Remove an overlay. Unknown keys are ignored. */
     default void hideOverlay(String key) { throw new UnsupportedOperationException("Native overlays are unavailable"); }
     /**
+     * SDK 1, overlay.system. Show a native overlay over other apps, or replace the one with this key. It needs the
+     * Display over other apps permission and works while KS runs in the background, also when its screen was never
+     * opened. KS hides it while KS itself is in front or Lockdown Mode is on and removes it when the session ends.
+     * Never blocks: KS builds the view later on the main thread through the factory. At most four per plugin.
+     */
+    default void showSystemOverlay(String key, OverlaySpec spec, OverlayFactory factory) { throw new UnsupportedOperationException("System overlays are unavailable"); }
+    /** SDK 1, overlay.system. Remove a system overlay. Unknown keys are ignored. */
+    default void hideSystemOverlay(String key) { throw new UnsupportedOperationException("System overlays are unavailable"); }
+    /**
+     * SDK 1, overlay.system. Whether system overlays can show right now, as {available: boolean, reason: String}. The
+     * reason is "" while they can, else "permission", "foreground", "lockdown" or "no_screen". Changes arrive as
+     * onEvent("system_overlay.state", state).
+     */
+    default Map<String, Object> systemOverlayState() { throw new UnsupportedOperationException("System overlays are unavailable"); }
+    /**
      * SDK 1, overlay. Keep the dashboard clear of a bar: Home Assistant pads its views, dialogs and toasts by these
      * distances from each edge, 0 to 4096 dp, so nothing hides under the bar. All zero clears it, and so does the end
      * of the session. With several plugins, each edge keeps the largest.

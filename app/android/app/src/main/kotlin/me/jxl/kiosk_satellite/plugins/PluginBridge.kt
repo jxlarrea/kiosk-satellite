@@ -290,6 +290,14 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         fun closeStatusTiles() { statusTiles.close(); main.removeCallbacks(statusTileUpdate) }
         val overlays = PluginOverlays<OverlayFactory>()
         fun notifyOverlays() = emit("overlays", mapOf("id" to id, "session" to token, "overlays" to overlays.snapshot()), alive)
+        /** Overlays over other apps. Android shows them in windows of their own, with or without the Activity. */
+        val systemOverlays = PluginOverlays<OverlayFactory>()
+        fun notifySystemOverlays() = main.post { systemOverlayWindows.update(id, token, systemOverlays.live()) }
+        fun closeSystemOverlays() {
+            if ("overlay.system" !in manifest.capabilities) return
+            systemOverlays.close()
+            notifySystemOverlays()
+        }
         val views = PluginViews<PluginViewFactory>(manifest.nativeViewKeys)
         fun notifyViews() = emit("pluginViews", mapOf("id" to id, "session" to token, "views" to views.snapshot()), alive)
         val triggers = PluginTriggers(manifest::hasTrigger)
@@ -802,18 +810,31 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             override fun hideWindow() = emit("hideWindow", mapOf("id" to id), alive)
             override fun showOverlay(key: String, spec: OverlaySpec, factory: OverlayFactory) {
                 check(alive.get() && "overlay" in manifest.capabilities) { "Plugin did not declare overlay access" }
-                overlays.show(key, PluginOverlays.Placement(
-                    spec.anchor() ?: "", spec.width(), spec.height(),
-                    listOf(spec.insetLeft(), spec.insetTop(), spec.insetRight(), spec.insetBottom()),
-                    spec.offsetX(), spec.offsetY(), spec.closeOnBack(), spec.layer() ?: "", spec.touchable(),
-                    spec.closeOnOutsideTouch(), spec.passOutsideTouch(), spec.enter() ?: "", spec.exit() ?: "", spec.transitionDuration(),
-                    spec.opaque(),
-                ), factory)
+                overlays.show(key, placement(spec), factory)
                 notifyOverlays()
             }
             override fun hideOverlay(key: String) {
                 if (overlays.hide(key)) notifyOverlays()
             }
+            override fun showSystemOverlay(key: String, spec: OverlaySpec, factory: OverlayFactory) {
+                check(alive.get() && "overlay.system" in manifest.capabilities) { "SDK 1 overlay.system access is required" }
+                systemOverlays.show(key, placement(spec), factory)
+                notifySystemOverlays()
+            }
+            override fun hideSystemOverlay(key: String) {
+                if (systemOverlays.hide(key)) notifySystemOverlays()
+            }
+            override fun systemOverlayState(): Map<String, Any> {
+                check(alive.get() && "overlay.system" in manifest.capabilities) { "SDK 1 overlay.system access is required" }
+                return systemOverlayWindows.state()
+            }
+            private fun placement(spec: OverlaySpec) = PluginOverlays.Placement(
+                spec.anchor() ?: "", spec.width(), spec.height(),
+                listOf(spec.insetLeft(), spec.insetTop(), spec.insetRight(), spec.insetBottom()),
+                spec.offsetX(), spec.offsetY(), spec.closeOnBack(), spec.layer() ?: "", spec.touchable(),
+                spec.closeOnOutsideTouch(), spec.passOutsideTouch(), spec.enter() ?: "", spec.exit() ?: "", spec.transitionDuration(),
+                spec.opaque(), spec.focusable(),
+            )
             override fun setContentInsets(left: Int, top: Int, right: Int, bottom: Int) {
                 check(alive.get() && "overlay" in manifest.capabilities) { "Plugin did not declare overlay access" }
                 val insets = listOf(left, top, right, bottom)
@@ -1181,6 +1202,17 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         drawn = { view -> emit("overlayDrawn", mapOf("view" to view)) },
     )
 
+    private val systemOverlayWindows = PluginSystemOverlayWindows(
+        context,
+        look = overlayViews,
+        headless = headless,
+        failed = { id, token, error -> sessions[id]?.takeIf { it.token == token }?.let { pluginFailed(it, error) } },
+        closed = { id, token, key, generation ->
+            worker.execute { systemOverlayClosed(id, token, key, generation) }
+        },
+        changed = { state -> worker.execute { systemOverlayState(state) } },
+    )
+
     internal val visualizerViews = PluginVisualizerViews(
         look = overlayViews,
         lookup = { id, token, key, generation ->
@@ -1427,6 +1459,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
                         "viewEvent" -> { viewEvent(id(args), args); null }
                         "overlayClosed" -> { overlayClosed(args); null }
                         "overlayTheme" -> { main.post { overlayViews.setTheme(args); pluginViews.setTheme(args) }; null }
+                        "systemOverlayLook" -> { systemOverlayWindows.setLook(args); null }
                         "stopAll" -> {
                             sessions.keys.toList().forEach { id ->
                                 try { stopSession(id) } catch (_: Throwable) { /* Continue stopping other plugins. */ }
@@ -1724,7 +1757,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             // Shizuku stays for stopSession, which opens it to each plugin's stop() and then drains it.
             sessions.forEach { (id, session) ->
                 session.alive.set(false)
-                session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closeVisualizers(); session.closePlayers(); session.overlays.close(); session.views.close(); session.closeSetup()
+                session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closeVisualizers(); session.closePlayers(); session.overlays.close(); session.closeSystemOverlays(); session.views.close(); session.closeSetup()
                 emit("hideWindow", mapOf("id" to id))
             }
             for (id in sessions.keys.toList()) {
@@ -1892,6 +1925,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
             if (record.getString("hash") !in loadedHashes) dropCompiledCode(dir)
             loadedHashes.add(record.getString("hash"))
             if ("shizuku" in manifest.capabilities) shizuku.state()
+            if ("overlay.system" in manifest.capabilities) main.post { systemOverlayWindows.start() }
             current.call {
                 val optimized = File(context.codeCacheDir, "plugins/${record.getString("hash")}").apply { mkdirs() }
                 val loader = DexClassLoader(jar.absolutePath, optimized.absolutePath, current.nativeDir.absolutePath, KioskPlugin::class.java.classLoader)
@@ -1933,7 +1967,7 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         val session = sessions.remove(id) ?: return
         session.alive.set(false)
         session.stopping = true
-        session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closeVisualizers(); session.closePlayers(); session.overlays.close(); session.views.close(); session.closeSetup()
+        session.closeCharts(); session.closeCardData(); cardTextures.close(session.token); session.closeStatusTiles(); session.triggers.close(); session.actionBudget.close(); session.closeEntities(); session.closeScreensavers(); session.closeVisualizers(); session.closePlayers(); session.overlays.close(); session.closeSystemOverlays(); session.views.close(); session.closeSetup()
         session.subscriptions.clear()
         endCamera(session, null, "closed", notifyApp = true)
         endMicrophone(session, null, "closed", notifyApp = true)
@@ -2230,6 +2264,24 @@ class PluginBridge(private val context: Context, messenger: BinaryMessenger) {
         session.notifyOverlays()
         try { session.call { session.plugin!!.onEvent("overlay.closed", mapOf("key" to key)) } }
         catch (error: Throwable) { fail(session.id, error); emit("changed", snapshot()); throw error }
+    }
+
+    /** Back or a touch outside closed a system overlay. Called on the worker. */
+    private fun systemOverlayClosed(id: String, token: String, key: String, generation: Int) {
+        val session = sessions[id] ?: return
+        if (!session.alive.get() || session.token != token || !session.systemOverlays.closed(key, generation)) return
+        session.notifySystemOverlays()
+        try { session.call { session.plugin!!.onEvent("system_overlay.closed", mapOf("key" to key)) } }
+        catch (error: Throwable) { fail(id, error); emit("changed", snapshot()) }
+    }
+
+    /** System overlays became available or stopped being so. Called on the worker. */
+    private fun systemOverlayState(state: Map<String, Any>) {
+        for (session in sessions.values.toList()) {
+            if (!session.alive.get() || "overlay.system" !in session.manifest.capabilities) continue
+            try { session.call { session.plugin?.onEvent("system_overlay.state", state) } }
+            catch (error: Throwable) { fail(session.id, error); emit("changed", snapshot()) }
+        }
     }
 
     /**

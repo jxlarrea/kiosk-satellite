@@ -18,6 +18,7 @@ import 'entity_picker.dart';
 import 'kit.dart';
 import 'plugin_directory.dart';
 import 'plugin_list_setting.dart';
+import 'plugin_permissions.dart';
 import 'plugin_chart.dart';
 import 'plugin_readings.dart';
 import 'plugin_setup.dart';
@@ -49,6 +50,10 @@ const pluginNoCodeNotice =
 /// Shown on the review of a plugin that declares device.owner.
 const pluginDeviceOwnerNotice =
     "This plugin can change Android settings through Kiosk Satellite's device owner access.";
+
+/// Shown on the review of a plugin that declares overlay.system.
+const pluginSystemOverlayNotice =
+    'This plugin can show its overlays over other apps.';
 
 String _pluginEntryHint(Map<String, Object?> plugin) {
   final source = plugin['source'];
@@ -301,6 +306,18 @@ class _PluginReviewDialog extends StatelessWidget {
                       key: const ValueKey('plugin-device-owner-notice'),
                       icon: Icons.admin_panel_settings_outlined,
                       text: pluginText(context, pluginDeviceOwnerNotice),
+                      background: scheme.tertiaryContainer,
+                      foreground: scheme.onTertiaryContainer,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  if ((manifest['capabilities'] as List? ?? const []).contains(
+                    'overlay.system',
+                  )) ...[
+                    _ReviewNotice(
+                      key: const ValueKey('plugin-system-overlay-notice'),
+                      icon: Icons.layers_outlined,
+                      text: pluginText(context, pluginSystemOverlayNotice),
                       background: scheme.tertiaryContainer,
                       foreground: scheme.onTertiaryContainer,
                     ),
@@ -1097,6 +1114,10 @@ class _PluginDetailPanelState extends State<PluginDetailPanel> {
             plugins: widget.plugins,
             id: widget.id,
           ),
+          if ((plugin['capabilities'] as List? ?? const []).contains(
+            'overlay.system',
+          ))
+            PluginPermissionsGroup(id: widget.id),
         ],
       );
     },

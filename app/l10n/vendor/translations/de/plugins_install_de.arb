@@ -49,5 +49,6 @@
   "pluginListedChip": "In Community-Plugins gelistet",
   "pluginNotListedChip": "Nicht in Community-Plugins gelistet",
   "pluginReleaseNotes": "Versionshinweise",
-  "pluginNoCodeNotice": "Dieses Plugin enthält keinen Code und führt selbst nichts aus. Es fügt Kiosk Satellite nur Dateien hinzu, etwa Designs und Karten für Dashboards."
+  "pluginNoCodeNotice": "Dieses Plugin enthält keinen Code und führt selbst nichts aus. Es fügt Kiosk Satellite nur Dateien hinzu, etwa Designs und Karten für Dashboards.",
+  "pluginSystemOverlayNotice": "Dieses Plugin kann seine Overlays über anderen Apps anzeigen."
 }

@@ -49,5 +49,6 @@
   "pluginListedChip": "Có trong danh sách Plugin cộng đồng",
   "pluginNotListedChip": "Không có trong danh sách Plugin cộng đồng",
   "pluginReleaseNotes": "Ghi chú phát hành",
-  "pluginNoCodeNotice": "Plugin này không có mã thực thi và không tự chạy gì cả. Nó chỉ thêm tập tin vào Kiosk Satellite, chẳng hạn như giao diện và thẻ bảng điều khiển."
+  "pluginNoCodeNotice": "Plugin này không có mã thực thi và không tự chạy gì cả. Nó chỉ thêm tập tin vào Kiosk Satellite, chẳng hạn như giao diện và thẻ bảng điều khiển.",
+  "pluginSystemOverlayNotice": "Plugin này có thể hiển thị lớp phủ của nó trên các ứng dụng khác."
 }

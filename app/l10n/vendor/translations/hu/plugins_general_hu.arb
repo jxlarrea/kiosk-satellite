@@ -40,5 +40,7 @@
   "pluginStorageClearMessage": "Ez törli a bővítmény fájljait. A futó bővítmény nélkülük indul újra.",
   "pluginStorageReadError": "Nem sikerült beolvasni a tárhelyet.",
   "pluginStorageClearError": "Nem sikerült törölni a fájlokat.",
-  "pluginStorageNote": "A bővítmény által ezen a kioszkon letöltött vagy mentett fájlok. A bővítmény eltávolítása törli őket."
+  "pluginStorageNote": "A bővítmény által ezen a kioszkon letöltött vagy mentett fájlok. A bővítmény eltávolítása törli őket.",
+  "pluginSystemOverlayHeld": "A bővítmény más alkalmazások felett is megjelenítheti az átfedéseit.",
+  "pluginSystemOverlayMissing": "Enélkül a bővítmény nem jelenítheti meg az átfedéseit más alkalmazások felett."
 }

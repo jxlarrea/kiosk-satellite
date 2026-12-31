@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'ui/native_dashboard/dashboard_skins.dart';
 import 'ui/native_dashboard/skins_worn.dart';
+import 'ui/plugin_overlay.dart' show pluginSystemOverlayLook;
 import 'ui/visualizer/visualizer_picture.dart';
 import 'dart:io';
 
@@ -328,6 +329,7 @@ class AppContainer {
     shizuku = ShizukuManager(bus, commands, log);
     plugins = PluginManager(bus, commands, log)
       ..appVersion = (() => device.appVersion)
+      ..systemOverlayLook = (() => pluginSystemOverlayLook(settings))
       ..updateFeed = PluginUpdateFeed(
         appCurrentVersion: () => update.currentVersion.isNotEmpty
             ? update.currentVersion

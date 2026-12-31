@@ -179,6 +179,12 @@ class PluginManager extends Manager implements FleetPluginHost {
   /// The running Kiosk Satellite release, which Browse plugins compares
   /// with each listed plugin's minAppVersion.
   String Function() appVersion = () => '';
+
+  /// What Android draws plugin overlays over other apps with: both palettes,
+  /// which one applies, the UI scale and whether Lockdown Mode hides them.
+  /// Sent and not asked for, since Android restarts the service without an
+  /// Activity and nothing of the kiosk's own UI is built then.
+  Map<String, Object?> Function()? systemOverlayLook;
   bool _initialized = false;
   bool get initialized => _initialized;
   PluginViewsManager? views;
@@ -453,6 +459,16 @@ class PluginManager extends Manager implements FleetPluginHost {
   }
 
   StreamSubscription<ActivityAttached>? _attachSub;
+  StreamSubscription<SettingChanged>? _lookSub;
+
+  Future<void> _sendSystemOverlayLook() async {
+    final look = systemOverlayLook;
+    if (look == null || _disposed) return;
+    try {
+      await channel.invokeMethod<void>('systemOverlayLook', look());
+    } catch (_) {}
+  }
+
   Map<String, Object?>? _overlayTheme;
   final shizuku = ValueNotifier<Map<String, Object?>>(const {
     'status': 'checking',
@@ -670,6 +686,13 @@ class PluginManager extends Manager implements FleetPluginHost {
           (overlays.value.isNotEmpty ||
               (views?.hasActiveNativeView ?? false))) {
         overlayEpoch.value++;
+      }
+    });
+    _lookSub = bus.on<SettingChanged>().listen((e) {
+      if (e.key == defs.uiTheme.key ||
+          e.key == defs.uiScale.key ||
+          e.key == defs.lockdownEnabled.key) {
+        unawaited(_sendSystemOverlayLook());
       }
     });
     camera?.notifyClosed = (args) => unawaited(
@@ -1387,6 +1410,11 @@ class PluginManager extends Manager implements FleetPluginHost {
 
   Future<void> _initialize() async {
     try {
+      // Before the first plugin starts, so its overlays never show in the
+      // wrong colors or over a locked kiosk.
+      if (systemOverlayLook != null && !Headless.active) {
+        await _sendSystemOverlayLook();
+      }
       await update('initialize', const {});
     } catch (error) {
       if (_disposed) return;
@@ -2431,6 +2459,7 @@ class PluginManager extends Manager implements FleetPluginHost {
     }
     _pageViewers.clear();
     await _attachSub?.cancel();
+    await _lookSub?.cancel();
     await microphone?.dispose();
     await _hostReads.dispose();
     haSocket?.dispose();

@@ -21,11 +21,48 @@ const introText = 'Plugins add additional community developed features to Kiosk 
 // A plugin without an entry class has no code to trust.
 const noCodeNotice = 'This plugin has no code and runs nothing on its own. It only adds files to Kiosk Satellite, such as dashboard skins and cards.';
 const deviceOwnerNotice = "This plugin can change Android settings through Kiosk Satellite's device owner access.";
+// Shown on the review of a plugin that declares overlay.system. Mirrors pluginSystemOverlayNotice in plugin_settings.dart.
+const systemOverlayNotice = 'This plugin can show its overlays over other apps.';
 const trustNotice = 'Plugins run code inside Kiosk Satellite and can access app data and granted Android permissions. A faulty or malicious plugin can expose private information or stop the app from working. Only install plugins from authors you trust.';
 let busy = false;
 const maxZipBytes = 4 * 1024 * 1024;
 
 const LOCKED = 'button:not(.plugin-setup-start):not(.plugin-setup-copy),input,select';
+
+// Required system permissions at the end of the page of a plugin that shows
+// overlays over other apps. The grant screen opens on the device, so the row
+// follows it. Mirrors PluginPermissionsGroup in plugin_permissions.dart.
+function overlayPermission(plugin) {
+  const card = element('div', undefined, 'card');
+  const row = element('div', undefined, 'row plugin-overlay-permission');
+  row.dataset.searchId = `plugin:${plugin.id}:permissions`;
+  row.append(info(pluginText('Display over other apps'), deviceText('Checking...')));
+  const status = element('span'); status.style.whiteSpace = 'nowrap';
+  row.append(status); card.append(row);
+  const read = () => cmd('getSystemPermissions').then((result) => result.ok ? result.data?.displayOverOtherApps === true : null).catch(() => null);
+  const paint = (granted) => {
+    row.querySelector('.desc').textContent = granted === null ? deviceText('Status unavailable.')
+      : granted ? pluginText('The plugin can show its overlays over other apps.')
+        : pluginText('Without this the plugin cannot show its overlays over other apps.');
+    status.textContent = granted === null ? '' : granted ? deviceText('Granted') : deviceText('Missing');
+    status.style.color = granted ? 'var(--ok)' : 'var(--error)';
+    row.querySelector('button')?.remove();
+    if (granted !== false) return;
+    const grant = element('button', deviceText('Grant on device'), 'btn-ghost'); grant.type = 'button'; grant.style.flexShrink = '0';
+    grant.onclick = async () => {
+      grant.disabled = true;
+      try { await cmd('requestOsPermissions', { which: ['overlay'] }); } catch (_) {}
+      for (let i = 0; i < 30 && row.isConnected; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        if (await read()) { paint(true); return; }
+      }
+      grant.disabled = false;
+    };
+    row.append(grant);
+  };
+  read().then(paint);
+  return [heading(pluginText('Required system permissions')), card];
+}
 
 // Waits out a save in flight, at most 10 seconds, so a settings button
 // press reaches the plugin after the field the user just left.
@@ -148,6 +185,7 @@ const REVIEW_ICONS = {
   warn: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
   error: 'M12 8v4M12 16h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
   owner: 'M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9.5 12l1.8 1.8 3.5-3.6',
+  overlay: 'M12 3 2 8.5 12 14l10-5.5zM2 15.5 12 21l10-5.5',
   files: 'M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10',
 };
 
@@ -222,6 +260,7 @@ function confirmPreview(preview) {
       document.addEventListener('ks-settings-cached', renderError);
     }
     if (plugin.capabilities?.includes('device.owner')) footer.append(reviewNotice('owner', pluginText(deviceOwnerNotice), 'warn device-owner'));
+    if (plugin.capabilities?.includes('overlay.system')) footer.append(reviewNotice('overlay', pluginText(systemOverlayNotice), 'warn system-overlay'));
     if (preview.dataOnly === true) footer.append(reviewNotice('files', pluginText(noCodeNotice), 'info no-code'));
     else footer.append(reviewNotice('warn', pluginText(trustNotice), 'warn'));
     modal.card.insertBefore(footer, modal.foot);
@@ -1193,6 +1232,7 @@ function render(root, state) {
     }
     page.pluginStorage = storageSection(plugin);
     page.append(...page.pluginStorage.nodes);
+    if (plugin.capabilities?.includes('overlay.system')) page.append(...overlayPermission(plugin));
     root.append(page);
   }
   if (currentPath.split('/')[0] === 'plugins') {

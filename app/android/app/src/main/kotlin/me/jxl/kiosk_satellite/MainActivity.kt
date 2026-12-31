@@ -30,6 +30,12 @@ import java.lang.ref.WeakReference
  *  through the background bridge. The engine's own lifecycle reporting is
  *  not trustworthy across a failed re-attach — these callbacks are. */
 object ActivityState {
+    /** Told on the main thread after the kiosk came forward or left. */
+    @Volatile var onChange: (() -> Unit)? = null
+
+    /** Whether the kiosk is what is on screen, or would be with the panel lit. */
+    val inFront: Boolean get() = attached && (resumed || frontmost)
+
     @Volatile var resumed = false
     // Stays true when the foreground app pauses because the screen went off.
     @Volatile var frontmost = true
@@ -229,6 +235,7 @@ class MainActivity : FlutterActivity() {
         super.onResume()
         ActivityState.resumed = true
         ActivityState.frontmost = true
+        ActivityState.onChange?.invoke()
         // Persisted so the crash self-heal (CrashSelfHeal) can tell "died
         // while on screen" from "user left for another app": only the former
         // may bring the kiosk back on its own. A clean exit and a Home press
@@ -255,6 +262,7 @@ class MainActivity : FlutterActivity() {
             ActivityState.frontmost = false
             setWasForeground(false)
         }
+        ActivityState.onChange?.invoke()
     }
 
     private fun setWasForeground(value: Boolean) {
@@ -386,6 +394,7 @@ class MainActivity : FlutterActivity() {
         // Counterpart to configureFlutterEngine: drop the Activity-scoped
         // bridges as we detach. The engine (and its Dart isolate) stays.
         ActivityState.attached = false
+        ActivityState.onChange?.invoke()
         barcodeScanner?.dispose()
         barcodeScanner = null
         cameraMotion?.dispose()

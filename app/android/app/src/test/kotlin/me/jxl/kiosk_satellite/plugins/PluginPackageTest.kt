@@ -643,6 +643,8 @@ class PluginPackageTest {
         fun caps(vararg names: String) = manifest().put("capabilities", org.json.JSONArray(names.toList()))
         assertTrue(PluginManifest(caps("overlay")).needsScreen)
         assertTrue(PluginManifest(caps("screensaver", "entities")).needsScreen)
+        assertTrue(PluginManifest(caps("overlay.system")).needsScreen)
+        assertFalse(PluginManifest(caps("overlay.system").put("headless", true)).needsScreen)
         assertFalse(PluginManifest(caps("entities", "ha")).needsScreen)
         assertFalse(PluginManifest(caps("overlay").put("headless", true)).needsScreen)
         assertTrue(PluginManifest(caps("overlay").put("headless", false)).needsScreen)

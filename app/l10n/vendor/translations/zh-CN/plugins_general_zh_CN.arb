@@ -40,5 +40,7 @@
   "pluginStorageClearMessage": "此操作会删除插件的文件。正在运行的插件会在没有这些文件的情况下重新启动。",
   "pluginStorageReadError": "无法读取存储。",
   "pluginStorageClearError": "无法清除文件。",
-  "pluginStorageNote": "插件在此 Kiosk 设备上下载或保存的文件。卸载插件时会将其删除。"
+  "pluginStorageNote": "插件在此 Kiosk 设备上下载或保存的文件。卸载插件时会将其删除。",
+  "pluginSystemOverlayHeld": "该插件可以在其他应用上层显示其悬浮层。",
+  "pluginSystemOverlayMissing": "没有此权限，该插件无法在其他应用上层显示其悬浮层。"
 }

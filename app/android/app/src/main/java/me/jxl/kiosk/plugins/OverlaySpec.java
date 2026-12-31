@@ -52,6 +52,7 @@ public final class OverlaySpec {
     private String layer = LAYER_DASHBOARD;
     private boolean touchable = true;
     private boolean opaque;
+    private boolean focusable;
 
     /** A wrapped overlay at one of the anchor constants. */
     public static OverlaySpec at(String anchor) { return new OverlaySpec().anchor(anchor); }
@@ -100,6 +101,11 @@ public final class OverlaySpec {
      * drawing the dashboard under it, as it does under its own opaque skins. Needs FILL sides and no insets. Off by default.
      */
     public OverlaySpec opaque(boolean opaque) { this.opaque = opaque; return this; }
+    /**
+     * For showSystemOverlay only. The overlay takes the keys, such as a remote's D-pad and Back, away from the app under it.
+     * closeOnBack works on a system overlay only with this on. Off by default.
+     */
+    public OverlaySpec focusable(boolean focusable) { this.focusable = focusable; return this; }
 
     public String anchor() { return anchor; }
     public int width() { return width; }
@@ -122,4 +128,5 @@ public final class OverlaySpec {
     public boolean onTop() { return LAYER_TOP.equals(layer); }
     public boolean touchable() { return touchable; }
     public boolean opaque() { return opaque; }
+    public boolean focusable() { return focusable; }
 }

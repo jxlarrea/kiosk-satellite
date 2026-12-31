@@ -40,5 +40,7 @@
   "pluginStorageClearMessage": "Esto elimina los archivos del plugin. Un plugin en ejecución se reinicia sin ellos.",
   "pluginStorageReadError": "No se pudo leer el almacenamiento.",
   "pluginStorageClearError": "No se pudieron borrar los archivos.",
-  "pluginStorageNote": "Archivos que el plugin descargó o guardó en este kiosko. Al desinstalar el plugin se eliminan."
+  "pluginStorageNote": "Archivos que el plugin descargó o guardó en este kiosko. Al desinstalar el plugin se eliminan.",
+  "pluginSystemOverlayHeld": "El plugin puede mostrar sus superposiciones sobre otras aplicaciones.",
+  "pluginSystemOverlayMissing": "Sin este permiso, el plugin no puede mostrar sus superposiciones sobre otras aplicaciones."
 }

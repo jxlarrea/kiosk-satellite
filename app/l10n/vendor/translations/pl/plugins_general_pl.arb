@@ -40,5 +40,7 @@
   "pluginStorageClearMessage": "Spowoduje to usunięcie plików wtyczki. Uruchomiona wtyczka uruchomi się ponownie bez nich.",
   "pluginStorageReadError": "Nie udało się odczytać pamięci.",
   "pluginStorageClearError": "Nie udało się wyczyścić plików.",
-  "pluginStorageNote": "Pliki, które wtyczka pobrała lub zapisała na tym kiosku. Odinstalowanie wtyczki je usuwa."
+  "pluginStorageNote": "Pliki, które wtyczka pobrała lub zapisała na tym kiosku. Odinstalowanie wtyczki je usuwa.",
+  "pluginSystemOverlayHeld": "Wtyczka może wyświetlać swoje nakładki nad innymi aplikacjami.",
+  "pluginSystemOverlayMissing": "Bez tego wtyczka nie może wyświetlać swoich nakładek nad innymi aplikacjami."
 }

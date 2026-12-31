@@ -40,5 +40,7 @@
   "pluginStorageClearMessage": "Thao tác này sẽ xóa các tập tin của plugin. Plugin đang chạy sẽ khởi động lại mà không có các tập tin đó.",
   "pluginStorageReadError": "Không thể đọc bộ nhớ.",
   "pluginStorageClearError": "Không thể xóa tập tin.",
-  "pluginStorageNote": "Các tập tin mà plugin đã tải xuống hoặc lưu trên kiosk này. Gỡ cài đặt plugin sẽ xóa chúng."
+  "pluginStorageNote": "Các tập tin mà plugin đã tải xuống hoặc lưu trên kiosk này. Gỡ cài đặt plugin sẽ xóa chúng.",
+  "pluginSystemOverlayHeld": "Plugin có thể hiển thị lớp phủ của nó trên các ứng dụng khác.",
+  "pluginSystemOverlayMissing": "Nếu không có quyền này, plugin không thể hiển thị lớp phủ của nó trên các ứng dụng khác."
 }

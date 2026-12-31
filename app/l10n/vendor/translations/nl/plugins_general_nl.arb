@@ -40,5 +40,7 @@
   "pluginStorageClearMessage": "Hiermee worden de bestanden van de plug-in verwijderd. Een actieve plug-in start opnieuw zonder deze bestanden.",
   "pluginStorageReadError": "De opslag kon niet worden uitgelezen.",
   "pluginStorageClearError": "De bestanden konden niet worden gewist.",
-  "pluginStorageNote": "Bestanden die de plug-in op deze kiosk heeft gedownload of opgeslagen. Ze worden verwijderd als je de plug-in verwijdert."
+  "pluginStorageNote": "Bestanden die de plug-in op deze kiosk heeft gedownload of opgeslagen. Ze worden verwijderd als je de plug-in verwijdert.",
+  "pluginSystemOverlayHeld": "De plugin kan zijn overlays over andere apps weergeven.",
+  "pluginSystemOverlayMissing": "Zonder deze toestemming kan de plugin zijn overlays niet over andere apps weergeven."
 }
