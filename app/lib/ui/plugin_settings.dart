@@ -1010,9 +1010,9 @@ class _PluginDetailPanelState extends State<PluginDetailPanel> {
 
   Future<void> _run(String method, Map<String, Object?> args) async {
     if (_busy) return;
-    setState(() {
-      _busy = true;
-    });
+    _busy = true;
+    // A slider can still have a step to save after its page closes.
+    if (mounted) setState(() {});
     try {
       await widget.plugins.update(method, args);
     } catch (error) {
@@ -1025,7 +1025,8 @@ class _PluginDetailPanelState extends State<PluginDetailPanel> {
         );
       }
     } finally {
-      if (mounted) setState(() => _busy = false);
+      _busy = false;
+      if (mounted) setState(() {});
     }
   }
 
@@ -1247,6 +1248,16 @@ class _PluginSettingsState extends State<_PluginSettings> {
   late Map<String, Object?> _values;
   bool _saving = false;
   bool get _busy => widget.busy || _saving;
+
+  /// The number slider whose value is being saved. It stays enabled, since a
+  /// disabled slider drops the keyboard focus after every step.
+  String? _savingSlider;
+
+  /// The value [_savingSlider] was moved to while its save was running.
+  num? _nextSliderValue;
+
+  /// Slider positions that are not saved yet, by setting key.
+  final _moved = <String, num>{};
   late final _prompts = PluginSetupPrompts(
     widget.plugins,
     '${widget.plugin['id']}',
@@ -1277,9 +1288,10 @@ class _PluginSettingsState extends State<_PluginSettings> {
     }
   }
 
-  void _reset() => _values = Map<String, Object?>.from(
-    widget.plugin['values'] as Map? ?? const {},
-  );
+  void _reset() => _values = {
+    ...Map<String, Object?>.from(widget.plugin['values'] as Map? ?? const {}),
+    ..._moved,
+  };
   String _actionSummary(String command) {
     final options = (widget.plugin['actionOptions'] as Map?)?[command] as Map?;
     return [
@@ -1292,10 +1304,30 @@ class _PluginSettingsState extends State<_PluginSettings> {
 
   Future<void> _saveValue(String key, Object? value) async {
     if (_busy) return;
-    setState(() {
-      _saving = true;
-      _values[key] = value;
-    });
+    await _save(key, value);
+  }
+
+  /// Saves the value a slider was moved to. Steps made while a save runs go
+  /// out as one save once it ends, even if the page closed meanwhile.
+  Future<void> _saveSlider(String key, num value) async {
+    if (_savingSlider == key) {
+      _nextSliderValue = value;
+      return;
+    }
+    if (_busy) return;
+    _savingSlider = key;
+    for (num? next = value; next != null; next = _nextSliderValue) {
+      _nextSliderValue = null;
+      await _save(key, next);
+    }
+    _savingSlider = null;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _save(String key, Object? value) async {
+    _saving = true;
+    _values[key] = value;
+    if (mounted) setState(() {});
     try {
       // Only this setting, so a value the plugin saved meanwhile stays.
       await widget.run('configure', {
@@ -1304,12 +1336,10 @@ class _PluginSettingsState extends State<_PluginSettings> {
         'patch': true,
       });
     } finally {
-      if (mounted) {
-        setState(() {
-          _saving = false;
-          _reset();
-        });
-      }
+      _saving = false;
+      // A slider moved on since then keeps its new position.
+      _moved.removeWhere((k, v) => k != _savingSlider || v == value);
+      if (mounted) setState(_reset);
     }
   }
 
@@ -1722,6 +1752,7 @@ class _PluginSettingsState extends State<_PluginSettings> {
         final min = (raw['min'] as num).toDouble();
         final max = (raw['max'] as num).toDouble();
         final step = (raw['step'] as num? ?? 1).toDouble();
+        final enabled = !_busy || _savingSlider == key;
         return SizedBox(
           width: 260,
           child: Row(
@@ -1733,17 +1764,17 @@ class _PluginSettingsState extends State<_PluginSettings> {
                   max: max,
                   divisions: ((max - min) / step).round(),
                   label: '$value ${raw['unit'] ?? ''}',
-                  onChangeEnd: _busy
-                      ? null
-                      : (_) => _saveValue(key, _values[key] ?? value),
-                  onChanged: _busy
-                      ? null
-                      : (v) => setState(
-                          () => _values[key] = double.parse(
+                  onChangeEnd: enabled
+                      ? (_) => _saveSlider(key, _values[key] as num? ?? value)
+                      : null,
+                  onChanged: enabled
+                      ? (v) => setState(
+                          () => _values[key] = _moved[key] = double.parse(
                             (min + ((v - min) / step).round() * step)
                                 .toStringAsFixed(6),
                           ),
-                        ),
+                        )
+                      : null,
                 ),
               ),
               Text('$value ${raw['unit'] ?? ''}'.trim()),

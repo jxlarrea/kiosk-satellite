@@ -701,7 +701,21 @@ function settingRow(plugin, setting, value, save) {
     const control = element('div', undefined, 'plugin-range');
     const output = element('span', `${input.value} ${setting.unit || ''}`.trim(), 'desc');
     input.oninput = () => { output.textContent = `${input.value} ${setting.unit || ''}`.trim(); };
-    input.onchange = () => save(setting.key, Number(input.value), input);
+    // The keyboard changes the value on every step. The slider stays enabled
+    // while it saves, and the steps made meanwhile go out as one save.
+    let saved = input.value, next = null, saving = false;
+    input.onchange = async () => {
+      next = input.value;
+      if (saving) return;
+      saving = true;
+      let sent;
+      while (next !== null) {
+        sent = next; next = null;
+        await save(setting.key, Number(sent), input, () => { saved = sent; });
+      }
+      saving = false;
+      if (saved !== sent) { input.value = saved; input.oninput(); }
+    };
     control.append(input, output); settingRow.append(control);
   } else if (setting.type === 'entity') {
     // The entity picker, narrowed to the plugin's domain when it
@@ -991,7 +1005,9 @@ function render(root, state) {
     root.setAttribute('aria-busy', 'true');
     // Settings buttons stay pressable: a press right after a text edit
     // lands while that edit saves, and the button waits for it.
-    root.querySelectorAll(LOCKED).forEach((el) => { el.disabled = true; });
+    // A slider stays enabled during its own save, since disabling it drops
+    // the keyboard focus after every step.
+    root.querySelectorAll(LOCKED).forEach((el) => { el.disabled = el !== trigger || el.type !== 'range'; });
     trigger.classList.add('plugin-busy');
     try { await action(); }
     catch (failure) { showToast({ title: pluginText('Plugin Manager'), message: pluginError(failure.message), kind: 'error' }); }
@@ -1138,7 +1154,8 @@ function render(root, state) {
     page.pluginGroupCards = new Map();
     // Only the changed setting, so a value the plugin saved meanwhile
     // stays. The page then follows the saved values in place. A row
-    // whose save failed goes back to the saved value.
+    // whose save failed goes back to the saved value. A slider does that
+    // itself, since drawing its row again drops the focus.
     page.pluginSave = (key, value, trigger, saved) => run(async () => {
       let failed = true;
       try {
@@ -1152,7 +1169,8 @@ function render(root, state) {
         if (row && type !== 'list' && type !== 'secret') row.pluginValue = JSON.stringify(value);
       } finally {
         const next = await command('getPluginState');
-        if (!patchPlugins(root, next, failed ? { id: plugin.id, key } : null)) render(root, next);
+        const redraw = failed && trigger.type !== 'range';
+        if (!patchPlugins(root, next, redraw ? { id: plugin.id, key } : null)) render(root, next);
       }
     }, trigger);
     reconcilePluginPage(page, plugin);

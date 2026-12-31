@@ -68,6 +68,13 @@ class _ZipPicker extends FilePicker {
   }
 }
 
+/// Whether the keyboard focus is on the page's slider.
+bool _sliderFocused(WidgetTester tester) {
+  final focused = FocusManager.instance.primaryFocus?.context;
+  return focused != null &&
+      focused.findAncestorWidgetOfExactType<Slider>() != null;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   FilePicker.platform = _ZipPicker();
@@ -4287,6 +4294,139 @@ void main() {
     expect(find.text('Delete'), findsOneWidget);
     expect(find.text('Duplicate'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+  group('a number slider moved with the keyboard', () {
+    late List<Completer<void>> saves;
+    late List<Object?> saved;
+
+    // Holds every save until the test completes it.
+    Future<void> pumpSlider(WidgetTester tester) async {
+      saves = [];
+      saved = [];
+      installed[0]['settings'] = [
+        {
+          'key': 'volume',
+          'title': 'Volume',
+          'type': 'number',
+          'min': 0,
+          'max': 100,
+          'step': 1,
+          'default': 50,
+        },
+      ];
+      installed[0]['values'] = {'volume': 50};
+      messenger.setMockMethodCallHandler(PluginManager.channel, (call) async {
+        if (call.method == 'configure') {
+          final values = (call.arguments as Map)['values'] as Map;
+          saved.add(values['volume']);
+          final save = Completer<void>();
+          saves.add(save);
+          await save.future;
+          installed[0]['values'] = {...values};
+        }
+        if (call.method == 'list' || call.method == 'configure') {
+          return [
+            for (final plugin in installed) {...plugin},
+          ];
+        }
+        return null;
+      });
+      await plugins.refresh();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: PluginDetailPanel(plugins: plugins, id: 'hello-world'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 20 && !_sliderFocused(tester); i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      expect(_sliderFocused(tester), isTrue);
+    }
+
+    double shown(WidgetTester tester) =>
+        tester.widget<Slider>(find.byType(Slider)).value;
+
+    Future<void> right(WidgetTester tester) async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('keeps its focus and saves the steps made during a save', (
+      tester,
+    ) async {
+      await pumpSlider(tester);
+      for (final value in [51, 52, 53]) {
+        await right(tester);
+        expect(shown(tester), value);
+        expect(_sliderFocused(tester), isTrue);
+      }
+      expect(saved, [51]);
+      // The answer to the first save does not move the slider back.
+      saves[0].complete();
+      await tester.pumpAndSettle();
+      expect(shown(tester), 53);
+      expect(saved, [51, 53]);
+      saves[1].complete();
+      await tester.pumpAndSettle();
+      expect(shown(tester), 53);
+      expect(saved, [51, 53]);
+      await right(tester);
+      expect(saved, [51, 53, 54]);
+      saves[2].complete();
+      await tester.pumpAndSettle();
+      expect(_sliderFocused(tester), isTrue);
+    });
+
+    testWidgets('goes back to the saved value when a save fails', (
+      tester,
+    ) async {
+      await pumpSlider(tester);
+      await right(tester);
+      saves[0].completeError(PlatformException(code: 'failed'));
+      await tester.pumpAndSettle();
+      expect(shown(tester), 50);
+      expect(_sliderFocused(tester), isTrue);
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('saves the last step after its page closes', (tester) async {
+      await pumpSlider(tester);
+      await right(tester);
+      await right(tester);
+      await tester.pumpWidget(const SizedBox());
+      saves[0].complete();
+      await tester.pumpAndSettle();
+      expect(saved, [51, 52]);
+      saves[1].complete();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('keeps a drag that is under way when a save ends', (
+      tester,
+    ) async {
+      await pumpSlider(tester);
+      await right(tester);
+      tester.widget<Slider>(find.byType(Slider)).onChanged!(70);
+      await tester.pump();
+      saves[0].complete();
+      await tester.pumpAndSettle();
+      expect(shown(tester), 70);
+      expect(saved, [51]);
+      tester.widget<Slider>(find.byType(Slider)).onChangeEnd!(70);
+      await tester.pumpAndSettle();
+      expect(saved, [51, 70]);
+      saves[1].complete();
+      await tester.pumpAndSettle();
+      expect(shown(tester), 70);
+    });
   });
   testWidgets('SDK 1 controls retain edits during runtime status updates', (
     tester,
