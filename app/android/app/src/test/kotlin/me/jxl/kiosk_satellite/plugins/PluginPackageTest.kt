@@ -437,6 +437,10 @@ class PluginPackageTest {
         rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "select"))))) }
         rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "text").put("min", 1))))) }
         rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "switch").put("default", "yes"))))) }
+        // A setting names the group it is in, by its title.
+        PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "text").put("group", "Data source"), setting("b", "text")))))
+        for (bad in listOf<Any>("", " ", "x".repeat(41), 3, JSONObject()))
+            rejects { PluginManifest(carded(org.json.JSONArray().put(card("fan", setting("a", "text").put("group", bad))))) }
         // A list setting keeps rows on the card, with the fields of a plugin's own list setting.
         fun doors() = setting("doors", "list").put("addTitle", "Add door").put("maxItems", 24)
             .put("row", JSONObject().put("title", "label").put("subtitle", org.json.JSONArray(listOf("contact", "lock"))))

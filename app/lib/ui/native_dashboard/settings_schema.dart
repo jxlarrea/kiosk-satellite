@@ -4174,12 +4174,16 @@ List<SettingGroup> cardSettings(
     manager: manager,
   );
 
-  // A plugin card's own settings, each under its key on the card.
+  // A plugin card's own settings, each under its key on the card, in the
+  // groups its manifest names. The groups come in the order their first
+  // settings do, and a setting without one is in the card's own.
   final plugin = isPluginCardType(type) ? dashboardPluginCards[type] : null;
-  final pluginRows = [
-    for (final setting in plugin?.settings ?? const <PluginCardSetting>[])
+  final pluginGroups = <String, List<SettingRow>>{};
+  for (final setting in plugin?.settings ?? const <PluginCardSetting>[]) {
+    (pluginGroups[setting.group ?? plugin!.name] ??= []).add(
       _pluginRow(setting, card, entityNames),
-  ];
+    );
+  }
   final hasActions =
       isPluginCardType(type) ||
       const {
@@ -4326,7 +4330,12 @@ List<SettingGroup> cardSettings(
           apply: (v) => set('tab_icon', v),
         ),
       ]),
-    if (pluginRows.isNotEmpty) SettingGroup('plugin', plugin!.name, pluginRows),
+    for (final MapEntry(key: title, value: rows) in pluginGroups.entries)
+      SettingGroup(
+        title == plugin!.name ? 'plugin' : 'plugin:$title',
+        title,
+        rows,
+      ),
     if (type == 'navigation')
       SettingGroup('buttons', l.nativeDashboardsCoverButtons, [
         navigationButtonsRow(context, card, views),

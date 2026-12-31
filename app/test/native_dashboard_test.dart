@@ -12526,6 +12526,83 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a plugin card groups its settings', (tester) async {
+      Map<String, Object?> setting(String key, [Object? group]) => {
+        'key': key,
+        'type': 'text',
+        'name': key,
+        'group': ?group,
+      };
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      addTearDown(() => dashboardPluginCards.replaceAll(const {}));
+      List<(String, String, List<String>)> groupsOf(
+        List<Map<String, Object?>> settings,
+      ) {
+        final card = PluginCard.fromManifest('charts', {
+          'key': 'series',
+          'name': 'Series',
+          'settings': settings,
+        }, const {})!;
+        dashboardPluginCards.replaceAll({card.type: card});
+        return [
+          for (final g in cardSettings(
+            context,
+            newCard(card.type),
+            h24: false,
+            manager: manager,
+          ))
+            if (g.key.startsWith('plugin'))
+              (g.key, g.title, [for (final r in g.rows) r.id]),
+        ];
+      }
+
+      String shown(List<(String, String, List<String>)> groups) =>
+          groups.map((g) => '${g.$1}|${g.$2}|${g.$3.join(',')}').join('\n');
+
+      // In the order their first settings come, with a group's settings
+      // together wherever they are and the rest under the card's name.
+      expect(
+        shown(
+          groupsOf([
+            setting('entity', 'Data source'),
+            setting('color', 'Chart style'),
+            setting('note'),
+            setting('attribute', ' Data source '),
+            setting('caption', 'Series'),
+          ]),
+        ),
+        'plugin:Data source|Data source|entity,attribute\n'
+        'plugin:Chart style|Chart style|color\n'
+        'plugin|Series|note,caption',
+      );
+      // One without groups is as it was.
+      expect(
+        shown(groupsOf([setting('entity'), setting('color', '')])),
+        'plugin|Series|entity,color',
+      );
+      expect(shown(groupsOf([])), '');
+      // A setting stores its value on the card alone, not its group.
+      groupsOf([setting('color', 'Chart style')]);
+      final card = newCard('plugin:charts/series');
+      final row = cardSettings(
+        context,
+        card,
+        h24: false,
+        manager: manager,
+      ).firstWhere((g) => g.title == 'Chart style').rows.single;
+      expect(row.apply!('red'), {...card, 'color': 'red'});
+    });
+
     testWidgets('a plugin card is picked, set and drawn from its template', (
       tester,
     ) async {

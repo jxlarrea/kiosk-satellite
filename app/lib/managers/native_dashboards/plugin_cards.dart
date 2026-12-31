@@ -15,6 +15,7 @@ class PluginCardSetting {
     required this.key,
     required this.type,
     required this.name,
+    this.group,
     this.defaultValue,
     this.placeholder,
     this.options = const [],
@@ -31,6 +32,10 @@ class PluginCardSetting {
   /// `icon`, `template` or `list`.
   final String type;
   final String name;
+
+  /// The title of the group of the card's settings it is in, or null for
+  /// the one named after the card.
+  final String? group;
   final Object? defaultValue;
   final String? placeholder;
 
@@ -77,6 +82,10 @@ class PluginCardSetting {
       key: key,
       type: type,
       name: name,
+      group: switch (json['group']) {
+        final String g when g.trim().isNotEmpty => g.trim(),
+        _ => null,
+      },
       defaultValue: json['default'],
       placeholder: json['placeholder'] as String?,
       options: [

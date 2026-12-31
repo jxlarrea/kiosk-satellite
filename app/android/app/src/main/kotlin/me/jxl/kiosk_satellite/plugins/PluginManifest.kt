@@ -583,6 +583,8 @@ class PluginManifest(val json: JSONObject) {
             val type = text(row, "type", 16)
             require(type in CARD_SETTING_TYPES) { "Unsupported dashboard card setting type" }
             text(row, "name", 40)
+            // The title of the group of the card's settings it is in. Without one it is in the card's own.
+            if (row.has("group")) text(row, "group", 40)
             if (row.has("placeholder")) text(row, "placeholder", 120)
             // A list of rows, each with the fields of a plugin's own list setting, kept on the card. Its rows
             // are edited where the card is, so they take no action, no choices from code and no list inside.
@@ -836,7 +838,7 @@ class PluginManifest(val json: JSONObject) {
         private val CARD_KEYS = setOf("key", "name", "description", "icon", "group", "template", "size", "settings", "popup")
         /** What only a card's list setting takes, as a plugin's own list setting does. */
         private val CARD_LIST_KEYS = setOf("fields", "row", "addTitle", "maxItems", "minItems", "duplicate")
-        private val CARD_SETTING_KEYS = setOf("key", "type", "name", "default", "placeholder", "options", "domains", "min", "max", "step") + CARD_LIST_KEYS
+        private val CARD_SETTING_KEYS = setOf("key", "type", "name", "group", "default", "placeholder", "options", "domains", "min", "max", "step") + CARD_LIST_KEYS
         private val CARD_SETTING_TYPES = setOf("text", "number", "switch", "entity", "entities", "select", "color", "icon", "template", "list")
         /** Card fields the dashboard itself stores, which a plugin card's settings cannot take over. */
         private val CARD_RESERVED_KEYS = setOf("type", "grid_options", "visibility", "tap_action", "hold_action", "double_tap_action", "view_layout", "layout_options", "background_color")
