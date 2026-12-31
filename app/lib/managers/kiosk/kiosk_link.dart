@@ -175,6 +175,21 @@ Map<String, Object?>? kioskLinkAction(String url) {
   return null;
 }
 
+/// What `ks://dashboard/<path>#<popup>` names, such as `weather#forecast`:
+/// a popup of any native dashboard, opened over the one on screen. Null for
+/// every other link. Only a native dashboard's Navigate action takes it, so
+/// it is apart from [kioskLinkAction], whose links also serve as start URLs,
+/// Compass views and gestures.
+String? popupLinkTarget(String url) {
+  final match = RegExp(
+    r'^ks:(?://)?dashboard/([^#]*)#(.*)$',
+    caseSensitive: false,
+  ).firstMatch(url.trim());
+  if (match == null) return null;
+  final path = match[1]!.replaceFirst(RegExp(r'/+$'), '');
+  return '$path#${match[2]}';
+}
+
 String? _decode(String segment) {
   try {
     return Uri.decodeComponent(segment);

@@ -43,6 +43,7 @@ A `ks://` link runs the same action a [gesture](gestures.md) can, with the same 
 | `ks://music-library` | Opens the [Music Library](music-library.md). It does nothing until a source is set up. |
 | `ks://dashboard/<path>` | Opens that [native dashboard](native-dashboards.md). **Copy link** in the dashboard's menu copies it. |
 | `ks://dashboard/<path>/<view>` | Opens that native dashboard on that view. |
+| `ks://dashboard/<path>#<popup>` | Opens that native dashboard's [popup](native-dashboards.md#popups) over the dashboard on screen. Works only in the **Navigate** action of a native dashboard's card. |
 | `ks://voice` | Starts a voice command, as if the wake word fired. Requires [Voice Satellite](voice-satellite.md) to be on. |
 | `ks://voice/stop` | Dismisses a ringing timer, or ends the voice command in progress. |
 | `ks://voice/mute` | Mutes the wake word, or unmutes it when it is muted. The same mute as the Voice Satellite **Mute** switch in Home Assistant. |

@@ -1131,7 +1131,9 @@ class _KioskScreenState extends State<KioskScreen>
       showToast(
         context,
         source: 'gestures',
-        title: gestureText(context, gestureActionKindTitle(e.action)),
+        title: e.action['type'] == 'native_dashboard'
+            ? l10n(context).compassKindNativeDashboard
+            : gestureText(context, gestureActionKindTitle(e.action)),
         message: e.ok || error == null || error.isEmpty
             ? outcome
             : '$outcome: $error',

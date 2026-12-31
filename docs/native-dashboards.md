@@ -732,6 +732,7 @@ Both are as tall as their tallest card, so they keep their size from page to pag
 A **Popup** holds cards that show in a sheet over the dashboard. It takes no room in its section: the editor shows it as a row with its link and how many cards it holds.
 
 - Give it a **Name** and a **Link**, such as `#kitchen`. Any tap action set to **Navigate** opens it: pick the popup in **Go to**, or type its link. A Pill card of the **Name** type makes a good button for it.
+- To open a popup from another dashboard, set **Go to** to **Link** and type the dashboard's link followed by the popup's, such as `ks://dashboard/weather#forecast`. The popup opens over the dashboard on screen with its own look, so one popup can serve all your dashboards. If the link names a dashboard or popup that does not exist, a message on the screen says so.
 - Its **Cards** list adds, orders and removes its cards, which lay out on the same 12 column grid as a section. A popup holds any card except another popup, a stack of several included.
 - An **Entity** and an **Icon** put that entity's state in the popup's header, and a tap on the icon toggles it.
 - **Close after** closes the popup on its own after that many seconds with no touch.

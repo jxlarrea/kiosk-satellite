@@ -762,9 +762,14 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   }
 
   /// The dashboard and the view the open popup was named with, for one
-  /// that [openPopupLink] opened. Null for a popup a tap opened, which
-  /// belongs to the view under it.
+  /// that [openPopupLink] opened. Null for a popup of the dashboard on
+  /// screen.
   ({NativeDashboard dashboard, DashboardView view})? _popupHost;
+
+  /// Whether the open popup belongs to the view under it and closes with
+  /// it: one a tap opened, from whichever dashboard. One that Home
+  /// Assistant or the remote API opened belongs to none.
+  bool _popupOfView = true;
 
   /// The dashboard the open popup takes its skin, its look and its links
   /// from: the one it was named with, else the one on screen.
@@ -788,8 +793,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// Opens the popup [link] names, a dashboard's path and the popup's own
   /// link such as `home#entrance`, over whatever is on screen: the
   /// dashboard on screen stays as it is, and so does the popup when the
-  /// view under it changes. Answers why it did not open, or null.
-  String? openPopupLink(String link) {
+  /// view under it changes, unless a tap on that view opened it
+  /// ([tapped]). Answers why it did not open, or null.
+  String? openPopupLink(String link, {bool tapped = false}) {
     final cut = link.indexOf('#');
     final path = cut < 0 ? '' : link.substring(0, cut).trim().toLowerCase();
     final want = cut < 0 ? '' : link.substring(cut + 1).trim();
@@ -814,6 +820,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       answerConfirmation(false);
     }
     _popupHost = (dashboard: d, view: found.view);
+    _popupOfView = tapped;
     popup.value = found.card;
     popupAsked.value++;
     onActivity?.call('native_dashboard_popup');
@@ -823,9 +830,9 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   void closePopup() => popup.value = null;
 
   /// Closes the popup that belongs to the view on screen, as that view
-  /// goes. One [openPopupLink] opened belongs to none and stays.
+  /// goes. One that belongs to none stays.
   void _closeViewPopup() {
-    if (_popupHost == null) closePopup();
+    if (_popupOfView) closePopup();
   }
 
   /// The kiosk's own pages, which show under a popup: one opened from a
@@ -1044,6 +1051,35 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// the container to GesturesManager.runGestureAction.
   Future<CommandResult> Function(Map<String, Object?> action)? runKioskAction;
 
+  /// Whether the active user's role may open the native dashboard at a
+  /// path from a card. Set by the container; null allows them all.
+  bool Function(String path)? allowsDashboard;
+
+  /// Whether a card may take the active user to the dashboard at [path].
+  /// The dashboard on screen is always allowed. A refusal is said on
+  /// screen.
+  bool _mayOpen(String path) {
+    if (path == _onScreen?.dashboard.path ||
+        (allowsDashboard?.call(path) ?? true)) {
+      return true;
+    }
+    _linkFailed(path, 'Not allowed for the active role');
+    return false;
+  }
+
+  /// Says on screen why a card's link to [target], a dashboard or a popup
+  /// of one, did not open.
+  void _linkFailed(String target, String error) {
+    log.warn(name, 'Link to $target did not open: $error');
+    bus.publish(
+      GestureActionCompleted(
+        action: {'type': 'native_dashboard', 'path': target},
+        ok: false,
+        error: error,
+      ),
+    );
+  }
+
   /// The kiosk's player, for the Mini media player card. Set by the
   /// container.
   DashboardMedia? media;
@@ -1179,6 +1215,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     popup.addListener(() {
       if (popup.value != null) return;
       _popupHost = null;
+      _popupOfView = true;
       refuse();
     });
     _followIdleReturn();
@@ -3765,8 +3802,18 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           openPopup(path);
           return true;
         }
+        // A dashboard's link with `#` and a name opens that dashboard's
+        // popup over this one.
+        if (popupLinkTarget(path) case final target?) {
+          final host = target.split('#').first.trim().toLowerCase();
+          if (!_mayOpen(host)) return true;
+          final wrong = openPopupLink(target, tapped: true);
+          if (wrong != null) _linkFailed(target, wrong);
+          return true;
+        }
         final link = kioskLinkAction(path);
         if (link != null && link['type'] == 'native_dashboard') {
+          if (!_mayOpen('${link['path']}')) return true;
           if (_popupHost != null) closePopup();
           open('${link['path']}', view: link['view'] as String?);
         } else if (link != null && link['type'] == 'plugin_action') {
@@ -3777,6 +3824,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
           // A bare view path of the dashboard on screen, or of the one an
           // open popup was named with.
           if (_popupHost case final host?) {
+            if (!_mayOpen(host.dashboard.path)) return true;
             closePopup();
             if (host.dashboard.id != _onScreen?.dashboard.id) {
               open(host.dashboard.path, view: path);

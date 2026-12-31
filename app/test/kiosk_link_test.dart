@@ -2,6 +2,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/kiosk/kiosk_link.dart';
 
 void main() {
+  group('popupLinkTarget', () {
+    test('names a popup and the dashboard that holds it', () {
+      expect(
+        popupLinkTarget('ks://dashboard/weather#forecast'),
+        'weather#forecast',
+      );
+      expect(popupLinkTarget(' KS:dashboard/weather/#Rain '), 'weather#Rain');
+      // Refused when it opens, with the reason.
+      expect(popupLinkTarget('ks://dashboard/weather#'), 'weather#');
+      expect(popupLinkTarget('ks://dashboard/a/b#c'), 'a/b#c');
+    });
+
+    test('leaves every other link alone', () {
+      for (final url in [
+        '#forecast',
+        'ks://dashboard/weather',
+        'ks://calendar#x',
+        'https://example.com/dashboard/weather#forecast',
+      ]) {
+        expect(popupLinkTarget(url), isNull, reason: url);
+      }
+    });
+
+    test('is no action of its own, so nothing else takes one', () {
+      expect(kioskLinkAction('ks://dashboard/weather#forecast'), isNull);
+    });
+  });
+
   group('kioskLinkAction', () {
     test('names the kiosk features a gesture can', () {
       expect(kioskLinkAction('ks://apps'), {'type': 'app_launcher'});

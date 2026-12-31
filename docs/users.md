@@ -60,7 +60,7 @@ Opening a non-admin role leads to a live auto-saving settings page grouped by fe
 | | **At a Glance actions** | Run tap actions on entities in the screensaver's [At a Glance](at-a-glance.md) row. With Face Recognition on, taps also run for any recognized user allowed on this kiosk whose role permits At a Glance actions. |
 | **Dashboards** | **Dashboards** | Navigate dashboards and toggle HA Kiosk Mode. |
 | | **Home Assistant Kiosk Mode** | 3-state override (**Use kiosk setting**, **Enabled** or **Disabled**) for **Home Assistant > Enable Home Assistant Kiosk Mode**. |
-| | **Access other dashboards** | Navigate to dashboards other than this user's personal dashboard. |
+| | **Access other dashboards** | Navigate to dashboards other than this user's personal dashboard, including from a link or a popup link on a native dashboard's card. |
 | **Media & Music** | **Media & Music** | Open [Now Playing](sendspin.md) and control media playback. |
 | | **Music Library** | Open the [Music Library](music-library.md) view. |
 | | **Change music source** | 3-state override for **Music Library > Show source selection**. |

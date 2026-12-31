@@ -513,6 +513,10 @@ class AppContainer {
             language: () => settings.get(uiLanguage),
           )
           ..runKioskAction = gestures.runGestureAction
+          ..allowsDashboard = ((path) => users.allowsNativeDashboardPath(
+            path,
+            effectiveStartUrl: effectiveRoleDashboardUrl,
+          ))
           ..media = kioskMedia
           ..timers = _KioskDashboardTimers(this)
           ..alarms = _KioskDashboardAlarms(this)
