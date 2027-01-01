@@ -8,6 +8,7 @@ import { watchUpdates } from './live.js';
 import { subpageEntry } from './tabs.js';
 import { localizationCredits, localizationLanguageNames } from './localization_credits.js';
 import { copyBox, hintRow, messageBox, modalShell, showToast } from './widgets.js';
+import { brightnessPercent } from './adaptive_curve.js';
 
 // The helper group belongs only on devices without native silent installation.
 export function renderUpdateHelper(root, initialStatus) {
@@ -410,7 +411,7 @@ export async function loadDeviceInfo() {
     [deviceText('Battery temperature'), info?.batteryTemp == null ? '-'
       : `${info.batteryTemp.toFixed(1)}°C`],
     [deviceText('Screen brightness'), info?.brightness == null ? '-'
-      : `${Math.round(info.brightness * 100)}% (${Math.round(info.brightness * 255)}/255)`],
+      : `${brightnessPercent(info.brightness)}% (${Math.round(info.brightness * 255)}/255)`],
     [deviceText('Screen status'), yn(screenOn)],
     // The logical size first, as native dashboards and their editor give
     // it, then the panel's pixels and scale.

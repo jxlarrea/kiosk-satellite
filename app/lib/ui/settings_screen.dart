@@ -52,6 +52,7 @@ import '../managers/music_library/music_library_manager.dart'
     show HideableSource;
 import '../managers/plugins/plugin_players.dart' show PluginPlayers;
 import '../managers/screen/adaptive_light_manager.dart' show followsLightEntity;
+import '../managers/screen/brightness_levels.dart';
 import '../managers/service/service_manager.dart'
     show
         allFilesAdbHint,
@@ -3522,7 +3523,7 @@ class _CategoryContentState extends State<_CategoryContent> {
           title: Text(defaultBrightness.localizedTitle(context)),
           subtitle: Text(screenAudioText(context, _adaptiveOwnsNote)),
           trailing: Text(
-            '${(container.settings.get(defaultBrightness) * 100).round()}%',
+            '${brightnessPercent(container.settings.get(defaultBrightness))}%',
           ),
         ),
       ),
@@ -5878,7 +5879,7 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
       parts.add(
         l10n(
           context,
-        ).screensaverBrightnessPercent('${(brightness * 100).round()}'),
+        ).screensaverBrightnessPercent('${brightnessPercent(brightness)}'),
       );
     }
     if (entry['motion'] is bool) {
@@ -6202,18 +6203,19 @@ class _ScheduleEditorState extends State<_ScheduleEditor> {
                           ),
                           Expanded(
                             child: Slider(
-                              value: level.clamp(0.0, 1.0),
-                              divisions: 100,
+                              value: brightnessStopFor(level).toDouble(),
+                              max: (brightnessStops.length - 1).toDouble(),
+                              divisions: brightnessStops.length - 1,
                               onChanged: (v) => setDialogState(
                                 () => entry['brightness'] =
-                                    (v * 100).round() / 100,
+                                    brightnessStops[v.round()],
                               ),
                             ),
                           ),
                           SizedBox(
                             width: 44,
                             child: Text(
-                              '${(level * 100).round()}%',
+                              '${brightnessPercent(level)}%',
                               textAlign: TextAlign.end,
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
@@ -12303,6 +12305,7 @@ class _SliderTileState extends State<_SliderTile> {
 
   String _label(num v) {
     final def = widget.def;
+    if (brightnessStopKeys.contains(def.key)) return '${brightnessPercent(v)}%';
     if (def.unit == '%') {
       // max <= 1 marks a 0..1 fraction stored, percentage shown.
       return '${(def.max! <= 1 ? v * 100 : v).round()}%';
@@ -12339,6 +12342,10 @@ class _SliderTileState extends State<_SliderTile> {
     final value =
         _drag ??
         (widget.container.settings.get(def) as num).toDouble().clamp(min, max);
+    // A screen brightness slider holds the index of its stop, so the ones
+    // below 1% take as much room as a whole percent.
+    final stops = brightnessStopKeys.contains(def.key) ? brightnessStops : null;
+    double level(double v) => stops == null ? v : stops[v.round()];
     return Column(
       children: [
         ListTile(
@@ -12352,15 +12359,19 @@ class _SliderTileState extends State<_SliderTile> {
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
           child: Slider(
-            value: value,
-            min: min,
-            max: max,
-            divisions: step != null ? ((max - min) / step).round() : null,
-            onChanged: (v) => setState(() => _drag = v),
+            value: stops == null ? value : brightnessStopFor(value).toDouble(),
+            min: stops == null ? min : 0,
+            max: stops == null ? max : (stops.length - 1).toDouble(),
+            divisions: stops != null
+                ? stops.length - 1
+                : step != null
+                ? ((max - min) / step).round()
+                : null,
+            onChanged: (v) => setState(() => _drag = level(v)),
             onChangeEnd: (v) async {
               _drag = null;
               // Trim float noise so a whole value stores as a whole value.
-              final parsed = num.parse(v.toStringAsFixed(4));
+              final parsed = num.parse(level(v).toStringAsFixed(4));
               // Enabling real screen-off gets a warning first: what a dark
               // panel does to Wi-Fi, the camera and the app itself is the
               // manufacturer's call, not the app's (issue #184 and kin),

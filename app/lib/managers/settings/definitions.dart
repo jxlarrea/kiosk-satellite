@@ -18,6 +18,7 @@ import '../music_library/music_pick.dart';
 import '../native_dashboards/dashboard_gradient.dart'
     show defaultGradient, isGradient;
 import '../navigation/compass_layout.dart';
+import '../screen/brightness_levels.dart' show brightnessPercent;
 import '../todo/todo_model.dart' show validateTodoSources;
 import '../users/user_model.dart'
     show
@@ -2011,7 +2012,7 @@ String? validateMinBelowMax(Object? value, Object? Function(String key) read) {
   final max = _asNum(read(adaptiveMaxBrightness.key));
   if (min == null || max == null || min < max) return null;
   return 'Minimum brightness must be below Maximum brightness '
-      '(${(max * 100).round()}%)';
+      '(${brightnessPercent(max)}%)';
 }
 
 String? validateMaxAboveMin(Object? value, Object? Function(String key) read) {
@@ -2019,7 +2020,7 @@ String? validateMaxAboveMin(Object? value, Object? Function(String key) read) {
   final min = _asNum(read(adaptiveMinBrightness.key));
   if (min == null || max == null || max > min) return null;
   return 'Maximum brightness must be above Minimum brightness '
-      '(${(min * 100).round()}%)';
+      '(${brightnessPercent(min)}%)';
 }
 
 num? _asNum(Object? value) =>

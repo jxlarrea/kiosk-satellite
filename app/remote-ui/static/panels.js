@@ -12,6 +12,7 @@ import { currentDashboardPath, dashboardField } from './dashboard_picker.js';
 import { dashboardError } from './native_dashboard_editor.js';
 import { PLAYER_ICONS, cachedList, fixedPlayerSpec, pickField, pickItem, playerSpec } from './entity_picker.js';
 import { messageBox, modalShell } from './widgets.js';
+import { BRIGHTNESS_STOPS, brightnessPercent } from './adaptive_curve.js';
 
 /* Overlay grant notice: mirror of the device's row directly under
    "Auto-reload on error", shown only while that switch is on and the
@@ -630,9 +631,9 @@ document.querySelector('.js-brightness-grant')
   .addEventListener('click', requestBrightnessGrant);
 
 $('#brightness').addEventListener('input', (e) =>
-  $('#brightnessValue').textContent = `${e.target.value}%`);
+  $('#brightnessValue').textContent = `${brightnessPercent(BRIGHTNESS_STOPS[+e.target.value])}%`);
 $('#brightness').addEventListener('change', (e) =>
-  cmd('setBrightness', { level: e.target.value / 100 }));
+  cmd('setBrightness', { level: BRIGHTNESS_STOPS[+e.target.value] }));
 /* The free Load URL box this replaced let an admin point a locked kiosk at
    any page on the internet; the dashboard picker over the instance's own
    views navigates without opening that door. The field shows the view on

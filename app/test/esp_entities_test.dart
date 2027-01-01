@@ -464,7 +464,7 @@ void main() {
       await surface.build();
       await attach();
       executed.clear();
-      for (final brightness in [0, 0.5, 42, 100]) {
+      for (final brightness in [0, 0.4, 0.5, 42, 100]) {
         pushed.clear();
         expect(
           await surface.handleService('set_screensaver_brightness', {
@@ -474,10 +474,7 @@ void main() {
         );
         await pumpEventQueue();
         expect(settings.get(defs.screensaverBrightnessLevel), brightness / 100);
-        expect(
-          pushed,
-          contains(('screensaver_brightness_level', brightness.round())),
-        );
+        expect(pushed, contains(('screensaver_brightness_level', brightness)));
       }
       expect(settings.get(defs.defaultBrightness), defaultLevel);
       expect(settings.get(defs.screensaverBrightnessEnabled), isFalse);

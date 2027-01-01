@@ -186,6 +186,30 @@ void main() {
     expect(writes, hasLength(1));
   });
 
+  // Issue #2274: with a fixed 3% step the panel stopped just under 3%.
+  test('a dark room reaches a Minimum brightness below 1%', () async {
+    await build({
+      ...on,
+      'ks.screen.adaptive_min_brightness': 0.004,
+    }, startLux: 500);
+    expect(panel, closeTo(0.8, 1e-9));
+    bus.publish(light(5.8));
+    await settle();
+    expect(panel, closeTo(0.03, 0.001));
+    bus.publish(light(5));
+    await settle();
+    expect(panel, closeTo(0.004, 1e-9));
+  });
+
+  test('a small step is written where the panel is nearly dark', () async {
+    await build({...on, 'ks.screen.adaptive_min_brightness': 0.004});
+    expect(panel, closeTo(0.004, 1e-9));
+    // 0.4% to about 1.2%: nothing at 80%, three times as bright here.
+    bus.publish(light(5.25));
+    await settle();
+    expect(panel, closeTo(0.0124, 0.001));
+  });
+
   test('the screensaver sets a ceiling and reads back what it set, in any '
       'light', () async {
     await build(on);

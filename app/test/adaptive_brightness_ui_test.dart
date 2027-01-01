@@ -189,6 +189,68 @@ void main() {
     expect(find.text('20%'), findsOneWidget);
   });
 
+  testWidgets('a point takes a brightness below 1% and keeps it', (
+    tester,
+  ) async {
+    final container = await open(tester, {
+      'ks.screen.adaptive_brightness': true,
+    });
+    await tab(tester, 'Screen & Audio');
+    await tab(tester, 'Adaptive brightness');
+    await tester.tap(find.text('5 lx'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(1), '0,4');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final s = container.settings;
+    expect(s.get(adaptiveMinBrightness), 0.004);
+    expect(find.text('0.4%'), findsOneWidget);
+    // Moving another point, or only the light level, leaves it alone.
+    await tester.tap(find.text('300 lx'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(1), '70');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(s.get(adaptiveMaxBrightness), 0.7);
+    expect(s.get(adaptiveMinBrightness), 0.004);
+    await tester.tap(find.text('5 lx'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, '0.4'), findsOneWidget);
+  });
+
+  testWidgets('a brightness slider has two stops below 1%', (tester) async {
+    final container = await open(tester, {
+      'ks.screen.default_brightness': 0.01,
+    });
+    await tab(tester, 'Screen & Audio');
+    Slider slider() => tester.widget<Slider>(
+      find
+          .descendant(
+            of: find
+                .ancestor(
+                  of: find.text('Default brightness'),
+                  matching: find.byType(Column),
+                )
+                .first,
+            matching: find.byType(Slider),
+          )
+          .first,
+    );
+    expect(slider().value, 3);
+    for (final (stop, level, label) in [
+      (1, 0.004, '0.4%'),
+      (2, 0.008, '0.8%'),
+      (0, 0, '0%'),
+      (102, 1, '100%'),
+    ]) {
+      slider().onChangeEnd!(stop.toDouble());
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(container.settings.get(defaultBrightness), level);
+      expect(slider().value, stop);
+      expect(find.text(label), findsWidgets);
+    }
+  });
+
   testWidgets('a typed value past a neighbor is refused in the dialog', (
     tester,
   ) async {

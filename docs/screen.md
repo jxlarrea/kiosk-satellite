@@ -15,7 +15,7 @@ Navigate to **Settings > Screen & Audio > Screen**.
 
 ## Default Brightness
 
-This option is disabled by default to prevent a default slider from overriding your device's built in brightness settings upon installation. When enabled, Kiosk Satellite applies the configured Default brightness value directly to the display panel whenever the app starts or when the slider is moved. Adjustments made via Home Assistant's Screen light entity or the remote admin slider update the display panel in real time.
+This option is disabled by default to prevent a default slider from overriding your device's built in brightness settings upon installation. When enabled, Kiosk Satellite applies the configured Default brightness value directly to the display panel whenever the app starts or when the slider is moved. The slider moves in 1% steps with two more below 1%, 0.4% and 0.8%, for a dark room. On most panels those are the two lowest levels above 0%. Adjustments made via Home Assistant's Screen light entity or the remote admin slider update the display panel in real time.
 
 Writing values directly to the system display requires the "Modify system settings" permission (an alert appears beneath the slider if this permission is missing). If this permission is not granted, brightness adjustments fall back to window level dimming, which darkens the app content but leaves the system brightness slider unchanged. Every direct system write automatically switches Android's brightness mode to manual, as system level adaptive brightness would otherwise override the set value over time.
 
@@ -48,7 +48,7 @@ The curve can also run the other way, for a screen that should glow in the dark 
 
 The light level runs on a log scale, because the eye judges light that way. Out of the box the four points sit on a straight line from 5 lx at 15% to 300 lx at 80%, so a typical living room in the evening (around 40 lx) gets roughly half of that range.
 
-Drag a point to move it, or tap it (or its values under the chart) to type an exact light level and brightness. A middle point stays between its neighbors: its light level between theirs and its brightness between theirs. Moving an end brightness takes the middle points with it, so they keep their place along the curve. The live reading is marked on the chart with the brightness it gives right now.
+Drag a point to move it, or tap it (or its values under the chart) to type an exact light level and brightness. Brightness is a whole percentage, or a decimal below 1% such as 0.4%. A middle point stays between its neighbors: its light level between theirs and its brightness between theirs. Moving an end brightness takes the middle points with it, so they keep their place along the curve. The live reading is marked on the chart with the brightness it gives right now.
 
 **Shape the curve against live sensor readings rather than an arbitrary scale.** Light sensors vary widely across hardware: an Echo Show 8 may report 50 lx under bright indoor lighting, whereas a tablet near a window can report thousands of lux. Watch the marker under your usual room conditions:
 * Put the last point slightly below the reading with all room lights on.

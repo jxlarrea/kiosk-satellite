@@ -1,5 +1,6 @@
 import { confirmRemoteProtocol } from './tls.js';
 import { brightnessCurveRow } from './brightness_curve.js';
+import { BRIGHTNESS_STOPS, BRIGHTNESS_STOP_KEYS, brightnessPercent, brightnessStopFor } from './adaptive_curve.js';
 import { volumeCurveRow } from './volume_curve.js';
 import { esphomeText, kioskText, launcherText, messageLanguage, voiceText } from './localization.js';
 import { intercomError, mediaText, cameraText, cameraError, deviceText, haText, screensaverText, screensaverError, t } from './localization.js';
@@ -1146,14 +1147,15 @@ export function settingRow(s) {
       brightLine.style.cssText = 'display:flex; align-items:center; gap:10px;';
       const rng = document.createElement('input');
       rng.type = 'range'; rng.className = 'range';
-      rng.min = '0'; rng.max = '100'; rng.step = '1';
-      rng.value = String(Math.round((hasLevel ? start.brightness : globalLevel) * 100));
+      rng.min = '0'; rng.max = String(BRIGHTNESS_STOPS.length - 1); rng.step = '1';
+      rng.value = String(brightnessStopFor(hasLevel ? start.brightness : globalLevel));
       rng.style.cssText = 'flex:1;';
       const pct = document.createElement('span');
       pct.className = 'device';
       pct.style.cssText = 'width:42px; text-align:right; flex-shrink:0;';
-      pct.textContent = rng.value + '%';
-      rng.addEventListener('input', () => { pct.textContent = rng.value + '%'; });
+      const rngText = () => `${brightnessPercent(BRIGHTNESS_STOPS[+rng.value])}%`;
+      pct.textContent = rngText();
+      rng.addEventListener('input', () => { pct.textContent = rngText(); });
       brightLine.append(rng, pct);
       brightWrap.append(brightTitle, brightLine);
       // Inline display, not the hidden attribute: .form-field's own
@@ -1299,7 +1301,7 @@ export function settingRow(s) {
           if (entry.mode === 'immich' && Array.isArray(immichAlbums)) {
             entry.immich_album = immichAlbums;
           }
-          if (brightOn.input.checked) entry.brightness = (+rng.value) / 100;
+          if (brightOn.input.checked) entry.brightness = BRIGHTNESS_STOPS[+rng.value];
           if (offOn.input.checked) entry.screen_off = +offRng.value;
           // The person field rides along unseen where the page is hidden,
           // so an entry's value from another device survives an edit here.
@@ -1325,7 +1327,7 @@ export function settingRow(s) {
         parts.push(immichAlbumText(valid));
       }
       if (typeof e.brightness === 'number') {
-        parts.push(t('screensaverBrightnessPercent', {percent: String(Math.round(e.brightness * 100))}));
+        parts.push(t('screensaverBrightnessPercent', {percent: String(brightnessPercent(e.brightness))}));
       }
       if (typeof e.motion === 'boolean') {
         parts.push(t(e.motion ? 'screensaverSummaryMotionOn' : 'screensaverSummaryMotionOff'));
@@ -2227,12 +2229,16 @@ export function settingRow(s) {
     // Camera auto-dismiss moves through stops, not seconds: every 30 s up to
     // 5 min, then every 5 min up to an hour. The slider holds the stop index
     // and a stored value between stops sits on the nearest one.
-    const stops = s.key === 'camera.auto_dismiss_seconds' ? CAMERA_DISMISS_STOPS : null;
+    // Screen brightness moves through stops too, for the two below 1%.
+    const brightness = BRIGHTNESS_STOP_KEYS.includes(s.key);
+    const stops = s.key === 'camera.auto_dismiss_seconds' ? CAMERA_DISMISS_STOPS
+      : brightness ? BRIGHTNESS_STOPS : null;
     const toSlider = (v) => stops
       ? stops.reduce((best, stop, i) => Math.abs(stop - v) < Math.abs(stops[best] - v) ? i : best, 0)
       : v;
     const fromSlider = (v) => stops ? stops[v] : v;
     const label = (v) => {
+      if (brightness) return `${brightnessPercent(stops[v])}%`;
       if (stops) {
         const seconds = stops[v];
         if (seconds <= 0) return t('cameraStreamsOff');

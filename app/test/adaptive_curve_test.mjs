@@ -12,8 +12,9 @@ vm.runInContext(source.replace(/^export /gm, ''), context);
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const {
   curvePoints, curveSettings, levelAt, positionFor, shareFor, curveDomain, clampPoint, snapLux,
-  withCurvePoint,
+  withCurvePoint, brightnessPercent, brightnessStopFor, roundBrightness, dragLevel,
 } = context;
+const stops = vm.runInContext('BRIGHTNESS_STOPS', context);
 
 const steep = [
   { lux: 5, level: 0.05 },
@@ -181,4 +182,29 @@ test('dragging an end past the other turns the curve over, middle points '
   // A middle point stays between its neighbors on the way down too.
   const mid = plain(clampPoint(turned, 1, { lux: turned[1].lux, level: 0.5 }, domain));
   assert.ok(Math.abs(mid.level - turned[2].level) < 1e-9);
+});
+
+// Issue #2274: brightness below 1%. test/brightness_levels_test.dart pins
+// the same values on the device.
+test('brightness below 1% keeps one decimal and has two slider stops', () => {
+  assert.equal(stops.length, 103);
+  assert.deepEqual(plain(stops.slice(0, 5)), [0, 0.004, 0.008, 0.01, 0.02]);
+  assert.equal(stops.at(-1), 1);
+  for (const [level, percent] of [[0, 0], [1 / 255, 0.4], [2 / 255, 0.8], [0.0099, 1],
+    [0.01, 1], [0.125, 13], [1, 100]]) {
+    assert.equal(brightnessPercent(level), percent, String(level));
+  }
+  for (const [level, stop] of [[0, 0], [1 / 255, 1], [2 / 255, 2], [3 / 255, 3], [0.5, 52], [1, 102]]) {
+    assert.equal(brightnessStopFor(level), stop, String(level));
+  }
+  assert.equal(roundBrightness(0.0042), 0.004);
+  assert.equal(roundBrightness(0.126), 0.13);
+});
+
+test('a point below 1% survives a drag along the light scale', () => {
+  assert.equal(dragLevel(0.0045, 0.004), 0.004);
+  assert.equal(dragLevel(0.034, 0.004), 0.03);
+  assert.equal(dragLevel(0.502, 0.5), 0.5);
+  const points = curvePoints({ ...defaults, min: 0.004 });
+  assert.equal(plain(curveSettings(points))['screen.adaptive_min_brightness'], 0.004);
 });

@@ -13,6 +13,7 @@ import {
 import { applyFullscreenView, applyQuickEvent, applyQuickState, loadScreenshot, quickStateOf } from './panels.js';
 import { loadVsPermissions } from './vs_native.js';
 import { modalShell, paintRange } from './widgets.js';
+import { BRIGHTNESS_STOPS, brightnessPercent, brightnessStopFor } from './adaptive_curve.js';
 
 /* ---- Live state (WebSocket) ---- */
 let reconnectTimer = null;
@@ -297,10 +298,10 @@ export function renderStats(o) {
 // so a screensaver dimming the screen to nothing left it sitting at full;
 // reporting a number nobody had measured.
 export function showBrightness(level) {
-  const pct = Math.round(level * 100);
-  $('#brightness').value = pct;
+  $('#brightness').max = BRIGHTNESS_STOPS.length - 1;
+  $('#brightness').value = brightnessStopFor(level);
   paintRange($('#brightness'));
-  $('#brightnessValue').textContent = `${pct}%`;
+  $('#brightnessValue').textContent = `${brightnessPercent(level)}%`;
 }
 
 document.addEventListener('ks-device-name', (e) => {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show max, min;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/gestures.dart'
@@ -22,6 +23,7 @@ import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
 import '../wake_word/background_listening.dart';
 import 'adaptive_brightness.dart';
+import 'brightness_levels.dart';
 import 'package:kiosk_satellite/core/lifecycle.dart';
 
 /// Brightness, keep-awake, and screen power.
@@ -639,8 +641,15 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
 
   /// An adaptive step smaller than this is not written: the eye does not
   /// see it, and every write is a settings round trip the framework has
-  /// opinions about.
+  /// opinions about. The eye judges brightness by ratio, so below 20% the
+  /// step shrinks with the level. At a fixed 3% the panel stopped just
+  /// over 3% in the dark and never reached a Minimum brightness of 0.4%
+  /// (issue #2274).
   static const _adaptiveStep = 0.03;
+  static const _adaptiveStepShare = 0.15;
+
+  static double _adaptiveStepAt(double from, double to) =>
+      min(_adaptiveStep, _adaptiveStepShare * max(from, to));
 
   /// How far the observer's value may sit from the last write and still be
   /// that write coming back (the panel scale quantizes, and a ROM may keep
@@ -962,7 +971,9 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
     if (ceiling == null) return;
     final target = (ceiling * _factor).clamp(0.0, 1.0);
     final last = _lastWritten;
-    if (!force && last != null && (target - last).abs() < _adaptiveStep) {
+    if (!force &&
+        last != null &&
+        (target - last).abs() < _adaptiveStepAt(last, target)) {
       return;
     }
     final lastAt = _lastWriteAt;
@@ -982,7 +993,7 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
         name,
         'adaptive brightness: ${lux == null ? '' : '${_formatLux(lux)} lx, '}'
         'factor ${_factor.toStringAsFixed(2)}, panel '
-        '${(target * 100).round()}% of ${(ceiling * 100).round()}%',
+        '${brightnessPercent(target)}% of ${brightnessPercent(ceiling)}%',
       );
       // The Panel brightness sensor hears every step; the light's level
       // is the setting and does not move.
@@ -1071,7 +1082,7 @@ class ScreenManager extends Manager with WidgetsBindingObserver {
       final message = _settings.validate(def, rounded);
       if (message != null) {
         _lastRefusal = message;
-        log.warn(name, 'brightness ${(rounded * 100).round()}%: $message');
+        log.warn(name, 'brightness ${brightnessPercent(rounded)}%: $message');
         // The mirrors go back to the level that stands.
         final panel = _lastWritten ?? await _readPanel() ?? _knobLevel;
         bus.publish(BrightnessChanged(level: _knobLevel, panel: panel));

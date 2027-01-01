@@ -13,6 +13,9 @@ class BrightnessScaleTest {
         assertEquals(255, scale.toRaw(1.0))
         assertEquals(128, scale.toRaw(0.5))
         assertEquals(0, scale.toRaw(0.0))
+        // The slider's two stops below 1% are the two raw values there.
+        assertEquals(1, scale.toRaw(0.004))
+        assertEquals(2, scale.toRaw(0.008))
         assertEquals(1.0, scale.toLevel(255))
         assertEquals(0.0, scale.toLevel(0))
     }

@@ -121,11 +121,10 @@ export function levelAt(points, lux) {
    Dark room end above the Bright room end is an inverted curve: Minimum
    and Maximum stay the lower and higher of the two. */
 export function curveSettings(p) {
-  const level = (v) => Math.round(v * 100) / 100;
   const lux = (v) => Math.round(v * 10) / 10;
   const share = (v) => Number(v.toFixed(6));
-  const darkLevel = level(p[0].level);
-  const brightLevel = level(p[3].level);
+  const darkLevel = roundBrightness(p[0].level);
+  const brightLevel = roundBrightness(p[3].level);
   const inverted = darkLevel > brightLevel;
   const dark = lux(p[0].lux);
   const bright = lux(p[3].lux);
@@ -172,6 +171,33 @@ export function snapLux(lux) {
 }
 
 export const snapLevel = (level) => Math.round(level * 100) / 100;
+
+/* A dragged brightness lands on a whole percent. A point typed below 1%
+   keeps its level until the drag leaves it, so moving it along the light
+   scale does not turn 0.4% into 0%. */
+export function dragLevel(level, from) {
+  return from > 0 && from < 0.01 && Math.abs(level - from) < 0.005 ? from : snapLevel(level);
+}
+
+/* Screen brightness below 1% (issue #2274), mirroring the device's
+   brightness_levels.dart: the levels a brightness slider moves through,
+   the settings that use them, the stop nearest a level, the percentage to
+   show and the level a typed one is stored as. */
+export const BRIGHTNESS_STOPS = [0, 0.004, 0.008,
+  ...Array.from({ length: 100 }, (_, i) => (i + 1) / 100)];
+export const BRIGHTNESS_STOP_KEYS = ['screen.default_brightness',
+  'screensaver.brightness_level', 'screensaver.dim_level'];
+export function brightnessStopFor(level) {
+  return BRIGHTNESS_STOPS.reduce((best, stop, i) => (
+    Math.abs(stop - level) < Math.abs(BRIGHTNESS_STOPS[best] - level) ? i : best), 0);
+}
+export function brightnessPercent(level) {
+  const percent = level * 100;
+  return percent >= 1 ? Math.round(percent) : Math.round(percent * 10) / 10;
+}
+export function roundBrightness(level) {
+  return level >= 0.01 ? Math.round(level * 100) / 100 : Math.round(level * 1000) / 1000;
+}
 
 /* Where point i may go: between its neighbors in light (a drag keeps a
    little room, a typed value only has to differ). A middle point stays

@@ -365,7 +365,7 @@ Pick an `image` entity to show its picture instead, such as a guest Wi-Fi QR cod
 
 ## Brightness
 
-**Screensaver brightness** applies a dedicated display panel brightness level when the screensaver launches, restoring the original brightness when it closes. Dim and Black modes ignore this setting as they use dedicated levels, and active [Schedule](#schedule) entries override it. Adjusting the brightness slider while a screensaver is on screen updates panel output immediately. Pre-screensaver brightness settings persist across app restarts to prevent low night brightness from overwriting default daytime settings.
+**Screensaver brightness** applies a dedicated display panel brightness level when the screensaver launches, restoring the original brightness when it closes. Dim and Black modes ignore this setting as they use dedicated levels, and active [Schedule](#schedule) entries override it. Adjusting the brightness slider while a screensaver is on screen updates panel output immediately. The sliders for **Brightness level**, **Dim level** and a schedule entry's brightness also have stops at 0.4% and 0.8%, for a clock that is still too bright at 1%. Pre-screensaver brightness settings persist across app restarts to prevent low night brightness from overwriting default daytime settings.
 
 When [Adaptive brightness](screen.md#adaptive-brightness) is enabled, the screensaver brightness setting defines the baseline output for a bright room. Ambient light dimming scales the screensaver brightness proportionally alongside the dashboard. A clock set to 20% during the day automatically scales down to a fraction of that level in a dark room without requiring slider adjustments.
 

@@ -9,6 +9,7 @@ import '../app_container.dart';
 import '../core/events.dart';
 import '../l10n/messages.dart';
 import '../managers/screen/adaptive_brightness.dart';
+import '../managers/screen/brightness_levels.dart';
 import '../managers/settings/definitions.dart';
 import 'kit.dart';
 import 'theme.dart';
@@ -197,7 +198,7 @@ class _BrightnessCurveEditorState extends State<BrightnessCurveEditor>
     final at = local + _grab;
     final moved = _clampPoint(drag, index, (
       lux: _snapLux(g.luxAt(at.dx)),
-      level: _snapLevel(g.levelAt(at.dy)),
+      level: _dragLevel(g.levelAt(at.dy), drag[index].level),
     ), g.domain);
     if (moved == drag[index]) return;
     // A fresh list, so the painter sees the change.
@@ -328,7 +329,7 @@ class _BrightnessCurveEditorState extends State<BrightnessCurveEditor>
                     luxLabel: lux == null
                         ? null
                         : '${l10n(context).screenAudioLux(formatCurveLux(lux))}'
-                              ' · ${(AdaptiveCurve(shown).levelAt(lux) * 100).round()}%',
+                              ' · ${brightnessPercent(AdaptiveCurve(shown).levelAt(lux))}%',
                   ),
                 ),
               );
@@ -344,7 +345,7 @@ class _BrightnessCurveEditorState extends State<BrightnessCurveEditor>
                     lux: l10n(
                       context,
                     ).screenAudioLux(formatCurveLux(shown[i].lux)),
-                    level: '${(shown[i].level * 100).round()}%',
+                    level: '${brightnessPercent(shown[i].level)}%',
                     active: _active == i,
                     onTap: () => _editPoint(i),
                   ),
@@ -388,7 +389,7 @@ class _PointDialogState extends State<_PointDialog> {
     text: formatCurveLux(widget.point.lux),
   );
   late final _level = TextEditingController(
-    text: '${(widget.point.level * 100).round()}',
+    text: '${brightnessPercent(widget.point.level)}',
   );
   String? _luxError;
   String? _levelError;
@@ -403,7 +404,7 @@ class _PointDialogState extends State<_PointDialog> {
   void _save() {
     final b = widget.bounds;
     final lux = num.tryParse(_lux.text.trim().replaceAll(',', '.'));
-    final level = num.tryParse(_level.text.trim());
+    final level = num.tryParse(_level.text.trim().replaceAll(',', '.'));
     final luxOk = lux != null && lux > b.luxLo && lux < b.luxHi;
     final levelOk =
         level != null &&
@@ -419,12 +420,15 @@ class _PointDialogState extends State<_PointDialog> {
       _levelError = levelOk
           ? null
           : l10n(context).screenAudioCurveLevelRange(
-              '${(b.levelLo * 100).round()}',
-              '${(b.levelHi * 100).round()}',
+              '${brightnessPercent(b.levelLo)}',
+              '${brightnessPercent(b.levelHi)}',
             );
     });
     if (!luxOk || !levelOk) return;
-    Navigator.pop(context, (lux: lux.toDouble(), level: level.round() / 100));
+    Navigator.pop(context, (
+      lux: lux.toDouble(),
+      level: roundBrightness(level / 100),
+    ));
   }
 
   @override
@@ -454,7 +458,9 @@ class _PointDialogState extends State<_PointDialog> {
             ),
             TextField(
               controller: _level,
-              keyboardType: TextInputType.number,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               onChanged: (_) {
                 if (_levelError != null) setState(() => _levelError = null);
               },
@@ -487,15 +493,14 @@ class _PointDialogState extends State<_PointDialog> {
 /// room end above the Bright room end is an inverted curve (issue #923):
 /// Minimum and Maximum stay the lower and higher of the two.
 Map<SettingDef<Object>, Object> curveSettings(List<CurvePoint> p) {
-  num level(double v) => (v * 100).round() / 100;
   num lux(double v) {
     final r = (v * 10).round() / 10;
     return r == r.roundToDouble() ? r.toInt() : r;
   }
 
   num share(double v) => double.parse(v.toStringAsFixed(6));
-  final darkLevel = level(p[0].level);
-  final brightLevel = level(p[3].level);
+  final darkLevel = roundBrightness(p[0].level);
+  final brightLevel = roundBrightness(p[3].level);
   final inverted = darkLevel > brightLevel;
   final dark = lux(p[0].lux);
   final bright = lux(p[3].lux);
@@ -563,6 +568,15 @@ double _snapLux(double lux) {
 }
 
 double _snapLevel(double level) => (level * 100).round() / 100;
+
+/// A dragged brightness lands on a whole percent, which is as fine as a
+/// finger on the chart can aim. A point typed below 1% keeps its level
+/// until the drag leaves it, so moving it along the light scale does not
+/// turn 0.4% into 0%.
+double _dragLevel(double level, double from) =>
+    from > 0 && from < 0.01 && (level - from).abs() < 0.005
+    ? from
+    : _snapLevel(level);
 
 /// An end never lands on the other end's brightness: a flat curve has no
 /// direction. One crossing it hops a step further, or stays put at the

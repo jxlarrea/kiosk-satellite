@@ -12,14 +12,16 @@ import { screenAudioText, t } from './localization.js';
 import { hintRow } from './widgets.js';
 import {
   CURVE_KEYS,
+  brightnessPercent,
   clampPoint,
   curveDomain,
   curvePoints,
   curveSettings,
+  dragLevel,
   formatCurveLux,
   levelAt,
   pointBounds,
-  snapLevel,
+  roundBrightness,
   snapLux,
   withCurvePoint,
 } from './adaptive_curve.js';
@@ -240,7 +242,7 @@ export function brightnessCurveRow(row, { showError, clearError }) {
       svg.appendChild(el('line', { class: 'curve-now', x1: x, x2: x, y1: plot.top, y2: plot.bottom }));
       svg.appendChild(el('circle', { class: 'curve-now-halo', cx: x, cy: y, r: 9 }));
       svg.appendChild(el('circle', { class: 'curve-now-dot', cx: x, cy: y, r: 5 }));
-      const label = `${luxText(now)} · ${Math.round(levelAt(points, now) * 100)}%`;
+      const label = `${luxText(now)} · ${brightnessPercent(levelAt(points, now))}%`;
       const text = el('text', { class: 'curve-pill-text', y: plot.top + 6, 'dominant-baseline': 'central' }, label);
       const pill = el('rect', { class: 'curve-pill', y: plot.top - 4, height: 20, rx: 10 });
       svg.append(pill, text);
@@ -261,7 +263,7 @@ export function brightnessCurveRow(row, { showError, clearError }) {
       handles[i].style.left = `${cx}px`;
       handles[i].style.top = `${cy}px`;
       chipEls[i].luxEl.textContent = luxText(p.lux);
-      chipEls[i].levelEl.textContent = `${Math.round(p.level * 100)}%`;
+      chipEls[i].levelEl.textContent = `${brightnessPercent(p.level)}%`;
       chipEls[i].chip.classList.toggle('active', active);
     });
   }
@@ -319,7 +321,7 @@ export function brightnessCurveRow(row, { showError, clearError }) {
       const gm = geometry(drag.domain);
       const moved = clampPoint(drag.points, drag.index, {
         lux: snapLux(gm.luxAt(at.x + drag.grab.x)),
-        level: snapLevel(gm.levelAtY(at.y + drag.grab.y)),
+        level: dragLevel(gm.levelAtY(at.y + drag.grab.y), drag.points[drag.index].level),
       }, drag.domain);
       drag.points = withCurvePoint(drag.points, drag.index, moved);
       schedule();
@@ -357,7 +359,7 @@ export function brightnessCurveRow(row, { showError, clearError }) {
     const points = target.map((p) => ({ ...p }));
     const p = points[index];
     const lux = step[0] ? snapLux(p.lux * (step[0] > 0 ? 1.1 : 1 / 1.1)) : p.lux;
-    const moved = clampPoint(points, index, { lux, level: snapLevel(p.level + step[1]) },
+    const moved = clampPoint(points, index, { lux, level: dragLevel(p.level + step[1], p.level) },
       curveDomain(target));
     await commit(withCurvePoint(points, index, moved));
     retarget({ animate: false });
@@ -391,9 +393,9 @@ export function brightnessCurveRow(row, { showError, clearError }) {
     const b = pointBounds(points, index, null, 1);
     const body = document.createElement('div');
     const luxField = cameraField(screenAudioText('Light level (lx)'), formatCurveLux(p.lux));
-    const levelField = cameraField(screenAudioText('Brightness (%)'), String(Math.round(p.level * 100)));
+    const levelField = cameraField(screenAudioText('Brightness (%)'), String(brightnessPercent(p.level)));
     luxField.input.inputMode = 'decimal';
-    levelField.input.inputMode = 'numeric';
+    levelField.input.inputMode = 'decimal';
     body.append(luxField.wrap, levelField.wrap);
     requestAnimationFrame(() => luxField.input.focus());
     cameraEditor({
@@ -402,7 +404,7 @@ export function brightnessCurveRow(row, { showError, clearError }) {
       body,
       save: async () => {
         const lux = Number(luxField.input.value.trim().replace(',', '.'));
-        const level = Number(levelField.input.value.trim());
+        const level = Number(levelField.input.value.trim().replace(',', '.'));
         if (!luxField.input.value.trim() || !Number.isFinite(lux) || lux <= b.luxLo || lux >= b.luxHi) {
           return { ok: false, error: t('screenAudioCurveLuxRange',
             { low: formatCurveLux(b.luxLo), high: formatCurveLux(b.luxHi) }) };
@@ -410,10 +412,10 @@ export function brightnessCurveRow(row, { showError, clearError }) {
         if (!levelField.input.value.trim() || !Number.isFinite(level)
             || level / 100 < b.levelLo - 1e-9 || level / 100 > b.levelHi + 1e-9) {
           return { ok: false, error: t('screenAudioCurveLevelRange',
-            { low: String(Math.round(b.levelLo * 100)), high: String(Math.round(b.levelHi * 100)) }) };
+            { low: String(brightnessPercent(b.levelLo)), high: String(brightnessPercent(b.levelHi)) }) };
         }
         const ok = await commit(withCurvePoint(points, index,
-          { lux, level: Math.round(level) / 100 }));
+          { lux, level: roundBrightness(level / 100) }));
         retarget({ animate: false });
         return ok ? { ok: true } : { ok: false, error: row.querySelector('.row-error')?.textContent };
       },
