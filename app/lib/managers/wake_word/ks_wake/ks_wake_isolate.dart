@@ -175,9 +175,7 @@ class _KsWakeWorker {
 
     session.setNearMissesEnabled(_nearMisses || _tester);
     for (final w in _words) {
-      final wantArmed = _tester
-          ? true
-          : (w.isStop ? _stopArmed : !_detected);
+      final wantArmed = _tester ? true : (w.isStop ? _stopArmed : !_detected);
       session.setKeywordArmed(w.slot, wantArmed);
     }
 
@@ -358,6 +356,7 @@ class _KsWakeWorker {
             'score': ev.stage2Score,
             'threshold': ev.acceptThreshold,
             'decoded': detail,
+            ..._scores(ev),
           });
           continue;
         }
@@ -378,6 +377,7 @@ class _KsWakeWorker {
           'score': ev.stage2Score,
           'threshold': ev.acceptThreshold,
           'decoded': detail,
+          ..._scores(ev),
         });
       } else if (ev.kind == ksWakeEventNearMiss && _nearMisses) {
         if (w.isStop && !_stopArmed) continue;
@@ -390,10 +390,21 @@ class _KsWakeWorker {
           'score': ev.stage2Score,
           'threshold': ev.acceptThreshold,
           'decoded': detail,
+          ..._scores(ev),
         });
       }
     }
   }
+
+  /// Both stages' numbers and where the word sits, for the details of a
+  /// submitted recording (WakeSubmitter).
+  Map<String, Object> _scores(KsWakeDecodedEvent ev) => {
+    'wordStartSample': _engineBaseSample + ev.startSample,
+    'wordEndSample': _engineBaseSample + ev.endSample,
+    'stage1Score': ev.stage1Llr,
+    'stage1Threshold': ?_session?.effectiveStage1Threshold(ev.keywordSlot),
+    'minSlotScore': ev.minSlotScore,
+  };
 
   void pauseDetection() {
     if (_stopped) return;

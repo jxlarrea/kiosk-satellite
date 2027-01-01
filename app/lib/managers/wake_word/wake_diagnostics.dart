@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'engine.dart' show WakeWordEngineType, WakeWordEngineTypeLabel;
 import 'pcm16.dart';
 
 /// One wake word or stop word activation or near miss, as wake word
@@ -26,6 +27,8 @@ class WakeActivation {
     this.trigger,
     this.decoded,
     this.editDistance,
+    this.context,
+    this.submitted = false,
   });
 
   /// Also the clip's file name, without the extension.
@@ -53,6 +56,19 @@ class WakeActivation {
   final String? decoded;
   final int? editDistance;
 
+  /// KS-Wake: the model, the microphone settings and the detector's details
+  /// at that moment, as a submission sends them (WakeSubmitter). Settings
+  /// and models can change before the recording is submitted.
+  final Map<String, Object?>? context;
+
+  /// Sent to the author of Kiosk Satellite.
+  final bool submitted;
+
+  /// Only what KS-Wake scored can be submitted. A wake word set off by a
+  /// command has no score.
+  bool get canSubmit =>
+      engine == WakeWordEngineType.ksWake.label && score != null;
+
   /// Clip length and levels, in dBFS.
   final int durationMs;
   final double peakDb;
@@ -66,6 +82,26 @@ class WakeActivation {
     return d != null && d.isFinite ? d : null;
   }
 
+  WakeActivation asSubmitted() => WakeActivation(
+    id: id,
+    nearMiss: nearMiss,
+    stop: stop,
+    at: at,
+    wakeWord: wakeWord,
+    engine: engine,
+    score: score,
+    threshold: threshold,
+    trigger: trigger,
+    decoded: decoded,
+    editDistance: editDistance,
+    context: context,
+    submitted: true,
+    durationMs: durationMs,
+    peakDb: peakDb,
+    rmsDb: rmsDb,
+    clipped: clipped,
+  );
+
   Map<String, Object?> toJson() => {
     'id': id,
     if (nearMiss) 'nearMiss': true,
@@ -78,6 +114,8 @@ class WakeActivation {
     if (trigger != null) 'trigger': trigger,
     if (decoded != null) 'decoded': decoded,
     if (editDistance != null) 'editDistance': editDistance,
+    if (context != null) 'context': context,
+    if (submitted) 'submitted': true,
     'durationMs': durationMs,
     // JSON has no -Infinity: a silent clip reads as null.
     'peakDb': _finite(peakDb),
@@ -102,6 +140,11 @@ class WakeActivation {
       trigger: raw['trigger'] as String?,
       decoded: raw['decoded'] as String?,
       editDistance: (raw['editDistance'] as num?)?.toInt(),
+      context: switch (raw['context']) {
+        final Map c => c.cast<String, Object?>(),
+        _ => null,
+      },
+      submitted: raw['submitted'] == true,
       durationMs: (raw['durationMs'] as num?)?.toInt() ?? 0,
       peakDb: _finite(raw['peakDb']) ?? double.negativeInfinity,
       rmsDb: _finite(raw['rmsDb']) ?? double.negativeInfinity,
@@ -188,8 +231,9 @@ class WakeWordDiagnostics extends ChangeNotifier {
   }
 
   /// Save one activation, or a near miss when [nearMiss], of the stop word
-  /// when [stop]: [pcm] is the audio leading up to it (16 kHz mono PCM16)
-  /// and [detection] what the detector reported.
+  /// when [stop]: [pcm] is the audio leading up to it (16 kHz mono PCM16),
+  /// [detection] what the detector reported and [context] what a submission
+  /// of it would add.
   Future<WakeActivation> record({
     required String wakeWord,
     required String engine,
@@ -198,6 +242,7 @@ class WakeWordDiagnostics extends ChangeNotifier {
     bool nearMiss = false,
     bool stop = false,
     DateTime? at,
+    Future<Map<String, Object?>?>? context,
   }) => _serial(() async {
     final when = at ?? DateTime.now();
     var id = '${when.millisecondsSinceEpoch}';
@@ -224,6 +269,7 @@ class WakeWordDiagnostics extends ChangeNotifier {
         final num d when d >= 0 => d.toInt(),
         _ => null,
       },
+      context: await context,
       durationMs: pcm.length ~/ 32,
       peakDb: levels.peakDb,
       rmsDb: levels.rmsDb,
@@ -247,6 +293,16 @@ class WakeWordDiagnostics extends ChangeNotifier {
     await _writeIndex();
     notifyListeners();
     return activation;
+  });
+
+  /// Remember that the recording [id] was submitted.
+  Future<void> markSubmitted(String id) => _serial(() async {
+    if (!_entries.any((a) => a.id == id)) return;
+    _entries = List.unmodifiable([
+      for (final a in _entries) a.id == id ? a.asSubmitted() : a,
+    ]);
+    await _writeIndex();
+    notifyListeners();
   });
 
   Future<void> _writeIndex() async {

@@ -74578,6 +74578,292 @@
       ]
     }
   },
+  "voiceSubmitAction": "Pošlji za izboljšanje KS-Wake",
+  "@voiceSubmitAction": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitDone": "Poslano",
+  "@voiceSubmitDone": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitOnlyKsWake": "Pošljete lahko samo posnetke KS-Wake.",
+  "@voiceSubmitOnlyKsWake": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitHint": "Pošljite napačne aktivacije in nezaznane aktivacijske besede ter pomagajte izboljšati KS-Wake.",
+  "@voiceSubmitHint": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitTermsTitle": "Pomagajte izboljšati KS-Wake",
+  "@voiceSubmitTermsTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitTermsIntro": "Vaš posnetek prejme avtor aplikacije Kiosk Satellite. Preden pošljete prvega, preberite, kako se uporablja.",
+  "@voiceSubmitTermsIntro": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitSentTitle": "Kaj se pošlje",
+  "@voiceSubmitSentTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitSentText": "3-sekundni posnetek z vsem, kar je slišal mikrofon, tudi z glasovi. Z njim se pošljejo aktivacijska beseda, njene ocene, nastavitve mikrofona, model naprave, različica aplikacije in vaš jezik.",
+  "@voiceSubmitSentText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitAnonymousTitle": "Anonimno",
+  "@voiceSubmitAnonymousTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitAnonymousText": "Vaše ime, ime kioska, računi in naslov IP se ne shranijo. Naslov IP se uporabi samo za ugotavljanje države in regije, kar pomaga pri naglasih. Naključni ID, ki se uporablja samo za pošiljanje, pokaže, kateri posnetki so z istega kioska.",
+  "@voiceSubmitAnonymousText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitUseTitle": "Kako se uporablja",
+  "@voiceSubmitUseTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitUseText": "Posnetki se uporabljajo za izboljšanje aktivacijskih besed. Pomagajo pri preverjanju modelov. Nekateri se uporabijo tudi za učenje izboljšanih različic obstoječih modelov.",
+  "@voiceSubmitUseText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitOwnershipTitle": "Lastništvo",
+  "@voiceSubmitOwnershipTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitOwnershipText": "Vsi modeli aktivacijskih besed ostanejo last avtorja aplikacije Kiosk Satellite, tudi modeli, izboljšani z vašimi posnetki.",
+  "@voiceSubmitOwnershipText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitListen": "Najprej poslušajte vsak posnetek. Pošljite ga samo, če se strinjajo vsi, ki se na njem slišijo.",
+  "@voiceSubmitListen": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitAccept": "Sprejmi in pošlji",
+  "@voiceSubmitAccept": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitSuccess": "Posnetek poslan",
+  "@voiceSubmitSuccess": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitThanks": "Hvala, ker pomagate izboljšati KS-Wake.",
+  "@voiceSubmitThanks": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitFailed": "Posnetka ni bilo mogoče poslati.",
+  "@voiceSubmitFailed": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitOffline": "Preverite internetno povezavo in poskusite znova.",
+  "@voiceSubmitOffline": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitTooMany": "Poslanih je bilo preveč posnetkov. Poskusite znova pozneje.",
+  "@voiceSubmitTooMany": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceSubmitRefused": "Posnetek ni bil sprejet.",
+  "@voiceSubmitRefused": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
   "voiceDiagnosticsPeakLevel": "Najvišja raven",
   "@voiceDiagnosticsPeakLevel": {
     "context": "Settings > Voice Satellite > Wake word diagnostics",

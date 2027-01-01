@@ -23,6 +23,32 @@ The tester's **Play last 10 seconds** button plays back exactly what the wake wo
 
 To review activations after they happen, turn on **Enable wake word diagnostics** on **Settings > Voice Satellite > Wake word diagnostics**. The kiosk then keeps its last 10 wake word activations and, separately, its last 10 near misses: moments when the score reached 75% of the threshold and fell back without triggering. Each entry shows its score, the threshold it had to clear, the peak and average level of the audio and a 3 second clip you can play on the device or in the remote admin. An activation clip tells you whether a trigger came from you or from the TV. A near miss clip lets you hear why a wake word you said did not register. A clip marked **Clipped** reached full scale, so lower the gain. Turning diagnostics off deletes the recordings.
 
+### Submitting recordings to improve KS-Wake
+
+KS-Wake is still being tuned and recordings from real rooms help the most. Next to each activation and near miss, on the device and in Remote Admin, is a button that submits the recording to the author of Kiosk Satellite. It works for KS-Wake wake words and its stop word. Submit activations that should not have happened and wake words that were missed. Nothing is ever sent without pressing it.
+
+The first time, a dialog explains how recordings are used and asks you to accept:
+
+- Recordings are used to improve wake words. They help validate the models and some are also used to train improved versions of existing models.
+- All wake word models remain the property of the author of Kiosk Satellite, including models improved with your recordings.
+- A recording holds everything the microphone heard, including voices. Listen to it first and only submit it if everyone you can hear agrees.
+
+A submission is anonymous. This is everything it holds:
+
+| What | Details |
+|---|---|
+| **Recording** | The 3 second clip, as the wake word engine heard it, and the day it was made. |
+| **Detection** | The wake word, whether it was an activation or a near miss, its scores and thresholds, where the word sits in the clip, the sensitivity settings and whether the stop word was active. |
+| **Model** | The ID and checksums of the wake word model and whether it is a custom one. |
+| **Audio** | The echo cancellation method in use and why it was picked, noise suppression, gain, capture mode and format, microphone channel, the type of microphone such as built-in or USB, the media volume and whether the kiosk was playing sound. |
+| **Device** | Manufacturer, model, Android version, CPU architecture, memory size, the Kiosk Satellite Edition image if it runs one and the system language. |
+| **App** | The app's version and language. |
+| **Random ID** | Made on the first submission and used for nothing else. It shows which recordings came from the same kiosk. A kiosk set up from another one's configuration gets its own. |
+
+Your country and region are looked up from your IP address because they help with accents. The address itself is not stored. Your name, the kiosk's name, your accounts, your network and your Home Assistant are never part of a submission.
+
+Submissions are sent over HTTPS to `submissions.kiosksatellite.com`, which sits behind Cloudflare. They are separate from [Kiosk Satellite Analytics](analytics.md), which never includes audio.
+
 The **Microphone level** row at the bottom of Microphone settings shows the same level without the tester. It opens the microphone itself when no wake word engine is running, so it also works before Voice Satellite has started. A bar that never moves means no audio reaches the app and the app log says why.
 
 ## Capture Mode

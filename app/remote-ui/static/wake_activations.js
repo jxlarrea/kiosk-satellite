@@ -1,8 +1,8 @@
 import { cameraAction, cameraListRow } from './cameras.js';
 import { cmd, state } from './core.js';
 import { watchUpdates } from './live.js';
-import { messageLanguage, voiceText } from './localization.js';
-import { hintRow } from './widgets.js';
+import { deviceText, messageLanguage, voiceText } from './localization.js';
+import { hintRow, modalShell, showToast } from './widgets.js';
 
 /* ---- Wake word diagnostics ---- */
 // The activations and near misses wake word diagnostics saved, as two groups
@@ -96,12 +96,95 @@ async function play(a, repaint) {
   }
 }
 
-function row(a, repaint) {
+/* ---- Submitting to improve KS-Wake ---- */
+// The terms of the device's WakeSubmissionTermsDialog (wake_activations.dart):
+// change both.
+const TERMS = [
+  ['<path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/>', 'What is sent',
+    'The 3 second recording with everything the microphone heard, including voices. The wake word, its scores, the microphone settings, the device model, the app version and your language are sent with it.'],
+  ['<path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/>', 'Anonymous',
+    "Your name, your kiosk's name, your accounts and your IP address are not stored. The IP address is only used to look up your country and region, which help with accents. A random ID that is only used for submissions shows which recordings came from the same kiosk."],
+  ['<path d="M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8zM19 15v5M16.5 17.5h5"/>', 'How it is used',
+    'Recordings are used to improve wake words. They help validate the models. Some are also used to train improved versions of existing models.'],
+  ['<circle cx="12" cy="12" r="9"/><path d="M14.8 9.6a3.7 3.7 0 1 0 0 4.8"/>', 'Ownership',
+    'All wake word models remain the property of the author of Kiosk Satellite, including models improved with your recordings.'],
+];
+
+function acceptTerms() {
+  return new Promise((resolve) => {
+    const done = (ok) => { shell.close(); resolve(ok); };
+    const shell = modalShell({ title: voiceText('Help improve KS-Wake'), width: 560 });
+    const line = (cls, text) => {
+      const p = document.createElement('p');
+      p.className = cls;
+      p.textContent = voiceText(text);
+      return p;
+    };
+    shell.body.classList.add('submit-terms');
+    shell.body.append(line('lead', 'Your recording goes to the author of Kiosk Satellite. Please read how it is used before you submit your first one.'));
+    for (const [icon, title, text] of TERMS) {
+      const section = document.createElement('section');
+      section.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"'
+        + ` stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><div><h4></h4></div>`;
+      section.querySelector('h4').textContent = voiceText(title);
+      section.lastElementChild.append(line('', text));
+      shell.body.append(section);
+    }
+    shell.body.append(line('consent', 'Listen to each recording first. Only submit it if everyone you can hear agrees.'));
+    for (const [text, cls, ok] of [[deviceText('Cancel'), 'btn-text', false], [voiceText('Accept and submit'), 'btn-primary', true]]) {
+      const b = document.createElement('button');
+      b.className = cls;
+      b.textContent = text;
+      b.addEventListener('click', () => done(ok));
+      shell.foot.append(b);
+    }
+  });
+}
+
+const REASONS = {
+  unreachable: 'Check the internet connection and try again.',
+  too_many: 'Too many recordings were submitted. Try again later.',
+  refused: 'The recording was not accepted.',
+};
+const sending = new Set();
+
+async function submit(a, terms, repaint) {
+  if (!terms.accepted) {
+    if (!await acceptTerms()) return;
+    terms.accepted = true;
+  }
+  sending.add(a.id);
+  repaint();
+  const r = await cmd('submitWakeWordRecording', { id: a.id, acceptTerms: true })
+    .catch(() => ({ ok: false }));
+  sending.delete(a.id);
+  if (r.ok) a.submitted = true;
+  repaint();
+  showToast(r.ok
+    ? { title: voiceText('Recording submitted'), message: voiceText('Thank you for helping improve KS-Wake.'), kind: 'success' }
+    : { title: voiceText('Could not submit the recording.'), message: REASONS[r.error] ? voiceText(REASONS[r.error]) : '', kind: 'error' });
+}
+
+function submitButton(a, terms, repaint) {
+  const label = a.submitted ? 'Submitted'
+    : a.canSubmit ? 'Submit to improve KS-Wake' : 'Only KS-Wake recordings can be submitted.';
+  const busy = sending.has(a.id);
+  const button = cameraAction(voiceText(label), () => submit(a, terms, repaint), false,
+    a.submitted ? 'cloudDone' : 'cloudUpload', a.submitted || !a.canSubmit || busy);
+  if (a.submitted) button.classList.add('submitted');
+  if (busy) {
+    button.innerHTML = '<span class="fleet-spinner"></span>';
+    button.setAttribute('aria-busy', 'true');
+  }
+  return button;
+}
+
+function row(a, terms, repaint) {
   const playing = player && player.id === a.id;
   const action = cameraAction(voiceText(playing ? 'Stop' : 'Play'),
     () => play(a, repaint), false, playing ? 'stop' : 'play');
   const save = cameraAction(voiceText('Download'), () => download(a), false, 'download');
-  const r = cameraListRow(a.wakeWord || a.engine, '', [action, save],
+  const r = cameraListRow(a.wakeWord || a.engine, '', [action, save, submitButton(a, terms, repaint)],
     { onClick: () => play(a, repaint) });
   // Date, then the numbers, then what vsWakeWord heard: one fact a line,
   // the same three lines the device shows.
@@ -135,6 +218,7 @@ export function mountWakeActivations(root) {
   card.after(list);
 
   let last = null;
+  const terms = { accepted: false };
   const group = (title, entries, empty, repaint) => {
     const h = document.createElement('h2');
     h.className = 'card-title';
@@ -142,12 +226,17 @@ export function mountWakeActivations(root) {
     const c = document.createElement('div');
     c.className = 'card';
     if (!entries.length) c.appendChild(hintRow(voiceText(empty)));
-    for (const a of entries) c.appendChild(row(a, repaint));
+    for (const a of entries) c.appendChild(row(a, terms, repaint));
     list.append(h, c);
   };
   const render = () => {
     list.innerHTML = '';
     if (!last || !last.enabled) return;
+    if ([...(last.activations || []), ...(last.nearMisses || [])].some((a) => a.canSubmit)) {
+      const hint = hintRow(voiceText('Submit false activations and missed wake words to help improve KS-Wake.'));
+      hint.classList.add('page-hint');
+      list.append(hint);
+    }
     group('Activations', last.activations || [],
       'No wake word activations recorded yet.', render);
     group('Near misses', last.nearMisses || [],
@@ -157,6 +246,7 @@ export function mountWakeActivations(root) {
     const r = await cmd('getWakeWordActivations');
     if (!r.ok) return;
     last = r.data;
+    terms.accepted = last.termsAccepted === true;
     // The clip playing may have been pushed out of the ten.
     const kept = [...(last.activations || []), ...(last.nearMisses || [])];
     if (player && !kept.some((a) => a.id === player.id)) stopPlayback();

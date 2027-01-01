@@ -165,8 +165,8 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
     // Dual-tap streaming feeds Head 2 (wake) only to the wake-word detector
     // isolate while Head 1 (clean voice) feeds pre-roll, wakeClip and Assist STT.
     : _dualMic = mic != null
-          ? (() => mic().map((b) => (pcm: b, wake: b)))
-          : (() => MicHub.instance.dualStream()),
+           ? (() => mic().map((b) => (pcm: b, wake: b)))
+           : (() => MicHub.instance.dualStream()),
        _spawn = spawner ?? _spawnIsolate,
        _micPermission = micPermission ?? _requestMicPermission;
 
@@ -255,8 +255,8 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
     });
   }
 
-  /// Recent audio for the tester's playback and the diagnostics clips.
-  /// Allocated only while someone wants it: 10 seconds is 320 KB.
+  /// Recent audio for the tester's playback and the diagnostics clips, from
+  /// the tap the detector listens to. Allocated only while someone wants it: 10 seconds is 320 KB.
   PcmRing? _recent;
 
   /// The last few seconds, always: the wake word for [wakeClip], which a
@@ -279,6 +279,28 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
   @override
   Uint8List? recentAudio(Duration length) =>
       _recent?.last(length.inMilliseconds * 16);
+
+  @override
+  int get heardSamples => _preRoll.absSamples;
+
+  /// The isolate's own sample count: what it was sent since it started,
+  /// put back on the microphone's clock by a resume. It falls behind that
+  /// clock while detection is paused.
+  int _isolateSamples = 0;
+
+  /// What the detector reported, with the word's place moved from the
+  /// isolate's clock to the microphone's ([heardSamples]).
+  Map<String, Object?> _detail(Map msg) {
+    final behind = _preRoll.absSamples - _isolateSamples;
+    return {
+      for (final e in msg.entries)
+        if (e.key != 'type')
+          '${e.key}': switch ((e.key, e.value)) {
+            ('wordStartSample' || 'wordEndSample', final int v) => v + behind,
+            (_, final v) => v,
+          },
+    };
+  }
 
   /// How far past the detection a wake clip runs. A detector fires before
   /// the last syllable is over ("Hey Jarv"), so the clip waits for the rest.
@@ -476,10 +498,13 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
   void _feed(Uint8List bytes, [Uint8List? wakeBytes]) {
     // Detection listens to the phoneme-preserving wake tap while pre-roll,
     // wakeClip and Assist STT listen to the studio-clean human voice tap.
-    if (!_detectionPaused || _stopArmed) _isolatePort?.send(wakeBytes ?? bytes);
+    if (!_detectionPaused || _stopArmed) {
+      _isolatePort?.send(wakeBytes ?? bytes);
+      _isolateSamples += bytes.length ~/ 2;
+    }
     _preRoll.add(bytes);
     _wakeRing.add(bytes);
-    _recent?.add(bytes);
+    _recent?.add(wakeBytes ?? bytes);
     // Live stream to the page.
     _onAudioChunk?.call(bytes, false);
   }
@@ -505,6 +530,7 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
       'type': WakeMsg.resume,
       'absSample': _preRoll.absSamples,
     });
+    _isolateSamples = _preRoll.absSamples;
     _wakeEndSample = null;
     _detectionPaused = false;
     log.info(tag, 'detection re-armed');
@@ -607,10 +633,7 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
             wakeWord: msg['wakeWord'] as String? ?? '',
             manifestUrl: '',
           ),
-          {
-            for (final e in msg.entries)
-              if (e.key != 'type') '${e.key}': e.value,
-          },
+          _detail(msg),
         );
       case WakeMsg.error:
         log.error(tag, 'isolate: ${msg['message']}');
@@ -629,10 +652,7 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
   }
 
   Future<void> _onDetectionMessage(Map msg) async {
-    _lastDetection = {
-      for (final e in msg.entries)
-        if (e.key != 'type') '${e.key}': e.value,
-    };
+    _lastDetection = _detail(msg);
     if (msg['stop'] == true) {
       // Report only. The card decides what "stop" means and disarms us as part
       // of ending the interruptible state; unlike a wake word, the stop
@@ -703,6 +723,7 @@ abstract class IsolateWakeEngine extends WakeWordEngine {
     _detectionPaused = false;
     _wakeEndSample = null;
     _lastDetection = null;
+    _isolateSamples = 0;
     _preRoll.reset();
     _wakeRing.clear();
     _recent?.clear();

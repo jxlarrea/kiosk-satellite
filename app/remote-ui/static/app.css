@@ -1150,6 +1150,15 @@
     /* Reserve the scrollbar's track up front so row controls (radios,
        checkboxes) never sit under it when the list scrolls. */
     scrollbar-gutter: stable; padding-right: 14px; }
+  /* The terms of submitting a wake word recording (wake_activations.js). */
+  .submit-terms { display: flex; flex-direction: column; gap: 16px; font-size: 14px; line-height: 1.45; }
+  .submit-terms p { margin: 0; color: var(--muted); }
+  .submit-terms .consent { color: var(--text); }
+  .submit-terms section { display: flex; gap: 14px; }
+  .submit-terms section svg { width: 22px; height: 22px; flex: none; color: var(--primary); }
+  .submit-terms h4 { margin: 0 0 2px; font-size: 14.5px; font-weight: 600; }
+  .icon-btn.submitted:disabled { opacity: 1; color: var(--primary); }
+  #wakeActivations > .hint-row { padding: 0 20px 20px; }
   .modal-foot { flex: none; display: flex; justify-content: flex-end;
     align-items: center; gap: 10px; padding-top: 16px; }
   .modal-foot button { min-width: 96px; width: auto; }

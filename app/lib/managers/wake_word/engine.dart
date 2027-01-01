@@ -387,6 +387,14 @@ abstract class WakeWordEngine {
   /// PCM16, or null when nothing is being recorded.
   Uint8List? recentAudio(Duration length) => null;
 
+  /// Samples heard since the engine started: where [recentAudio] ends, on
+  /// the clock `wordStartSample` and `wordEndSample` of a detection use.
+  int get heardSamples => 0;
+
+  /// SHA-256 of the model file [id] the engine runs, or null where it
+  /// does not say. Tells two versions of a wake word's model apart.
+  Future<String?> modelSha256(String id) async => null;
+
   /// The [length] of audio up to where the last wake word ended, and a
   /// little past it, as 16 kHz mono PCM16: the wake word itself, which tells
   /// Ground Control who is talking. Null without a detection since

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../engine.dart';
@@ -34,6 +35,14 @@ class KsWakeEngine extends IsolateWakeEngine {
   final Future<Uint8List> Function(String url) _reader;
   final Set<String> _loadedIds = {};
 
+  /// The files the running engine loaded, by model id, and the digests of
+  /// those someone asked about.
+  final Map<String, String> _paths = {};
+  final Map<String, Future<String?>> _digests = {};
+
+  /// The shared backbone's id for [modelSha256].
+  static const backboneId = 'backbone';
+
   static Future<Directory> _defaultCacheDirectory() async {
     final base = await getApplicationSupportDirectory();
     final dir = Directory('${base.path}/ks_wake_models');
@@ -55,6 +64,24 @@ class KsWakeEngine extends IsolateWakeEngine {
 
   @override
   String? modelPrecision(String id) => _loadedIds.contains(id) ? 'int8' : null;
+
+  @override
+  Future<String?> modelSha256(String id) async {
+    final path = _paths[id];
+    if (path == null) return null;
+    return _digests.putIfAbsent(id, () => _digest(path));
+  }
+
+  // Off the main isolate: it is asked for while a voice turn starts.
+  static Future<String?> _digest(String path) async {
+    try {
+      return await Isolate.run(
+        () => '${sha256.convert(File(path).readAsBytesSync())}',
+      );
+    } catch (_) {
+      return null;
+    }
+  }
 
   Future<String> _materialize(Directory dir, String name, String url) async {
     final bytes = await _reader(url);
@@ -84,6 +111,8 @@ class KsWakeEngine extends IsolateWakeEngine {
   @override
   Future<WakeModelPayload?> loadModels(WakeWordConfig config) async {
     _loadedIds.clear();
+    _paths.clear();
+    _digests.clear();
     final dir = await _cacheDirectory();
     final String backbonePath;
     try {
@@ -92,6 +121,7 @@ class KsWakeEngine extends IsolateWakeEngine {
         'ks_wake_backbone_v3_q8.kswake',
         backboneAssetUrl,
       );
+      _paths[backboneId] = backbonePath;
     } catch (e) {
       log.error(tag, 'failed to prepare backbone: $e');
       return null;
@@ -106,6 +136,7 @@ class KsWakeEngine extends IsolateWakeEngine {
           ref.manifestUrl,
         );
         _loadedIds.add(ref.id);
+        _paths[ref.id] = path;
         models.add({
           'id': ref.id,
           'wakeWord': ref.wakeWord,
@@ -128,6 +159,7 @@ class KsWakeEngine extends IsolateWakeEngine {
           stopRef.manifestUrl,
         );
         _loadedIds.add(stopRef.id);
+        _paths[stopRef.id] = path;
         models.add({
           'id': stopRef.id,
           'wakeWord': stopRef.wakeWord,

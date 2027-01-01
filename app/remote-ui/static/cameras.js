@@ -39,6 +39,10 @@ export const CAMERA_ICONS = {
     + ' -2 2H5a2 2 0 0 1-2-2z"/>',
   home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/>',
   download: '<path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/>',
+  cloudUpload: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96 5.75 5.75 0 0 1 11.1-1.1A4.9 4.9 0 0 1 17.5 18.5"/>'
+    + '<path d="M12 20v-8m0 0-3 3m3-3 3 3"/>',
+  cloudDone: '<path d="M17.5 18.5H7a4.5 4.5 0 0 1-.6-8.96 5.75 5.75 0 0 1 11.1-1.1 4.9 4.9 0 0 1 0 10.06z"/>'
+    + '<path d="m9 13 2.2 2.2L15 11.4"/>',
   delete: '<path d="M4 7h16M9 7V4h6v3m-8 0 1 14h8l1-14M10 11v6m4-6v6"/>',
   add: '<path d="M12 5v14M5 12h14"/>',
   video: '<rect x="3" y="6" width="14" height="12" rx="2"/>'

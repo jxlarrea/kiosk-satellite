@@ -5,7 +5,11 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ## Unreleased
 
 ### Added
+- **Submit KS-Wake recordings to improve wake words.** Each KS-Wake activation and near miss under **Settings > Voice Satellite > Wake word diagnostics** and in Remote Admin now has a button that submits its recording to the author of Kiosk Satellite. Submit false activations and wake words that were missed. The first time, a dialog explains what is sent and how it is used and asks you to accept. Submissions are anonymous and nothing is sent without pressing the button. See [Submitting recordings to improve KS-Wake](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/microphone.md#submitting-recordings-to-improve-ks-wake) for everything a submission holds.
 - **Hide lyrics on radio stations (#2277).** Lyrics no longer show while a radio station plays. Stations report how long you have been listening instead of where the song is, so the lyrics used to sit on the last line of every song. To show them, turn off the new **Hide lyrics on radio stations** switch (`sendspin.lyrics_hide_radio`) under **Settings > Media Player > Lyrics** or in Remote Admin. The lyrics then start at each title change and their timing is approximate. **Lyrics timing** still applies. When this device is the player, the kiosk needs the Music Assistant connection to recognize a station. See [Lyrics](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/sendspin.md#lyrics-1).
+
+### Changed
+- **Wake word diagnostics recordings are what the wake word engine heard.** With KS-AEC, the clips used to come from the audio prepared for speech recognition, which can sound different from what KS-Wake scored. They now come from the same audio as the score.
 
 ## v2027.1.1 - 2027-01-01
 

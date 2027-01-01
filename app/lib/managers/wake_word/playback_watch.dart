@@ -50,10 +50,13 @@ class PlaybackWatch {
     }
   }
 
-  static Future<bool> _nativePlayed() async {
+  static Future<bool> _nativePlayed() => playedWithin(_window);
+
+  /// Whether the kiosk played anything in the last [window].
+  static Future<bool> playedWithin(Duration window) async {
     try {
       return await _channel.invokeMethod<bool>('playedWithin', {
-            'ms': _window.inMilliseconds,
+            'ms': window.inMilliseconds,
           }) ??
           false;
     } catch (_) {

@@ -18,7 +18,7 @@ Basic analytics and Usage are sent together, at most once a day, and only while 
 
 - Your Home Assistant address, tokens, passwords, dashboards, entity names, custom page names or addresses and URL Filter rules.
 - Anything from the dashboard itself: screenshots, page content or what you tap.
-- Voice audio, camera frames, photos or media.
+- Voice audio, camera frames, photos or media. Wake word recordings are only sent when you [submit one yourself](microphone.md#submitting-recordings-to-improve-ks-wake), separately from analytics.
 - Your device name, hostname, Wi-Fi network, IP address, MAC address, location or account details.
 - Crash reports strip URLs, entity ids and file paths before they leave the device.
 
