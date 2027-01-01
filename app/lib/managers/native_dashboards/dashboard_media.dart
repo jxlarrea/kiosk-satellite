@@ -1,5 +1,15 @@
 import 'package:flutter/foundation.dart';
 
+/// A speaker of the group the kiosk's player plays in, with its own volume
+/// from 0 to 100, or null where it takes none.
+typedef GroupSpeaker = ({
+  String id,
+  String name,
+  int? volume,
+  bool available,
+  bool thisDevice,
+});
+
 /// The kiosk's own player as a native dashboard's Mini media player card
 /// sees it: what plays, its controls and volume, and the way into the
 /// Music Library. The container gives it the Sendspin player's, which
@@ -7,7 +17,8 @@ import 'package:flutter/foundation.dart';
 abstract class DashboardMedia {
   /// What plays, as the floating player shows it: `title`, `artist`,
   /// `album`, `artworkUrl`, `playing`, `durationMs`, `positionMs` and
-  /// `receivedAt` (epoch ms of the last update), `supportedCommands`.
+  /// `receivedAt` (epoch ms of the last update), `supportedCommands` and
+  /// `groupOthers`, how many other speakers play with it.
   /// Null when nothing does.
   ValueListenable<Map<String, Object?>?> get nowPlaying;
 
@@ -25,6 +36,17 @@ abstract class DashboardMedia {
 
   /// Mutes or unmutes it, whatever it last reported.
   Future<void> setMuted(bool muted);
+
+  /// Whether [volumeLevel], [setVolume] and the mute act on a whole group
+  /// of speakers whose own volumes [readSpeakers] can tell.
+  bool get grouped;
+
+  /// The speakers of that group, the one that leads it first, or null when
+  /// they could not be read.
+  Future<List<GroupSpeaker>?> readSpeakers();
+
+  /// Sets the volume of one speaker of the group, by its `id`.
+  Future<void> setSpeakerVolume(String id, int percent);
 
   /// previous, play, pause or next.
   Future<void> control(String command);

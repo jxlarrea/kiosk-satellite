@@ -2269,6 +2269,7 @@ class FeatureSlider extends StatefulWidget {
     this.gradient,
     this.unset = false,
     this.enabled = true,
+    this.showValue = false,
     this.describe,
   });
   final CardScope scope;
@@ -2293,6 +2294,10 @@ class FeatureSlider extends StatefulWidget {
 
   /// Whether a drag or a tap sets the bar.
   final bool enabled;
+
+  /// Whether the value stands at the end of the bar in every skin. Linen
+  /// always writes it there.
+  final bool showValue;
 
   @override
   State<FeatureSlider> createState() => _FeatureSliderState();
@@ -2366,6 +2371,10 @@ class _FeatureSliderState extends State<FeatureSlider> {
     widget.onSet(fraction);
   }
 
+  static Color _inkOn(Color fill) => fill.computeLuminance() > .3
+      ? const Color(0xDE000000)
+      : const Color(0xFFFFFFFF);
+
   /// The bar clipped to its corners, over a shadow where the skin lifts
   /// its controls.
   Widget _raised(BorderRadius corners, Widget bar) => LiftedControl(
@@ -2381,6 +2390,8 @@ class _FeatureSliderState extends State<FeatureSlider> {
     final gradient = widget.gradient;
     // A value not known shows once a finger gives the bar one.
     final shown = _dragging != null || _held.held || !widget.unset;
+    // How much of the bar's end its value takes with the handle clear of it.
+    final valueRoom = 12 + widget.scope.metrics.state * 2.3;
     // A drag on the slider moves it, never a Compass swipe. Isolated in its
     // own repaint boundary so dragging only repaints the slider bar.
     return RepaintBoundary(
@@ -2388,6 +2399,9 @@ class _FeatureSliderState extends State<FeatureSlider> {
         child: LayoutBuilder(
         builder: (context, box) {
           double at(Offset p) => (p.dx / box.maxWidth).clamp(0, 1).toDouble();
+          // Past there the value stands on the fill, before the handle.
+          final rest = box.maxWidth * (1 - value);
+          final onFill = widget.showValue && rest < valueRoom;
           return Semantics(
             slider: true,
             value: widget.describe?.call(value) ?? '${(value * 100).round()}%',
@@ -2471,12 +2485,12 @@ class _FeatureSliderState extends State<FeatureSlider> {
                       ),
                     // Linen writes the value at the end of a bar with room
                     // for it.
-                    if (t.linen &&
+                    if ((t.linen || widget.showValue) &&
                         gradient == null &&
                         shown &&
                         box.maxWidth >= 84)
                       Positioned(
-                        right: 12,
+                        right: onFill ? math.max(10, rest + 10) + 6 : 12,
                         top: 0,
                         bottom: 0,
                         child: ExcludeSemantics(
@@ -2488,7 +2502,18 @@ class _FeatureSliderState extends State<FeatureSlider> {
                               style: TextStyle(
                                 fontSize: widget.scope.metrics.state,
                                 fontWeight: FontWeight.w600,
-                                color: t.muted,
+                                color: t.linen
+                                    ? t.muted
+                                    : onFill
+                                    ? _inkOn(
+                                        Color.alphaBlend(
+                                          ctl.sliderFill(widget.color),
+                                          (t.dialog ?? t.card).withValues(
+                                            alpha: 1,
+                                          ),
+                                        ),
+                                      )
+                                    : t.text,
                               ),
                             ),
                           ),
@@ -3689,8 +3714,8 @@ Future<String?> showSkinMenu(
   bool alignRight = false,
 }) {
   final box = context.findRenderObject() as RenderBox?;
-  final navigator = Navigator.of(context);
-  final overlay = navigator.overlay?.context.findRenderObject() as RenderBox?;
+  final overlay =
+      Navigator.of(context).overlay?.context.findRenderObject() as RenderBox?;
   if (box == null || overlay == null || options.isEmpty) {
     return Future.value();
   }
@@ -3698,13 +3723,10 @@ Future<String?> showSkinMenu(
     box.localToGlobal(Offset.zero, ancestor: overlay),
     box.localToGlobal(box.size.bottomRight(Offset.zero), ancestor: overlay),
   );
-  final route = PageRouteBuilder<String>(
-    opaque: false,
-    barrierDismissible: true,
-    barrierColor: Colors.transparent,
-    transitionDuration: const Duration(milliseconds: 120),
-    reverseTransitionDuration: const Duration(milliseconds: 90),
-    pageBuilder: (context, _, _) => _SkinMenu(
+  return showOverDashboard<String>(
+    context,
+    scope.manager,
+    (_) => _SkinMenu(
       scope: scope,
       anchor: anchor,
       options: options,
@@ -3713,24 +3735,44 @@ Future<String?> showSkinMenu(
       icon: icon,
       alignRight: alignRight,
     ),
+  );
+}
+
+/// Shows what [builder] draws over the dashboard for the widget of
+/// [context], such as its list of options, until a tap outside it. It goes
+/// with that widget and whenever the dashboard is covered or changes.
+Future<T?> showOverDashboard<T>(
+  BuildContext context,
+  NativeDashboardManager manager,
+  WidgetBuilder builder, {
+  Color barrierColor = Colors.transparent,
+}) {
+  final navigator = Navigator.of(context);
+  final route = PageRouteBuilder<T>(
+    opaque: false,
+    barrierDismissible: true,
+    barrierColor: barrierColor,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    transitionDuration: const Duration(milliseconds: 120),
+    reverseTransitionDuration: const Duration(milliseconds: 90),
+    pageBuilder: (context, _, _) => builder(context),
     transitionsBuilder: (context, animation, _, child) =>
         FadeTransition(opacity: animation, child: child),
   );
-  final manager = scope.manager;
   void close() {
     if (!route.isActive || !navigator.mounted) return;
     navigator.removeRoute(route);
   }
 
-  // After each frame the kiosk draws: the list has nothing to stand
-  // beside once the widget that opened it is gone.
+  // After each frame the kiosk draws: a list has nothing to stand beside
+  // once the widget that opened it is gone.
   void watch(Duration _) {
     if (!route.isActive) return;
     if (!context.mounted) return close();
     WidgetsBinding.instance.addPostFrameCallback(watch);
   }
 
-  final picked = navigator.push<String>(route);
+  final picked = navigator.push<T>(route);
   manager.optionListOpened(close);
   WidgetsBinding.instance.addPostFrameCallback(watch);
   return picked.whenComplete(() => manager.optionListClosed(close));

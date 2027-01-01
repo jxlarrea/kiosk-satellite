@@ -47,6 +47,8 @@ class _Api extends MusicAssistantApi {
         ], const {});
       case 'player_queues/get_active_queue':
         return const MusicAssistantResult.success({'queue_id': 'upstairs'}, {});
+      case 'players/cmd/volume_set':
+        server.volumes['${args['player_id']}'] = args['volume_level'];
       case 'player_queues/transfer':
         server.sent.add(Map<String, Object?>.from(args));
         return server.refuse == null
@@ -79,10 +81,27 @@ class _Api extends MusicAssistantApi {
 class _Server {
   final sent = <Map<String, Object?>>[];
 
+  /// The volumes set, by player.
+  final volumes = <String, Object?>{};
+
+  /// The group the followed player is in, as the source tells it.
+  RemoteGroup group = const RemoteGroup(
+    selfId: 'upstairs',
+    leaderId: 'upstairs',
+    leaderName: 'Upstairs Hallway Display',
+    leaderVolume: 45,
+    members: [
+      GroupMember(id: 'kitchen', name: 'Kitchen', inGroup: true, volume: 30),
+      GroupMember(id: 'patio', name: 'Patio', inGroup: false),
+    ],
+  );
+
   /// More fields for a player, by its id.
   final marks = <String, Map<String, Object?>>{};
   String? refuse;
 }
+
+late _Server _server;
 
 class _Remote extends MaRemotePlayer {
   _Remote({
@@ -106,16 +125,7 @@ class _Remote extends MaRemotePlayer {
   Future<void> refresh() async {}
 
   @override
-  Future<RemoteGroup?> fetchGroup() async => const RemoteGroup(
-    selfId: 'upstairs',
-    leaderId: 'upstairs',
-    leaderName: 'Upstairs Hallway Display',
-    leaderVolume: 45,
-    members: [
-      GroupMember(id: 'kitchen', name: 'Kitchen', inGroup: true, volume: 30),
-      GroupMember(id: 'patio', name: 'Patio', inGroup: false),
-    ],
-  );
+  Future<RemoteGroup?> fetchGroup() async => _server.group;
 }
 
 Map<String, Object?> _queue() => {
@@ -158,7 +168,7 @@ void main() {
     });
     messenger.setMockMethodCallHandler(channel, (call) async => null);
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    server = _Server();
+    server = _server = _Server();
     final c = AppContainer();
     _Remote? remote;
     await tester.runAsync(() async {
@@ -302,6 +312,80 @@ void main() {
       await settle(tester);
     });
   }
+
+  group('a slider for every speaker of the group (issue #2269)', () {
+    Finder slider(String label) => find.descendant(
+      of: find.ancestor(of: find.text(label), matching: find.byType(Row)).first,
+      matching: find.byType(Slider),
+    );
+    double level(WidgetTester tester, String label) =>
+        tester.widget<Slider>(slider(label)).value;
+
+    testWidgets('the followed speaker that leads it has one', (tester) async {
+      final c = await container(tester);
+      await open(tester, c, const Size(1280, 800));
+      expect(level(tester, 'Upstairs Hallway Display'), 45);
+      expect(level(tester, 'Kitchen'), 30);
+      await tester.tap(slider('Upstairs Hallway Display'));
+      expect(server.volumes, {'upstairs': 50});
+      // The levels are read again once Music Assistant has them.
+      server.group = const RemoteGroup(
+        selfId: 'upstairs',
+        leaderId: 'upstairs',
+        leaderName: 'Upstairs Hallway Display',
+        leaderVolume: 52,
+        members: [
+          GroupMember(
+            id: 'kitchen',
+            name: 'Kitchen',
+            inGroup: true,
+            volume: 33,
+          ),
+        ],
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester);
+      expect(level(tester, 'Upstairs Hallway Display'), 52);
+      expect(level(tester, 'Kitchen'), 33);
+    });
+
+    testWidgets('so does the leader of a followed speaker', (tester) async {
+      final c = await container(tester);
+      server.group = const RemoteGroup(
+        selfId: 'upstairs',
+        leaderId: 'kitchen',
+        leaderName: 'Kitchen',
+        leaderVolume: 22,
+        members: [
+          GroupMember(
+            id: 'upstairs',
+            name: 'Upstairs Hallway Display',
+            inGroup: true,
+            volume: 40,
+          ),
+        ],
+      );
+      await open(tester, c, const Size(1280, 800));
+      // Two speakers play, so one besides the leader.
+      expect(find.text('Kitchen + 1'), findsOneWidget);
+      expect(level(tester, 'Upstairs Hallway Display'), 40);
+      expect(find.byType(Slider), findsNWidgets(2));
+    });
+
+    testWidgets('a speaker alone has only its own', (tester) async {
+      final c = await container(tester);
+      server.group = const RemoteGroup(
+        selfId: 'upstairs',
+        leaderId: 'upstairs',
+        leaderName: 'Upstairs Hallway Display',
+        leaderVolume: 45,
+        members: [GroupMember(id: 'patio', name: 'Patio', inGroup: false)],
+      );
+      await open(tester, c, const Size(1280, 800));
+      expect(find.text('Upstairs Hallway Display'), findsOneWidget);
+      expect(find.byType(Slider), findsNothing);
+    });
+  });
 
   group('players hidden in Music Assistant (issue #2184)', () {
     void hide() => server.marks.addAll({

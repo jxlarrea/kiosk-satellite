@@ -482,6 +482,7 @@ class MusicAssistantApi {
       leaderName: nameOf(leader),
       members: RemoteGroup.ordered(members),
       leaderVolume: volumeOf(leader),
+      leaderIsGroup: leader['type'] == 'group',
     );
   }
 

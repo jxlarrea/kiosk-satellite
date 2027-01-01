@@ -52,6 +52,8 @@ class _FakeSocket extends DashboardHaSocket {
 /// The kiosk's own player, with nothing playing.
 class _FakeMedia implements DashboardMedia {
   @override
+  bool get grouped => false;
+  @override
   final ValueNotifier<Map<String, Object?>?> nowPlaying = ValueNotifier({
     'title': 'Teardrop',
     'playing': true,

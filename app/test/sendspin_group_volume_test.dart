@@ -75,6 +75,7 @@ void main() {
   Future<void> boot({
     bool groupVolume = true,
     String volumeKeys = 'off',
+    bool playing = true,
   }) async {
     SharedPreferences.setMockInitialValues({
       'ks.sendspin.enabled': true,
@@ -119,7 +120,10 @@ void main() {
     const codec = StandardMethodCodec();
     for (final (method, args) in [
       ('metadataChanged', {'title': 'Song', 'durationMs': 180000}),
-      ('playingChanged', {'playing': true}),
+      if (playing)
+        ('playingChanged', {'playing': true})
+      else
+        ('stateChanged', {'connected': true}),
     ]) {
       await messenger.handlePlatformMessage(
         channel.name,
@@ -154,6 +158,24 @@ void main() {
     expect(watcher!.groupLevels, [70]);
     // The device's own volume is Music Assistant's to move now.
     expect(settings.get(defs.mediaVolume), 30);
+  });
+
+  // The Mini media player card shows a queue that waits (issue #2269).
+  test('a queue that is not playing keeps the group volume', () async {
+    await boot(playing: false);
+    expect(manager.nowPlaying.value, isNull);
+    expect(manager.queued.value?['title'], 'Song');
+    grouped(55);
+    expect(manager.nowPlaying.value, isNull);
+    expect(manager.groupVolumeActive, isTrue);
+    expect(manager.volumeLevel, 55);
+    await manager.setVolume(70);
+    await manager.toggleMute();
+    expect(watcher!.groupLevels, [70]);
+    expect(watcher!.groupMutes, [true]);
+    expect(settings.get(defs.mediaVolume), 30);
+    grouped(null);
+    expect(manager.groupVolumeActive, isFalse);
   });
 
   test('grouped, mute mutes the group', () async {

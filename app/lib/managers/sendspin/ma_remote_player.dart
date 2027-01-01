@@ -283,6 +283,10 @@ class MaRemotePlayer implements RemotePlayer {
   int? _groupVolume;
   bool? _groupMuted;
 
+  /// How many other speakers play with this one, or null while it plays
+  /// alone or is a saved group itself, whose name says what it plays on.
+  int? _groupOthers;
+
   /// The group volume, 0 to 100, while the player plays in a group; null
   /// while it plays alone or the server has not said.
   int? get groupVolume => _groupVolume;
@@ -545,6 +549,7 @@ class MaRemotePlayer implements RemotePlayer {
     final muted = leader is Map ? leader['group_volume_muted'] : null;
     _groupVolume = level is num ? level.round().clamp(0, 100) : null;
     _groupMuted = muted is bool ? muted : null;
+    _groupOthers = _othersIn(leader);
     // Music Assistant leaves the leader out of the group volume unless it
     // is a plain player, so a bare Sendspin player under a universal one
     // (type 'protocol') reports only the others: the loudest member and
@@ -560,6 +565,17 @@ class MaRemotePlayer implements RemotePlayer {
         _groupMuted = false;
       }
     }
+  }
+
+  int? _othersIn(Object? leader) {
+    if (leader is! Map || leader['type'] == 'group') return null;
+    final members = leader['group_members'];
+    final others = {
+      _groupLeader,
+      if (members is List)
+        for (final m in members) '$m',
+    }..removeAll({'', effectivePlayerId, playerId, _ownerId});
+    return others.isEmpty ? null : others.length;
   }
 
   /// Set the volume of the group the player plays in (issue #867). Music
@@ -615,7 +631,8 @@ class MaRemotePlayer implements RemotePlayer {
     if (snap['volume'] != _volume ||
         snap['muted'] != _muted ||
         snap['groupVolume'] != _groupVolume ||
-        snap['groupMuted'] != _groupMuted) {
+        snap['groupMuted'] != _groupMuted ||
+        snap['groupOthers'] != _groupOthers) {
       _emit({...snap, 'volume': ?_volume, 'muted': ?_muted});
     }
   }
@@ -828,6 +845,7 @@ class MaRemotePlayer implements RemotePlayer {
     _groupLeader = '';
     _groupVolume = null;
     _groupMuted = null;
+    _groupOthers = null;
     try {
       await socket?.close();
     } catch (_) {}
@@ -1195,9 +1213,13 @@ class MaRemotePlayer implements RemotePlayer {
     if (snapshot != null) {
       snapshot = {
         for (final e in snapshot.entries)
-          if (e.key != 'groupVolume' && e.key != 'groupMuted') e.key: e.value,
+          if (e.key != 'groupVolume' &&
+              e.key != 'groupMuted' &&
+              e.key != 'groupOthers')
+            e.key: e.value,
         'groupVolume': ?_groupVolume,
         'groupMuted': ?_groupMuted,
+        'groupOthers': ?_groupOthers,
       };
     }
     _snapshot = snapshot;

@@ -2101,6 +2101,30 @@ class _KioskDashboardMedia implements DashboardMedia {
   Future<void> setMuted(bool muted) => c.sendspin.setMuted(muted);
 
   @override
+  bool get grouped => c.sendspin.groupVolumeActive;
+
+  @override
+  Future<List<GroupSpeaker>?> readSpeakers() async {
+    final group = await c.sendspin.fetchGroup();
+    if (group == null) return null;
+    final own = c.sendspin.followedPlayerName.isEmpty ? group.selfId : null;
+    return [
+      for (final s in group.speakers)
+        (
+          id: s.id,
+          name: s.name,
+          volume: s.volume,
+          available: s.available,
+          thisDevice: s.id == own || c.sendspin.isOwnPlayer(s.id),
+        ),
+    ];
+  }
+
+  @override
+  Future<void> setSpeakerVolume(String id, int percent) =>
+      c.sendspin.setMemberVolume(id, percent);
+
+  @override
   Future<Uint8List?> artwork(String url) => c.sendspin.loadArtwork(url);
 
   @override

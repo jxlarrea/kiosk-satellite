@@ -17,6 +17,7 @@ import 'card_picture.dart' show allowAnimatedImage;
 import 'dashboard_cards.dart';
 import 'dashboard_theme.dart';
 import 'media_cover.dart';
+import 'media_speakers.dart';
 import 'scrolling_cards.dart';
 import '../resized_image.dart';
 
@@ -81,6 +82,10 @@ List<String> playerSources(EntityState? s) {
 /// Library (`show_library`). A tap on the artwork or the title opens the
 /// full screen Now Playing view. With nothing playing it says so and
 /// keeps the way into the library.
+///
+/// While the kiosk's player plays in a group and the volume moves all of it,
+/// the mute button is one that opens the group's speakers, each with its own
+/// volume, and the mute with them (see [showGroupSpeakers]).
 ///
 /// With an `entity` it shows that Home Assistant media player instead of
 /// the one the kiosk follows. Its controls call the player's actions, a
@@ -424,11 +429,24 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
       now?['artist'],
       now?['album'],
     ].where((v) => v != null && '$v'.isNotEmpty).join(' · ');
+    // A player in a group says how many more speakers play with it.
+    final own = switch ((media?.playerName ?? '', now?['groupOthers'])) {
+      (final name, final int others) when name.isNotEmpty => l.libraryGroupName(
+        name,
+        '$others',
+      ),
+      (final name, _) => name,
+    };
+    // That count stays whole where the line is too short for the name.
+    final ownName = media?.playerName ?? '';
+    final count = !ha && own != ownName && own.startsWith(ownName)
+        ? own.substring(ownName.length)
+        : '';
     final player = now == null || named
         ? ''
         : ha
         ? scope.nameOf(entity) ?? ''
-        : media?.playerName ?? '';
+        : own;
     final library =
         controls &&
         !ha &&
@@ -474,6 +492,8 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
     final mutes =
         (volume || steps) &&
         (!ha || features & HaRemotePlayer.featureVolumeMute != 0);
+    // A group's speakers each have a volume of their own.
+    final grouped = volume && !ha && (media?.grouped ?? false);
     // A Home Assistant media player's power: on from off or standby, off
     // from anything else, each where the player takes it. The button
     // stays while the player takes neither now, so the title keeps its
@@ -693,7 +713,7 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                   ? ''
                   : ha
                   ? scope.nameOf(entity) ?? ''
-                  : media?.playerName ?? '',
+                  : own,
               art: _cover,
               loading:
                   _artPending || (art != null && !identical(_coverDone, art)),
@@ -820,7 +840,10 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                                         const SizedBox(width: 4),
                                         Flexible(
                                           child: Text(
-                                            player,
+                                            player.substring(
+                                              0,
+                                              player.length - count.length,
+                                            ),
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: scope.secondaryText.copyWith(
@@ -828,6 +851,14 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                                             ),
                                           ),
                                         ),
+                                        if (count.isNotEmpty)
+                                          Text(
+                                            count,
+                                            maxLines: 1,
+                                            style: scope.secondaryText.copyWith(
+                                              color: muted,
+                                            ),
+                                          ),
                                       ],
                                     ),
                                   ],
@@ -879,7 +910,10 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                   final slider =
                       volume &&
                       (!end ||
-                          spare >= (mute ? m.gap + z.controls : m.inset) + 24);
+                          spare >=
+                              (mute ? m.gap + z.controls : m.inset) +
+                                  (grouped ? m.gap : 0) +
+                                  24);
                   final apart = !end || spare >= m.inset
                       ? m.inset
                       : math.max(0.0, (spare + m.inset) / 2);
@@ -918,7 +952,20 @@ class _MiniMediaPlayerCardState extends State<MiniMediaPlayerCard> {
                         SizedBox(width: mute ? m.gap : apart),
                       // The speaker mutes and unmutes, as the one beside the
                       // Now Playing view's volume.
-                      if (mute)
+                      if (mute && grouped) ...[
+                        button(
+                          silenced
+                              ? Icons.volume_off_rounded
+                              : Icons.speaker_group_outlined,
+                          l.librarySpeakers,
+                          // The card's own context: the dialog outlives the
+                          // button for a moment when the group ends.
+                          () => unawaited(
+                            showGroupSpeakers(this.context, scope, media!),
+                          ),
+                        ),
+                        if (slider) SizedBox(width: m.gap),
+                      ] else if (mute)
                         Semantics(
                           button: true,
                           label: silenced ? l.mediaUnmute : l.mediaMute,

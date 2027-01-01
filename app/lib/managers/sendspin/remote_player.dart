@@ -98,6 +98,7 @@ class RemoteGroup {
     required this.leaderName,
     required this.members,
     this.leaderVolume,
+    this.leaderIsGroup = false,
   });
 
   /// The shown player's id in the source, so its row can say so.
@@ -109,6 +110,30 @@ class RemoteGroup {
   /// The leader's own volume, 0 to 100, for its slider under the menu's
   /// title (issue #867); null where the source does not say.
   final int? leaderVolume;
+
+  /// Whether the leader is a group saved in the source and not a speaker,
+  /// so its volume is its members'.
+  final bool leaderIsGroup;
+
+  /// The speakers that play together, each with its own volume: the leader
+  /// first, then its members in the menu's order. Empty while the shown
+  /// player plays alone.
+  List<GroupMember> get speakers {
+    final grouped = [
+      for (final m in members)
+        if (m.inGroup && m.id != leaderId) m,
+    ];
+    return [
+      if (grouped.isNotEmpty && !leaderIsGroup)
+        GroupMember(
+          id: leaderId,
+          name: leaderName,
+          inGroup: true,
+          volume: leaderVolume,
+        ),
+      ...grouped,
+    ];
+  }
 
   /// Whether the shown player leads, in which case the title is its own
   /// name and it has no row.
@@ -125,6 +150,7 @@ class RemoteGroup {
           leaderId: leaderId,
           leaderName: leaderName,
           leaderVolume: leaderVolume,
+          leaderIsGroup: leaderIsGroup,
           members: [
             for (final m in members)
               if (m.inGroup || m.id == selfId || allowed.contains(m.id)) m,

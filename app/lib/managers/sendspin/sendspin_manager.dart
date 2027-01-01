@@ -849,6 +849,7 @@ class SendspinManager extends Manager {
             leaderName: playerChipName,
             members: group.members,
             leaderVolume: group.leaderVolume,
+            leaderIsGroup: group.leaderIsGroup,
           );
   }
 
@@ -924,8 +925,8 @@ class SendspinManager extends Manager {
       ((_followedTrack?['supportedCommands'] as List?)?.contains('volume') ??
           false);
 
-  /// A followed player's track: the one on show, or the one it only holds
-  /// while nothing has played yet.
+  /// The player's track: the one on show, or the one it only holds while
+  /// nothing plays. It carries the group volume.
   Map<String, Object?>? get _followedTrack => nowPlaying.value ?? queued.value;
 
   /// Whether the shown player plays out of this device, so its volume is
@@ -957,18 +958,13 @@ class SendspinManager extends Manager {
     _ => null,
   };
 
-  /// The track that carries the group volume: the one on show, or for a
-  /// followed player the one it only holds.
-  Map<String, Object?>? get _groupTrack =>
-      _remote == null ? nowPlaying.value : _followedTrack;
-
   /// Whether the view's volume slider and mute act on the whole group
   /// the shown player plays in: the local player (issue #867) or a
   /// followed Music Assistant player, grouped in Music Assistant, with
   /// its switch on. A speaker other speakers were joined to stays a plain
   /// player there, so its own volume and mute would reach it alone.
   bool get groupVolumeActive =>
-      _groupPlayer != null && _groupTrack?['groupVolume'] is num;
+      _groupPlayer != null && _followedTrack?['groupVolume'] is num;
 
   /// The volume the view's slider shows, 0 to 100: the media volume
   /// setting locally, the followed player's last report otherwise, or
@@ -977,7 +973,7 @@ class SendspinManager extends Manager {
   int? get volumeLevel =>
       _volumeTarget ??
       (groupVolumeActive
-          ? (_groupTrack!['groupVolume'] as num).toInt()
+          ? (_followedTrack!['groupVolume'] as num).toInt()
           : _localMaster
           ? (_status['volume'] as num?)?.toInt()
           : _deviceVolume
@@ -1174,6 +1170,7 @@ class SendspinManager extends Manager {
         // The group this device plays in, whatever the track.
         'groupVolume': queue?['groupVolume'],
         'groupMuted': queue?['groupMuted'],
+        'groupOthers': queue?['groupOthers'],
       };
     }
     final wasPlaying = nowPlaying.value?['playing'] == true;
@@ -1310,6 +1307,7 @@ class SendspinManager extends Manager {
               'supportedCommands': _offered(queuedCommands),
             'groupVolume': _localQueueSnapshot?['groupVolume'],
             'groupMuted': _localQueueSnapshot?['groupMuted'],
+            'groupOthers': _localQueueSnapshot?['groupOthers'],
             'playing': _playing,
           }
         : null;
@@ -3617,6 +3615,7 @@ class SendspinManager extends Manager {
       'mediaUri',
       'groupVolume',
       'groupMuted',
+      'groupOthers',
     ]) {
       if (previous[key] != next[key]) return true;
     }
@@ -3633,6 +3632,17 @@ class SendspinManager extends Manager {
     return false;
   }
 
+  /// Keeps the group of a track that only waits as Music Assistant last
+  /// told it: speakers join and leave with nothing playing too.
+  void _syncQueuedGroup() {
+    final track = queued.value;
+    if (_remote != null || track == null) return;
+    const keys = ['groupVolume', 'groupMuted', 'groupOthers'];
+    final queue = _localQueueSnapshot;
+    if (keys.every((k) => track[k] == queue?[k])) return;
+    queued.value = {...track, for (final k in keys) k: queue?[k]};
+  }
+
   /// A queue snapshot supplies chapter metadata and playback position.
   /// Shuffle and repeat follow the queue too. An edit refreshes the panel.
   void _onWatchSnapshot(Map<String, Object?>? snapshot) {
@@ -3647,6 +3657,7 @@ class SendspinManager extends Manager {
         _watchFieldsChanged(previous, snapshot)) {
       _setNowPlaying(nowPlaying.value);
     }
+    _syncQueuedGroup();
     _syncClearedDrop();
     if (snapshot == null) return;
     _rebaseFromQueue(snapshot);
@@ -4320,7 +4331,7 @@ class SendspinManager extends Manager {
   /// acts on the group, the followed player's own or the local stand-in.
   bool get muted {
     if (groupVolumeActive) {
-      final track = _groupTrack;
+      final track = _followedTrack;
       // Music Assistant reports no group mute while only some speakers
       // are muted: a followed speaker's own stands in.
       final own = _remote == null ? null : track?['muted'];

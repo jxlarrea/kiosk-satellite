@@ -341,6 +341,7 @@ void main() {
       await follow(_player(members: ['p1', 'p2']));
       expect(emitted.last!['groupVolume'], 35);
       expect(emitted.last!['groupMuted'], isFalse);
+      expect(emitted.last!['groupOthers'], 1);
       expect(await remote.setGroupMute(true), isTrue);
       expect(sent, ['players/cmd/group_volume_mute p1 true']);
       // Shown at once, before the members report back.
@@ -361,13 +362,15 @@ void main() {
           'type': 'player',
           'volume_level': 50,
           'volume_muted': false,
-          'group_members': ['lead', 'p1'],
+          'group_members': ['lead', 'p1', 'p3'],
           'group_volume': 50,
           'group_volume_muted': false,
         },
       );
       expect(emitted.last!['groupVolume'], 50);
       expect(emitted.last!['volume'], 35);
+      // The leader and the third speaker.
+      expect(emitted.last!['groupOthers'], 2);
       // Music Assistant takes a member's id for its leader's.
       expect(await remote.setGroupMute(true), isTrue);
       expect(sent, ['players/cmd/group_volume_mute p1 true']);
@@ -377,6 +380,7 @@ void main() {
       await follow(_player());
       expect(emitted.last!.containsKey('groupVolume'), isFalse);
       expect(emitted.last!.containsKey('groupMuted'), isFalse);
+      expect(emitted.last!.containsKey('groupOthers'), isFalse);
     });
   });
 }

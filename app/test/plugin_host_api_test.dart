@@ -4079,6 +4079,12 @@ class _FakeMa extends MaPluginSocket {
 
 class _Player implements DashboardMedia {
   @override
+  bool get grouped => false;
+  @override
+  Future<List<GroupSpeaker>?> readSpeakers() async => null;
+  @override
+  Future<void> setSpeakerVolume(String id, int percent) async {}
+  @override
   final ValueNotifier<Map<String, Object?>?> nowPlaying = ValueNotifier(null);
   @override
   String get playerName => 'Living room';

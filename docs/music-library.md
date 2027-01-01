@@ -43,7 +43,7 @@ Hidden entries stay out of the library only. The music picker for alarms and sav
 
 The speaker pill at the top shows where the music plays. Tap it to open **Speakers**:
 
-- **Playing on** names the speaker and its group, with a volume slider for the speaker or the whole group, and one for each speaker in the group.
+- **Playing on** names the speaker and its group, with a volume slider for the speaker. In a group, **Group** is the volume of all of it and each speaker has a slider of its own. **Group** is hidden while **Adjust the group volume** is off for a Music Assistant player.
 - **Group** opens the list of speakers that can join it. Tick a speaker to add it and clear it to take it out.
 - **Move** opens the list of speakers the music can move to. See [Moving music](#moving-music).
 - **Other speakers** lists the source's other speakers. Tap one to play there instead. It becomes the player Now Playing follows, the same as picking it under **Media Player > Player**. Music that is already playing stays on the speaker it plays on.

@@ -14659,6 +14659,12 @@ void main() {
 
 class _FakeMedia implements DashboardMedia {
   @override
+  bool get grouped => false;
+  @override
+  Future<List<GroupSpeaker>?> readSpeakers() async => null;
+  @override
+  Future<void> setSpeakerVolume(String id, int percent) async {}
+  @override
   final ValueNotifier<Map<String, Object?>?> nowPlaying = ValueNotifier(null);
   final commands = <String>[];
 

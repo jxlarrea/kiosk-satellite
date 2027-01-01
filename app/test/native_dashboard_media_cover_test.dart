@@ -54,6 +54,8 @@ class _FakeSocket extends DashboardHaSocket {
 
 /// The kiosk's player with the artwork each address names.
 class _FakeMedia implements DashboardMedia {
+  @override
+  bool get grouped => false;
   final art = <String, Uint8List>{};
   int shown = 0;
 

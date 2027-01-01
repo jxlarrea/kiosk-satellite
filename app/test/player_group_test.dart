@@ -351,6 +351,60 @@ void main() {
     });
   });
 
+  // The speakers of a group with a volume each (issue #2269).
+  group('RemoteGroup.speakers', () {
+    List<(String, int?)> speakers(List<Object?> players, String id) => [
+      for (final s in MusicAssistantApi.groupFrom(players, id)!.speakers)
+        (s.name, s.volume),
+    ];
+    Map<String, Object?> player(
+      String id,
+      int? volume, {
+      List<String> members = const [],
+      String? syncedTo,
+      String type = 'player',
+    }) => {
+      'player_id': id,
+      'display_name': id,
+      'type': type,
+      'volume_level': volume,
+      'group_members': members,
+      'synced_to': syncedTo,
+      'can_group_with': ['Family', 'Kitchen', 'Patio'],
+    };
+    final all = [
+      player('Family', 40, syncedTo: 'Kitchen'),
+      player('Kitchen', 22, members: ['Kitchen', 'Family']),
+      player('Patio', 10),
+    ];
+
+    test('the leader comes first, whichever of them is followed', () {
+      for (final id in ['Kitchen', 'Family']) {
+        expect(speakers(all, id), [('Kitchen', 22), ('Family', 40)]);
+      }
+    });
+
+    test('a player alone has none', () {
+      expect(speakers(all, 'Patio'), isEmpty);
+    });
+
+    test('a saved group lists its members and not itself', () {
+      expect(
+        speakers([
+          player(
+            'Downstairs',
+            40,
+            members: ['Family', 'Kitchen'],
+            type: 'group',
+          ),
+          player('Family', 40),
+          player('Kitchen', 22),
+        ], 'Downstairs'),
+        [('Family', 40), ('Kitchen', 22)],
+      );
+    });
+  });
+
   group('sendspin.speaker_pill_players', () {
     test('reads back a list of ids and drops anything else', () {
       expect(decodeSpeakerPillPlayers('["ma:a","sonos:B"]'), [
