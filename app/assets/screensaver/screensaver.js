@@ -389,6 +389,21 @@ let holdCallback = null, holdRemaining = 0, holdStarted = 0;
 let photosActive = CFG.photoActive !== false;
 let pendingPhoto = null;
 let photoEpoch = 0;
+let slideEpoch = 0;
+
+/* Name the slide on screen to the app, which draws the photo's details over
+   the page. A photo is named once it is drawn: building its backdrop and
+   decoding it again can hold a slow device for seconds, and its details
+   would sit over the photo before it all that time (#2279). The third frame
+   after the hand-off is the first to run with the photo on screen. */
+function announceSlide(slide, drawn) {
+  const epoch = ++slideEpoch;
+  const send = () => { if (epoch === slideEpoch) bridge('slide', slide); };
+  if (!drawn) { send(); return; }
+  let frames = 3;
+  const tick = () => { if (--frames > 0) requestAnimationFrame(tick); else send(); };
+  requestAnimationFrame(tick);
+}
 
 function clearPhotoHold() {
   if (hold !== null) clearTimeout(hold);
@@ -449,7 +464,7 @@ async function playItem(hass, id, playlist, advance, intervalMs) {
   const epoch = ++photoEpoch;
   const cam = cameraOf(id);
   if (cam) {
-    bridge('slide', null); // no photo details for a camera
+    announceSlide(null); // no photo details for a camera
     log('camera: ' + cam);
     let webrtc = false;
     try { webrtc = !failedWebrtc.has(cam) && await cameraSupportsWebrtc(hass, cam); } catch (e) { log('camera: caps error ' + e); }
@@ -489,7 +504,7 @@ async function playItem(hass, id, playlist, advance, intervalMs) {
         if (epoch === photoEpoch && holdCallback === null) startPhotoHold(advance, holdMs);
       }, { once: true });
     }
-    bridge('slide', { id, video: true }); // no url, so no photo details
+    announceSlide({ id, video: true }); // no url, so no photo details
     showElement(v);
   } else {
     if (/^audio\//.test(resolved.mime_type || '')) {
@@ -508,9 +523,8 @@ async function playItem(hass, id, playlist, advance, intervalMs) {
       const show = () => {
         if (epoch !== photoEpoch) return;
         if (!photosActive) { pendingPhoto = show; return; }
-        // The app draws the photo's details over the page from its EXIF.
-        bridge('slide', { id, url });
         showElement(stillFor(img), { still: true, holdMs: intervalMs });
+        announceSlide({ id, url }, true);
         if (playlist.length > 1) startPhotoHold(advance, intervalMs);
       };
       if (img.decode) img.decode().then(show, show); else show();

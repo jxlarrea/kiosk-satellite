@@ -12,6 +12,9 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 ### Changed
 - **Wake word diagnostics recordings are what the wake word engine heard.** With KS-AEC, the clips used to come from the audio prepared for speech recognition, which can sound different from what KS-Wake scored. They now come from the same audio as the score.
 
+### Fixed
+- **Photo details changing before the photo on Home Assistant Media (#2279).** On a slow device such as an Echo Show 5, the date and camera details of the next photo could show for several seconds over the photo before it. They now change when the new photo is on the screen.
+
 ## v2027.1.1 - 2027-01-01
 
 ### Added

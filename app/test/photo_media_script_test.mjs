@@ -9,7 +9,7 @@ const playback = source.slice(source.indexOf('let cleanup = null;'), source.inde
 function harness() {
   let now = 0, id = 0;
   const timers = new Map();
-  const images = [], shown = [];
+  const images = [], shown = [], slides = [], frames = [];
   const context = vm.createContext({
     CFG: {}, window: {},
     document: {
@@ -21,9 +21,11 @@ function harness() {
     clearTimeout(id) { timers.delete(id); },
     log() {}, cameraOf() { return null; }, isVideo() { return false; },
     stillFor(image) { return image; }, showElement(image) { shown.push(image); },
-    bridge() {},
+    bridge(name, arg) { if (name === 'slide') slides.push(arg); },
+    requestAnimationFrame(callback) { frames.push(callback); },
   });
   vm.runInContext(playback, context);
+  const frame = () => frames.splice(0).forEach((callback) => callback());
   function advance(ms) {
     const end = now + ms;
     for (;;) {
@@ -35,7 +37,7 @@ function harness() {
     }
     now = end;
   }
-  return { context, advance, images, shown };
+  return { context, advance, images, shown, slides, frame };
 }
 
 test('photo holds keep their remaining time across screen-off', () => {
@@ -72,6 +74,32 @@ test('a late previous image cannot replace the current image', async () => {
   images[1].onload();
   images[0].onload();
   assert.deepEqual(shown, [images[1]]);
+});
+
+test('a photo is named to the app once it is drawn', async () => {
+  const { context: c, images, shown, slides, frame } = harness();
+  const hass = { send: async () => ({ url: '/photo.jpg' }), hassUrl: (u) => u };
+  await c.playItem(hass, 'one', ['one', 'two'], () => {}, 1000);
+  images[0].onload();
+  assert.deepEqual(shown, [images[0]]);
+  frame();
+  frame();
+  assert.equal(slides.length, 0);
+  // The next photo starting to load does not drop the name of this one.
+  await c.playItem(hass, 'two', ['one', 'two'], () => {}, 1000);
+  frame();
+  assert.deepEqual(slides.map((s) => s.id), ['one']);
+});
+
+test('a photo replaced before it is drawn is never named', async () => {
+  const { context: c, images, slides, frame } = harness();
+  const hass = { send: async () => ({ url: '/photo.jpg' }), hassUrl: (u) => u };
+  await c.playItem(hass, 'one', ['one', 'two'], () => {}, 1000);
+  images[0].onload();
+  await c.playItem(hass, 'two', ['one', 'two'], () => {}, 1000);
+  images[1].onload();
+  for (let i = 0; i < 4; i++) frame();
+  assert.deepEqual(slides.map((s) => s.id), ['two']);
 });
 
 function fillHarness() {
