@@ -7,6 +7,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../core/json_worker.dart';
 import '../../core/logging.dart';
+import '../home_assistant/ask_again.dart';
 import '../home_assistant/entity_list.dart';
 
 /// The native dashboards' own Home Assistant connection. It subscribes to
@@ -546,22 +547,18 @@ class DashboardHaSocket {
     return handle;
   }
 
-  /// Opens the subscription [handle] again after a wait, for one Home
-  /// Assistant refused for now, as for an entity that is not loaded yet.
-  /// The wait doubles each time, from 2 seconds to a minute. A reconnect
-  /// asks at once and starts the waits over.
+  /// Opens the subscription [handle] again after [askAgainWait], for one
+  /// Home Assistant refused for now, as for an entity that is not loaded
+  /// yet. A reconnect asks at once and starts the waits over.
   void askAgain(int handle) {
     if (!connected.value || !_subs.containsKey(handle)) return;
     final asked = _askedAgain[handle] ?? 0;
     _askedAgain[handle] = asked + 1;
     _askAgain[handle]?.cancel();
-    _askAgain[handle] = Timer(
-      Duration(seconds: asked < 5 ? 2 << asked : 60),
-      () {
-        _askAgain.remove(handle);
-        _open(handle);
-      },
-    );
+    _askAgain[handle] = Timer(askAgainWait(asked), () {
+      _askAgain.remove(handle);
+      _open(handle);
+    });
   }
 
   /// Closes the subscription [subscribe] answered [handle] for, and the

@@ -1,4 +1,5 @@
 import '../voice/ha_socket.dart' show HaError;
+import 'ask_again.dart';
 
 /// Home Assistant's error code for a `weather/subscribe_forecast` of a type
 /// the weather entity has no forecast of, as `daily` for the National
@@ -22,8 +23,7 @@ String daysForecastType(Object? supportedFeatures) {
 ///
 /// Any other refusal is for now, as for an entity that is not loaded yet
 /// after Home Assistant restarted (issue #2271). It is asked for again
-/// after a wait that doubles from 2 seconds to a minute, for as long as
-/// [wanted] says so, and [onWaiting] hears of the first one. Null when it
+/// after each [askAgainWait], for as long as [wanted] says so, and [onWaiting] hears of the first one. Null when it
 /// is not wanted any more. Throws when the entity has no forecast at all
 /// or the connection is lost.
 Future<T?> openDaysForecast<T>(
@@ -47,7 +47,7 @@ Future<T?> openDaysForecast<T>(
     if (refused!.code == forecastNotSupported) throw refused;
     if (!wanted()) return null;
     if (asked == 0) onWaiting?.call(refused);
-    await Future<void>.delayed(Duration(seconds: asked < 5 ? 2 << asked : 60));
+    await Future<void>.delayed(askAgainWait(asked));
   }
 }
 

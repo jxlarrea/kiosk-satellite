@@ -8,6 +8,7 @@ import '../../core/command_registry.dart';
 import '../../core/events.dart';
 import '../../core/manager.dart';
 import '../analytics/usage_counters.dart';
+import '../home_assistant/ask_again.dart';
 import '../home_assistant/forecast.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
@@ -712,19 +713,8 @@ class CalendarManager extends Manager implements CalendarStore {
     if (!_polled) {
       for (final c in cals) {
         try {
-          for (final (i, (from, to)) in spans.indexed) {
-            final end = await _socket.subscribe({
-              'type': 'calendar/event/subscribe',
-              'entity_id': c.entity,
-              'start': from.toUtc().toIso8601String(),
-              'end': to.toUtc().toIso8601String(),
-            }, (event) => _onEvents(generation, c.entity, i, event['events']));
-            if (generation != _generation) {
-              await end();
-              return;
-            }
-            _unsubscribe.add(end);
-          }
+          await _subscribeCalendar(generation, c.entity, spans);
+          if (generation != _generation) return;
         } catch (e) {
           if (generation != _generation) return;
           final text = '$e'.toLowerCase();
@@ -735,8 +725,12 @@ class CalendarManager extends Manager implements CalendarStore {
             break;
           }
           if (text.contains('not found')) {
-            log.warn('calendar', '${c.entity} is not in Home Assistant');
+            log.warn(
+              'calendar',
+              '${c.entity} is not in Home Assistant, asking again until it is',
+            );
             _byCalendar.remove(c.entity);
+            unawaited(_awaitCalendar(generation, c.entity, spans));
             continue;
           }
           log.warn('calendar', 'subscribing to ${c.entity} failed: $e');
@@ -747,10 +741,18 @@ class CalendarManager extends Manager implements CalendarStore {
     }
     if (generation != _generation) return;
     if (_polled) {
-      link = await _fetch(generation)
-          ? CalendarLink.polled
-          : CalendarLink.offline;
-      _poll = Timer.periodic(pollEvery, (_) => unawaited(_fetch(generation)));
+      final fetched = await _fetch(generation);
+      if (generation != _generation) return;
+      if (fetched) {
+        link = CalendarLink.polled;
+        _poll = Timer.periodic(pollEvery, (_) => unawaited(_fetch(generation)));
+      } else {
+        // Home Assistant may not have set up its calendars yet after a
+        // restart, which reads like one before 2026.5. The next try asks
+        // for live events again.
+        link = CalendarLink.offline;
+        _polled = false;
+      }
     }
     _subscribedOn = _socket.connections;
     if (link == CalendarLink.live || link == CalendarLink.polled) {
@@ -768,6 +770,67 @@ class CalendarManager extends Manager implements CalendarStore {
     }
     _check?.cancel();
     _check = Timer.periodic(checkEvery, (_) => _checkLink());
+  }
+
+  /// Subscribes to [calendar]'s events in each of [spans]. Throws when Home
+  /// Assistant refuses one, with none of them left open.
+  Future<void> _subscribeCalendar(
+    int generation,
+    String calendar,
+    List<(DateTime, DateTime)> spans,
+  ) async {
+    final ends = <Future<void> Function()>[];
+    try {
+      for (final (i, (from, to)) in spans.indexed) {
+        ends.add(
+          await _socket.subscribe({
+            'type': 'calendar/event/subscribe',
+            'entity_id': calendar,
+            'start': from.toUtc().toIso8601String(),
+            'end': to.toUtc().toIso8601String(),
+          }, (event) => _onEvents(generation, calendar, i, event['events'])),
+        );
+        if (generation != _generation) break;
+      }
+    } catch (_) {
+      for (final end in ends) {
+        await end();
+      }
+      rethrow;
+    }
+    if (generation == _generation) {
+      _unsubscribe.addAll(ends);
+      return;
+    }
+    for (final end in ends) {
+      await end();
+    }
+  }
+
+  /// Asks for a [calendar] Home Assistant does not have again until it
+  /// does, as one that is not loaded yet after a restart (issue #2271).
+  Future<void> _awaitCalendar(
+    int generation,
+    String calendar,
+    List<(DateTime, DateTime)> spans,
+  ) async {
+    for (var asked = 0; ; asked++) {
+      await Future<void>.delayed(askAgainWait(asked));
+      if (generation != _generation) return;
+      try {
+        await _subscribeCalendar(generation, calendar, spans);
+        // What its integration allows was not there to read either.
+        if (generation == _generation) unawaited(_loadPictures(generation));
+        return;
+      } catch (e) {
+        if (generation != _generation) return;
+        if ('$e'.toLowerCase().contains('not found')) continue;
+        log.warn('calendar', 'subscribing to $calendar failed: $e');
+        // The link check subscribes to everything again.
+        snapshot.value = snapshot.value.copyWith(link: CalendarLink.offline);
+        return;
+      }
+    }
   }
 
   /// A dropped socket ends its subscriptions without a word: notice and
