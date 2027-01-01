@@ -2,6 +2,8 @@
   "@@locale": "sl",
   "settingSendspinFullscreenControlsTitle": "Pokaži kontrolnike predvajanja",
   "settingSendspinFullscreenControlsDescription": "V pogledu »Zdaj se predvaja« prikaže gumbe za prejšnjo in naslednjo skladbo ter za predvajanje in premor, pa tudi vrstico napredka. Ko so kontrolniki vklopljeni, pogled zaprete z gumbom za zapiranje namesto z dotikom kjer koli na zaslonu.",
+  "settingSendspinFullscreenVolumeTitle": "Pokaži nadzor glasnosti",
+  "settingSendspinFullscreenVolumeDescription": "Prikaže gumb za glasnost in drsnike za glasnost v meniju skupine zvočnikov.",
   "settingSendspinFullscreenTextScaleTitle": "Velikost besedila",
   "settingSendspinFullscreenTextScaleDescription": "Velikost besedila za naslov skladbe, ime izvajalca, naslov albuma, besedilo pesmi in čakalno vrsto. Velja v obeh postavitvah in ob ohranjevalniku zaslona. Naslovnica se prilagodi, da pusti prostor za besedilo.",
   "settingSendspinFullscreenButtonScaleTitle": "Velikost gumbov",

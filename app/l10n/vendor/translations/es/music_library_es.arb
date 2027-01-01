@@ -47,6 +47,7 @@
   "settingLibrarySourcePickerTitle": "Mostrar selector de fuente",
   "settingLibrarySourcePickerDescription": "Muestra el selector de fuente en la biblioteca. Desactívalo para que la biblioteca se quede en la fuente elegida arriba.",
   "settingLibrarySpeakerPillDescription": "Muestra el selector de altavoces en la parte superior de la biblioteca.",
+  "settingLibraryVolumeDescription": "Muestra el volumen en la barra del reproductor y los controles deslizantes de volumen en el selector de altavoces.",
   "settingLibraryHiddenSpeakersTitle": "Mostrar altavoces ocultos",
   "settingLibraryHiddenSpeakersDescription": "Muestra los altavoces ocultos en Music Assistant.",
   "libraryDensityComfortable": "Amplia",

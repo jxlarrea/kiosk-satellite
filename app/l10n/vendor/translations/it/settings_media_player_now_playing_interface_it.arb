@@ -2,6 +2,8 @@
   "@@locale": "it",
   "settingSendspinFullscreenControlsTitle": "Mostra i controlli multimediali",
   "settingSendspinFullscreenControlsDescription": "Pulsanti precedente, riproduci/pausa e successivo e una barra di avanzamento nella vista In riproduzione. Con i controlli attivi, la vista si chiude con un pulsante di chiusura invece che con un tocco in qualsiasi punto.",
+  "settingSendspinFullscreenVolumeTitle": "Mostra il controllo del volume",
+  "settingSendspinFullscreenVolumeDescription": "Mostra il pulsante del volume e i cursori del volume nel menu del gruppo di altoparlanti.",
   "settingSendspinFullscreenTextScaleTitle": "Dimensione del testo",
   "settingSendspinFullscreenTextScaleDescription": "Dimensione del titolo del brano, dell'artista, dell'album, dei testi e della coda. Si applica in entrambi i layout e accanto al salvaschermo. La copertina si adatta per lasciare spazio al testo.",
   "settingSendspinFullscreenButtonScaleTitle": "Scala dei pulsanti",

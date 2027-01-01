@@ -2,6 +2,8 @@
   "@@locale": "ru",
   "settingSendspinFullscreenControlsTitle": "Показывать кнопки управления",
   "settingSendspinFullscreenControlsDescription": "Кнопки «предыдущий», «воспроизведение/пауза», «следующий» и полоса прогресса на виде «Сейчас играет». С ними кнопка закрытия убирает вид вместо касания где угодно.",
+  "settingSendspinFullscreenVolumeTitle": "Показывать регулятор громкости",
+  "settingSendspinFullscreenVolumeDescription": "Показывает кнопку громкости и ползунки громкости в меню группы динамиков.",
   "settingSendspinFullscreenTextScaleTitle": "Масштаб текста",
   "settingSendspinFullscreenTextScaleDescription": "Размер названия трека, исполнителя, альбома, текста песни и очереди. Применяется в обеих раскладках и рядом с заставкой. Обложка подстраивается, оставляя место тексту.",
   "settingSendspinFullscreenButtonScaleTitle": "Масштаб кнопок",

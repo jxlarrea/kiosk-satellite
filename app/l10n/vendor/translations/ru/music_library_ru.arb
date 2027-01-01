@@ -47,6 +47,7 @@
   "settingLibrarySourcePickerTitle": "Показывать выбор источника",
   "settingLibrarySourcePickerDescription": "Показывает выбор источника в библиотеке. Отключите, чтобы библиотека оставалась на источнике, выбранном выше.",
   "settingLibrarySpeakerPillDescription": "Показывает выбор динамика вверху библиотеки.",
+  "settingLibraryVolumeDescription": "Показывает громкость на панели плеера и ползунки громкости в выборе динамика.",
   "settingLibraryHiddenSpeakersTitle": "Показывать скрытые динамики",
   "settingLibraryHiddenSpeakersDescription": "Показывает динамики, скрытые в Music Assistant.",
   "libraryDensityComfortable": "Просторная",

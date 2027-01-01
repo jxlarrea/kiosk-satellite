@@ -1166,6 +1166,7 @@ class UiStrings {
   String get settingLibrarySourcePickerTitle => _msg('settingLibrarySourcePickerTitle');
   String get settingLibrarySourcePickerDescription => _msg('settingLibrarySourcePickerDescription');
   String get settingLibrarySpeakerPillDescription => _msg('settingLibrarySpeakerPillDescription');
+  String get settingLibraryVolumeDescription => _msg('settingLibraryVolumeDescription');
   String get settingLibraryHiddenSpeakersTitle => _msg('settingLibraryHiddenSpeakersTitle');
   String get settingLibraryHiddenSpeakersDescription => _msg('settingLibraryHiddenSpeakersDescription');
   String get settingLibraryHiddenTitle => _msg('settingLibraryHiddenTitle');
@@ -3485,6 +3486,8 @@ class UiStrings {
   String get mediaServerClosed => _msg('mediaServerClosed');
   String get settingSendspinFullscreenControlsTitle => _msg('settingSendspinFullscreenControlsTitle');
   String get settingSendspinFullscreenControlsDescription => _msg('settingSendspinFullscreenControlsDescription');
+  String get settingSendspinFullscreenVolumeTitle => _msg('settingSendspinFullscreenVolumeTitle');
+  String get settingSendspinFullscreenVolumeDescription => _msg('settingSendspinFullscreenVolumeDescription');
   String get settingSendspinFullscreenTextScaleTitle => _msg('settingSendspinFullscreenTextScaleTitle');
   String get settingSendspinFullscreenTextScaleDescription => _msg('settingSendspinFullscreenTextScaleDescription');
   String get settingSendspinFullscreenButtonScaleTitle => _msg('settingSendspinFullscreenButtonScaleTitle');

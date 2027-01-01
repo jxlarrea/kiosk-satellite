@@ -2,6 +2,8 @@
   "@@locale": "vi",
   "settingSendspinFullscreenControlsTitle": "Hiển thị điều khiển đa phương tiện",
   "settingSendspinFullscreenControlsDescription": "Các nút bài trước, phát/tạm dừng, bài tiếp theo và thanh tiến trình trên chế độ xem Đang phát. Khi bật nút điều khiển, nút đóng sẽ tắt chế độ xem thay vì chạm vào bất kỳ đâu.",
+  "settingSendspinFullscreenVolumeTitle": "Hiển thị điều khiển âm lượng",
+  "settingSendspinFullscreenVolumeDescription": "Hiển thị nút âm lượng và các thanh trượt âm lượng trong menu nhóm loa.",
   "settingSendspinFullscreenTextScaleTitle": "Tỷ lệ văn bản",
   "settingSendspinFullscreenTextScaleDescription": "Kích thước của tiêu đề bài hát, nghệ sĩ, album, lời bài hát và văn bản hàng đợi. Áp dụng cho cả hai bố cục và khi hiển thị cùng trình bảo vệ màn hình. Ảnh bìa sẽ tự điều chỉnh để chừa chỗ cho văn bản.",
   "settingSendspinFullscreenButtonScaleTitle": "Tỷ lệ nút bấm",

@@ -2,6 +2,8 @@
   "@@locale": "uk",
   "settingSendspinFullscreenControlsTitle": "Показувати елементи керування медіа",
   "settingSendspinFullscreenControlsDescription": "Кнопки «Попередній», «Відтворити/Пауза» та «Наступний» і смуга прогресу у режимі «Зараз грає». З увімкненим керуванням натомість закриває кнопка, а не дотик будь-де.",
+  "settingSendspinFullscreenVolumeTitle": "Показувати регулятор гучності",
+  "settingSendspinFullscreenVolumeDescription": "Показує кнопку гучності та повзунки гучності в меню групи динаміків.",
   "settingSendspinFullscreenTextScaleTitle": "Масштаб тексту",
   "settingSendspinFullscreenTextScaleDescription": "Розмір назви треку, виконавця, альбому, тексту пісні й черги. Стосується обох розкладок і режиму разом із заставкою. Обкладинка підлаштовується, щоб лишити місце для тексту.",
   "settingSendspinFullscreenButtonScaleTitle": "Масштаб кнопок",

@@ -11963,6 +11963,25 @@ const sendspinFullscreenControls = SettingDef<bool>(
   dependsOn: 'sendspin.player_active',
 );
 
+/// The volume button of the Now Playing view and the sliders in its
+/// speaker group menu (issue #2275), for a screen children can reach. The
+/// hardware volume keys still steer the player and the view then shows
+/// the level with nothing to drag. The menu opens with the media controls
+/// off too, so this does not depend on them.
+const sendspinFullscreenVolume = SettingDef<bool>(
+  key: 'sendspin.fullscreen_volume',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show volume control',
+  description:
+      'Show the volume button and the volume sliders in the speaker group '
+      'menu.',
+  category: 'Sendspin',
+  subpage: 'Now Playing',
+  section: 'User Interface',
+  dependsOn: 'sendspin.player_active',
+);
+
 const sendspinFullscreenTextScale = SettingDef<num>(
   key: 'sendspin.fullscreen_text_scale',
   type: SettingType.number,
@@ -12704,6 +12723,21 @@ const librarySpeakerPill = SettingDef<bool>(
   defaultValue: true,
   title: 'Show speaker selection pill',
   description: 'Show the speaker picker at the top of the library.',
+  category: 'Sendspin',
+  subpage: 'Music Library',
+  section: 'User Interface',
+);
+
+/// The volume in the library's player bar and the sliders in the Speakers
+/// sheet (issue #2275), for a screen children can reach.
+const libraryVolume = SettingDef<bool>(
+  key: 'library.volume',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Show volume control',
+  description:
+      'Show the volume in the player bar and the volume sliders in the '
+      'speaker picker.',
   category: 'Sendspin',
   subpage: 'Music Library',
   section: 'User Interface',
@@ -18668,6 +18702,7 @@ const List<SettingDef<Object>> allSettings = [
   libraryNavigation,
   librarySourcePicker,
   librarySpeakerPill,
+  libraryVolume,
   libraryHiddenSpeakers,
   libraryHidden,
   librarySort,
@@ -18680,6 +18715,7 @@ const List<SettingDef<Object>> allSettings = [
   sendspinPlayerShortcut,
   sendspinFullscreenOnPlay,
   sendspinFullscreenControls,
+  sendspinFullscreenVolume,
   sendspinFullscreenTextScale,
   sendspinFullscreenButtonScale,
   sendspinFullscreenLayout,

@@ -32708,5 +32708,20 @@
     "source": "c6d76e56dedf6d4b9a5e9251df8a7eeb90fd97be799b9e3faccec4c1ae6de117",
     "translation": "6654e638e4fb7ccaba3b2bca09297d76993a34c5d9d44812b8e8db3810c0541f",
     "author": "Xavier Larrea"
+  },
+  "settingLibraryVolumeDescription": {
+    "source": "0029842a42d4ea5296f19c7d480501d721502c1bdc683df4d502be3fb59e3f5c",
+    "translation": "6f719a61bd8bdcd6140207f8818dcd202d4203a5194bd4de58adb1f3ef6ffc85",
+    "author": "Xavier Larrea"
+  },
+  "settingSendspinFullscreenVolumeDescription": {
+    "source": "f13210b56527cd95986fc6d1a42e857e7af0ab0f3b73e112cf45e2190584c9f4",
+    "translation": "a8f3d6ae4892bc74fc07c64a7ab97909d8dde39045327c7c3ddc27c58a6b7910",
+    "author": "Xavier Larrea"
+  },
+  "settingSendspinFullscreenVolumeTitle": {
+    "source": "5402de74fd132dd2fb20685dcc31a91ac3921a9b3f168a9be6e7924fc5171d0a",
+    "translation": "2bac3a241b45f8a5097be4ee132197dd3da811e0ce5ec7dbd5767b9f4674d16e",
+    "author": "Xavier Larrea"
   }
 }

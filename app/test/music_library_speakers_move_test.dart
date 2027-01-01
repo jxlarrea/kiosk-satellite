@@ -387,6 +387,26 @@ void main() {
     });
   });
 
+  for (final (name, size) in [
+    ('a tablet', const Size(1280, 800)),
+    ('an Echo Show 5', const Size(960, 480)),
+    ('a phone', const Size(390, 844)),
+  ]) {
+    testWidgets('Show volume control off takes the sliders out on $name', (
+      tester,
+    ) async {
+      final c = await container(tester);
+      await tester.runAsync(() => c.settings.set(defs.libraryVolume, false));
+      await open(tester, c, size);
+      expect(tester.takeException(), isNull);
+      expect(find.byType(Slider), findsNothing);
+      // The speakers stay, to group and to move to.
+      expect(find.text('Upstairs Hallway Display + 1'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Group'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Move'), findsOneWidget);
+    });
+  }
+
   group('players hidden in Music Assistant (issue #2184)', () {
     void hide() => server.marks.addAll({
       'patio': {'hide_in_ui': true},

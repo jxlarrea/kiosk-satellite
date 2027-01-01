@@ -47,6 +47,7 @@
   "settingLibrarySourcePickerTitle": "显示来源选择",
   "settingLibrarySourcePickerDescription": "在音乐库中显示来源选择器。关闭后，音乐库将保持在上方设置的来源。",
   "settingLibrarySpeakerPillDescription": "在音乐库顶部显示扬声器选择器。",
+  "settingLibraryVolumeDescription": "显示播放栏中的音量，以及扬声器选择器中的音量滑块。",
   "settingLibraryHiddenSpeakersTitle": "显示隐藏的扬声器",
   "settingLibraryHiddenSpeakersDescription": "列出在 Music Assistant 中隐藏的扬声器。",
   "libraryDensityComfortable": "宽松",

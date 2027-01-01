@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "7801eb310eb66f53506394a494a587f9271dff4a",
+  "revision": "4b419cd92b61b587081812723b9bdc6ef2ae63e4",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "105c33eabf80f0c8400aef2be6f882b335a5311a59bd79f8de35e0162b18a32a",
@@ -45,7 +45,7 @@
     "logs_console_en.arb": "02d7388e4b742757e9472d1b1a77f58adcec0ba4004ba8e0704ab5d017fdce8e",
     "logs_general_en.arb": "aa0d8340c109e04aa6383c98642ff797667899c604719c2dcf94d059a8edab03",
     "logs_logcat_en.arb": "e859068386a59a36c581dfc0c973281f4c76a579590b6ee53656c0e3016f9ff4",
-    "music_library_en.arb": "9811afff8d6c30b61a1761c3217568051571e1794fdea52e79761aa74786456d",
+    "music_library_en.arb": "e044f1fa8d5853446f61da9d7caf20328842173b01febf1dc531a819b2fd32d1",
     "offline_notice_en.arb": "b0df7eeb481cd6fc6987f80789915dc3e7e6cec6e648af242df289ab254c013a",
     "player_controls_en.arb": "c1277d16a6a353e72fad08920384f281426f30364d11aac47c6af024f5b94a5b",
     "player_queue_en.arb": "2b9d165ec8649eab92534fc486a92172ba186e89d4f1632b6b2845d825796cda",
@@ -140,7 +140,7 @@
     "settings_media_player_general_en.arb": "0a71d8a55b130d0c85ec45b6d15140ed4dafad6a0fc898085152392071e79412",
     "settings_media_player_lyrics_en.arb": "a3e9a76488b78b46f4f7eef3307d4547250ec5b8c549731b78148eaaade4556e",
     "settings_media_player_music_assistant_en.arb": "2e2196c369fb3740e2bde1994bb1975b12992aa498408fa470867b39fb9befcf",
-    "settings_media_player_now_playing_interface_en.arb": "a6e086c0356d43641487cd7bdabeff1ef4c85dfb8b701e5c9fda77b82ae7184c",
+    "settings_media_player_now_playing_interface_en.arb": "bb7c962fe070495c6823921ab23d5af4132f307e3e6f3efe8834627798aa8351",
     "settings_media_player_now_playing_screensaver_en.arb": "120a2feaae4f19b4e6d3f5ada1bc6dad9dece3655ddc204f917441a2628d804d",
     "settings_media_player_picker_en.arb": "42ec3e6f91bee4bd316a6e6ac1d56040a309c5edbf1ccac3c90e59af1d87dab3",
     "settings_media_player_sendspin_en.arb": "5b77774e4bdc0af258d34fe3a4ee6379ea7df62bbdc2c3cc6583be9de871f7b8",

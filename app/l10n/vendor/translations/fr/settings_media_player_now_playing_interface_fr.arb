@@ -2,6 +2,8 @@
   "@@locale": "fr",
   "settingSendspinFullscreenControlsTitle": "Afficher les contrôles multimédias",
   "settingSendspinFullscreenControlsDescription": "Boutons précédent, lecture/pause et suivant ainsi qu'une barre de progression sur la vue Lecture en cours. Lorsque les contrôles sont affichés, un bouton de fermeture remplace l'appui n'importe où pour fermer la vue.",
+  "settingSendspinFullscreenVolumeTitle": "Afficher le contrôle du volume",
+  "settingSendspinFullscreenVolumeDescription": "Affiche le bouton de volume et les curseurs de volume dans le menu du groupe d'enceintes.",
   "settingSendspinFullscreenTextScaleTitle": "Échelle du texte",
   "settingSendspinFullscreenTextScaleDescription": "Taille du titre du morceau, de l'artiste, de l'album, des paroles et du texte de la file d'attente. S'applique aux deux dispositions, y compris lorsque la vue est affichée à côté de l'économiseur d'écran. La pochette s'ajuste pour laisser de la place au texte.",
   "settingSendspinFullscreenButtonScaleTitle": "Échelle des boutons",

@@ -2,6 +2,8 @@
   "@@locale": "hu",
   "settingSendspinFullscreenControlsTitle": "Médiavezérlők megjelenítése",
   "settingSendspinFullscreenControlsDescription": "Előző, lejátszás/szünet és következő gombok, valamint folyamatjelző sáv a Most szól nézeten. Bekapcsolt vezérlőknél egy bezárógomb zárja be a bárhová érintés helyett.",
+  "settingSendspinFullscreenVolumeTitle": "Hangerőszabályzó megjelenítése",
+  "settingSendspinFullscreenVolumeDescription": "Megmutatja a hangerőgombot és a hangerőcsúszkákat a hangszórócsoport menüjében.",
   "settingSendspinFullscreenTextScaleTitle": "Szövegméret",
   "settingSendspinFullscreenTextScaleDescription": "A szám címe, az előadó, az album, a dalszöveg és a lejátszási sor szövegének mérete. Mindkét elrendezésben és a képernyővédő mellett is érvényes. A borítókép igazodik, hogy helyet hagyjon a szövegnek.",
   "settingSendspinFullscreenButtonScaleTitle": "Gombméret",

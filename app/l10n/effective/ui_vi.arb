@@ -13395,6 +13395,19 @@
       ]
     }
   },
+  "settingLibraryVolumeDescription": "Hiển thị âm lượng trên thanh trình phát và các thanh trượt âm lượng trong bộ chọn loa.",
+  "@settingLibraryVolumeDescription": {
+    "context": "Music Library",
+    "description": "Setting description for Show volume control on the Music Library page. The player bar is at the bottom of the library and the speaker picker is the Speakers sheet.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibraryHiddenSpeakersTitle": "Hiển thị loa bị ẩn",
   "@settingLibraryHiddenSpeakersTitle": {
     "context": "Music Library",
@@ -43599,6 +43612,34 @@
   "@settingSendspinFullscreenControlsDescription": {
     "context": "Settings > Media Player > Now Playing > User Interface",
     "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > User Interface"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > User Interface"
+      ]
+    }
+  },
+  "settingSendspinFullscreenVolumeTitle": "Hiển thị điều khiển âm lượng",
+  "@settingSendspinFullscreenVolumeTitle": {
+    "context": "Settings > Media Player > Now Playing > User Interface",
+    "description": "Setting title: a switch that shows or hides the volume control, on the Now Playing page and on the Music Library page.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Now Playing > User Interface",
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Now Playing > User Interface",
+        "Media Player > Music Library"
+      ]
+    }
+  },
+  "settingSendspinFullscreenVolumeDescription": "Hiển thị nút âm lượng và các thanh trượt âm lượng trong menu nhóm loa.",
+  "@settingSendspinFullscreenVolumeDescription": {
+    "context": "Settings > Media Player > Now Playing > User Interface",
+    "description": "Setting description for Show volume control on the Now Playing page. The speaker group menu lists the speakers that play together.",
     "x-locations": {
       "device": [
         "Settings > Media Player > Now Playing > User Interface"

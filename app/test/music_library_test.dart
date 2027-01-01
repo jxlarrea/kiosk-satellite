@@ -1988,6 +1988,54 @@ void main() {
       });
     }
 
+    // A tablet's player bar has the slider, an Echo Show 5's the button
+    // that opens the Speakers sheet.
+    for (final (name, size, sliders) in [
+      ('a tablet', const Size(1280, 800), 1),
+      ('an Echo Show 5', const Size(960, 480), 0),
+    ]) {
+      testWidgets('Show volume control hides the player bar volume on $name', (
+        tester,
+      ) async {
+        final c = await container(ha: true);
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+        c.musicLibrary.visible.value = true;
+        // No length: the seek bar is a slider too.
+        c.sendspin.nowPlaying.value = {
+          'title': 'Track A',
+          'artist': 'Juniper Lane',
+          'playing': false,
+        };
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Stack(children: [MusicLibraryOverlay(container: c)]),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        final button = find.byIcon(Icons.volume_up_rounded);
+        final open = find.byIcon(Icons.open_in_full_rounded);
+        final before = tester.widgetList(find.byType(Slider)).length;
+        expect(button, findsOneWidget);
+        expect(open, findsOneWidget);
+        // Turned off while the library is open, as from the remote admin.
+        await c.settings.set(defs.libraryVolume, false);
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(button, findsNothing);
+        expect(tester.widgetList(find.byType(Slider)).length, before - sliders);
+        expect(open, findsOneWidget);
+        // Now Playing has its own switch.
+        expect(c.settings.get(defs.sendspinFullscreenVolume), isTrue);
+        expect(tester.takeException(), isNull);
+        c.musicLibrary.visible.value = false;
+        c.sendspin.nowPlaying.value = null;
+        await tester.pump(const Duration(seconds: 1));
+      });
+    }
+
     testWidgets('each grid density step changes the tile size', (tester) async {
       final source = _FakeSource(album);
       final c = await container(source: source);

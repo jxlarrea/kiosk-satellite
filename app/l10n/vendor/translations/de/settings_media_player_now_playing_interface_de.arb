@@ -2,6 +2,8 @@
   "@@locale": "de",
   "settingSendspinFullscreenControlsTitle": "Mediensteuerung anzeigen",
   "settingSendspinFullscreenControlsDescription": "Schaltflächen für vorherigen Titel, Wiedergabe/Pause und nächsten Titel sowie eine Fortschrittsleiste in „Jetzt läuft“. Wenn die Steuerung aktiviert ist, wird die Ansicht über eine Schaltfläche geschlossen statt durch Tippen auf eine beliebige Stelle des Bildschirms.",
+  "settingSendspinFullscreenVolumeTitle": "Lautstärkeregelung anzeigen",
+  "settingSendspinFullscreenVolumeDescription": "Zeigt die Lautstärke-Schaltfläche und die Lautstärkeregler im Menü der Lautsprechergruppe.",
   "settingSendspinFullscreenTextScaleTitle": "Textskalierung",
   "settingSendspinFullscreenTextScaleDescription": "Größe von Titel, Interpret, Album, Songtexten und Warteschlangentext. Gilt für beide Layouts sowie in Kombination mit dem Bildschirmschoner. Das Cover wird angepasst, um Platz für den Text zu schaffen.",
   "settingSendspinFullscreenButtonScaleTitle": "Schaltflächenskalierung",

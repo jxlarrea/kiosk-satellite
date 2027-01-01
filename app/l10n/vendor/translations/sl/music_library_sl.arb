@@ -47,6 +47,7 @@
   "settingLibrarySourcePickerTitle": "Pokaži izbiro vira",
   "settingLibrarySourcePickerDescription": "V knjižnici prikaže izbirnik vira. Če to možnost izklopite, knjižnica uporablja zgoraj izbrani vir.",
   "settingLibrarySpeakerPillDescription": "Na vrhu knjižnice prikaže izbirnik zvočnika.",
+  "settingLibraryVolumeDescription": "Prikaže glasnost v vrstici predvajalnika in drsnike za glasnost v izbirniku zvočnika.",
   "settingLibraryHiddenSpeakersTitle": "Pokaži skrite zvočnike",
   "settingLibraryHiddenSpeakersDescription": "Prikaže zvočnike, ki so skriti na strežniku Music Assistant.",
   "settingLibraryHiddenTitle": "Pokaži sezname in mape",

@@ -2,6 +2,8 @@
   "@@locale": "zh_CN",
   "settingSendspinFullscreenControlsTitle": "显示媒体控制",
   "settingSendspinFullscreenControlsDescription": "在“正在播放”页面中显示上一曲、播放/暂停、下一曲按钮和进度条。启用控制后，需使用关闭按钮退出，而非点击任意位置。",
+  "settingSendspinFullscreenVolumeTitle": "显示音量控制",
+  "settingSendspinFullscreenVolumeDescription": "显示音量按钮，以及扬声器组菜单中的音量滑块。",
   "settingSendspinFullscreenTextScaleTitle": "文字缩放",
   "settingSendspinFullscreenTextScaleDescription": "曲目标题、艺人、专辑、歌词和队列文字的大小。适用于两种布局及与屏保并排显示时。封面会调整大小，为文字留出空间。",
   "settingSendspinFullscreenButtonScaleTitle": "按钮缩放",

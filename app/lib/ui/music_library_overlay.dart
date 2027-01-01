@@ -181,7 +181,8 @@ class _MusicLibraryScreenState extends State<MusicLibraryScreen>
               e.key == defs.libraryNavigation.key ||
               e.key == defs.libraryTextScale.key ||
               e.key == defs.librarySourcePicker.key ||
-              e.key == defs.librarySpeakerPill.key)) {
+              e.key == defs.librarySpeakerPill.key ||
+              e.key == defs.libraryVolume.key)) {
         setState(() {});
       }
       if (mounted && e.key == defs.libraryHidden.key) {
@@ -4351,7 +4352,10 @@ class _MiniPlayerState extends State<_MiniPlayer> {
           color: widget.queueOpen ? on : off,
           size: 22,
         ),
-      if (now != null && c.sendspin.volumeAvailable && level != null) ...[
+      if (now != null &&
+          c.settings.get(defs.libraryVolume) &&
+          c.sendspin.volumeAvailable &&
+          level != null) ...[
         button(
           muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
           muted ? s.mediaUnmute : s.mediaMute,

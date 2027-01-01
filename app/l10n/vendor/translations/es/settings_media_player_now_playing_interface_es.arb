@@ -2,6 +2,8 @@
   "@@locale": "es",
   "settingSendspinFullscreenControlsTitle": "Mostrar controles multimedia",
   "settingSendspinFullscreenControlsDescription": "Botones de pista anterior, reproducir o pausar y pista siguiente, junto con una barra de progreso en Reproduciendo Ahora. Con los controles activados, se cierra con un botón en lugar de tocar cualquier parte de la pantalla.",
+  "settingSendspinFullscreenVolumeTitle": "Mostrar control de volumen",
+  "settingSendspinFullscreenVolumeDescription": "Muestra el botón de volumen y los controles deslizantes de volumen en el menú del grupo de altavoces.",
   "settingSendspinFullscreenTextScaleTitle": "Escala del texto",
   "settingSendspinFullscreenTextScaleDescription": "Tamaño del título de la pista, artista, álbum, letras y texto de la cola. Se aplica en ambas distribuciones y junto al protector de pantalla. La portada se ajusta para dejar espacio al texto.",
   "settingSendspinFullscreenButtonScaleTitle": "Escala de los botones",

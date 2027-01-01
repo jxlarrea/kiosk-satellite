@@ -1772,6 +1772,7 @@ class SendspinManager extends Manager {
         'sendspin.fullscreen_return',
         'sendspin.fullscreen_return_view',
         'sendspin.fullscreen_queue',
+        'sendspin.fullscreen_volume',
         'sendspin.fullscreen_double_tap',
         'sendspin.fullscreen_close_button',
         'sendspin.fullscreen_on_play',

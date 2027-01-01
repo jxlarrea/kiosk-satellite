@@ -47,6 +47,7 @@
   "settingLibrarySourcePickerTitle": "Mostra la selezione della sorgente",
   "settingLibrarySourcePickerDescription": "Mostra il selettore della sorgente nella libreria. Disattivalo per mantenere la libreria sulla sorgente impostata sopra.",
   "settingLibrarySpeakerPillDescription": "Mostra il selettore degli altoparlanti in cima alla libreria.",
+  "settingLibraryVolumeDescription": "Mostra il volume nella barra del lettore e i cursori del volume nel selettore degli altoparlanti.",
   "settingLibraryHiddenSpeakersTitle": "Mostra gli altoparlanti nascosti",
   "settingLibraryHiddenSpeakersDescription": "Elenca gli altoparlanti nascosti in Music Assistant.",
   "libraryDensityComfortable": "Ampia",

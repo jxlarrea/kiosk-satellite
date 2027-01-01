@@ -195,6 +195,7 @@ void main() {
         containsAll([
           defs.sendspinFullscreenOnPlay,
           defs.sendspinFullscreenControls,
+          defs.sendspinFullscreenVolume,
           defs.sendspinFullscreenLayout,
           defs.sendspinFullscreenDoubleTap,
           defs.sendspinFullscreenCloseButton,
@@ -3166,6 +3167,41 @@ void main() {
       expect(find.textContaining('%'), findsNothing);
       // The held level's timer runs out before the tree goes.
       await tester.pump(const Duration(seconds: 4));
+    });
+
+    testWidgets('Show volume control off leaves only the level a key shows', (
+      tester,
+    ) async {
+      await pump(tester, settings: {'ks.audio.media_volume': 40});
+      expect(find.byIcon(Icons.volume_up_outlined), findsOneWidget);
+      // Turned off while the view is up, as from the remote admin.
+      await container.settings.set(defs.sendspinFullscreenVolume, false);
+      await settle(tester);
+      expect(find.byIcon(Icons.volume_up_outlined), findsNothing);
+      // The transport keeps its place without it.
+      expect(find.byIcon(Icons.skip_next_rounded), findsOneWidget);
+      // A hardware key shows the level. A drag or a tap there does nothing.
+      container.sendspin.volumeNudge.value++;
+      await tester.pump();
+      expect(find.text('40%'), findsOneWidget);
+      await tester.drag(
+        find.byType(Slider).first,
+        const Offset(200, 0),
+        warnIfMissed: false,
+      );
+      await tester.tap(
+        find.byIcon(Icons.volume_up_rounded),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      expect(container.settings.get(defs.mediaVolume), 40);
+      expect(container.sendspin.muted, isFalse);
+      expect(find.text('40%'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.text('40%'), findsNothing);
+      await container.settings.set(defs.sendspinFullscreenVolume, true);
+      await settle(tester);
+      expect(find.byIcon(Icons.volume_up_outlined), findsOneWidget);
     });
 
     // The volume slider takes the seek bar's place without moving it

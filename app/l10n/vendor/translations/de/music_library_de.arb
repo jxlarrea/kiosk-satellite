@@ -47,6 +47,7 @@
   "settingLibrarySourcePickerTitle": "Quellenauswahl anzeigen",
   "settingLibrarySourcePickerDescription": "Zeigt die Quellenauswahl in der Bibliothek. Schalte sie aus, damit die Bibliothek bei der oben gewählten Quelle bleibt.",
   "settingLibrarySpeakerPillDescription": "Zeigt die Lautsprecherauswahl oben in der Bibliothek.",
+  "settingLibraryVolumeDescription": "Zeigt die Lautstärke in der Player-Leiste und die Lautstärkeregler in der Lautsprecherauswahl.",
   "settingLibraryHiddenSpeakersTitle": "Ausgeblendete Lautsprecher anzeigen",
   "settingLibraryHiddenSpeakersDescription": "Zeigt die Lautsprecher, die in Music Assistant ausgeblendet sind.",
   "libraryDensityComfortable": "Großzügig",

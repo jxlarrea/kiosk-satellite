@@ -47,6 +47,7 @@
   "settingLibrarySourcePickerTitle": "Afficher le choix de la source",
   "settingLibrarySourcePickerDescription": "Affiche le choix de la source dans la bibliothèque. Désactivez-le pour garder la bibliothèque sur la source choisie plus haut.",
   "settingLibrarySpeakerPillDescription": "Affiche le choix de l’enceinte en haut de la bibliothèque.",
+  "settingLibraryVolumeDescription": "Affiche le volume dans la barre du lecteur et les curseurs de volume dans le choix de l’enceinte.",
   "settingLibraryHiddenSpeakersTitle": "Afficher les enceintes masquées",
   "settingLibraryHiddenSpeakersDescription": "Affiche les enceintes masquées dans Music Assistant.",
   "libraryDensityComfortable": "Confortable",

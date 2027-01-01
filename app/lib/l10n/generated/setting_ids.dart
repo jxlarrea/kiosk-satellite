@@ -1416,6 +1416,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingSendspinFullscreenControlsTitle",
     "description": "settingSendspinFullscreenControlsDescription",
   },
+  "sendspin.fullscreen_volume": {
+    "title": "settingSendspinFullscreenVolumeTitle",
+    "description": "settingSendspinFullscreenVolumeDescription",
+  },
   "sendspin.fullscreen_text_scale": {
     "title": "settingSendspinFullscreenTextScaleTitle",
     "description": "settingSendspinFullscreenTextScaleDescription",
@@ -2899,6 +2903,10 @@ const settingMessageIds = <String, Map<String, String>>{
   "library.speaker_pill": {
     "title": "settingSendspinSpeakerPillTitle",
     "description": "settingLibrarySpeakerPillDescription",
+  },
+  "library.volume": {
+    "title": "settingSendspinFullscreenVolumeTitle",
+    "description": "settingLibraryVolumeDescription",
   },
   "library.hidden_speakers": {
     "title": "settingLibraryHiddenSpeakersTitle",

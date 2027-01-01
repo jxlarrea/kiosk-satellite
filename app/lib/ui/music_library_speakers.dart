@@ -7,7 +7,8 @@ import '../l10n/generated/ui_strings.dart';
 import '../l10n/messages.dart';
 import '../managers/music_library/music_library_manager.dart';
 import '../managers/sendspin/remote_player.dart';
-import '../managers/settings/definitions.dart' show libraryHiddenSpeakers;
+import '../managers/settings/definitions.dart'
+    show libraryHiddenSpeakers, libraryVolume;
 import 'kit.dart';
 import 'music_library_overlay.dart' show LibraryMenuText;
 import 'theme.dart';
@@ -270,7 +271,8 @@ class _SpeakersSheetState extends State<_SpeakersSheet> {
     // is in the list of its group's speakers already.
     final listed =
         !c.sendspin.groupVolumeActive && members.any((m) => m.volume != null);
-    final volume = c.sendspin.volumeAvailable && !listed
+    final volumes = c.settings.get(libraryVolume);
+    final volume = volumes && c.sendspin.volumeAvailable && !listed
         ? c.sendspin.volumeLevel
         : null;
     final label = TextStyle(
@@ -365,7 +367,7 @@ class _SpeakersSheetState extends State<_SpeakersSheet> {
                               },
                             ),
                           for (final m in members)
-                            if (m.volume != null)
+                            if (volumes && m.volume != null)
                               _VolumeRow(
                                 label: m.name,
                                 value: _levels[m.id] ?? m.volume!.toDouble(),

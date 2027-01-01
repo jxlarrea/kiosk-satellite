@@ -519,6 +519,19 @@
       ]
     }
   },
+  "settingLibraryVolumeDescription": "Show the volume in the player bar and the volume sliders in the speaker picker.",
+  "@settingLibraryVolumeDescription": {
+    "context": "Music Library",
+    "description": "Setting description for Show volume control on the Music Library page. The player bar is at the bottom of the library and the speaker picker is the Speakers sheet.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Music Library"
+      ],
+      "remoteAdmin": [
+        "Media Player > Music Library"
+      ]
+    }
+  },
   "settingLibraryHiddenSpeakersTitle": "Show hidden speakers",
   "@settingLibraryHiddenSpeakersTitle": {
     "context": "Music Library",

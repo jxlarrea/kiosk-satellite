@@ -2,6 +2,8 @@
   "@@locale": "nl",
   "settingSendspinFullscreenControlsTitle": "Mediaknoppen tonen",
   "settingSendspinFullscreenControlsDescription": "Toon knoppen voor vorige, afspelen/pauzeren en volgende, plus een voortgangsbalk in Speelt nu. Als bediening zichtbaar is, sluit je de weergave met een sluitknop in plaats van met een tik op een willekeurige plek.",
+  "settingSendspinFullscreenVolumeTitle": "Volumeregeling tonen",
+  "settingSendspinFullscreenVolumeDescription": "Toont de volumeknop en de volumeschuifregelaars in het menu van de luidsprekergroep.",
   "settingSendspinFullscreenTextScaleTitle": "Tekstschaal",
   "settingSendspinFullscreenTextScaleDescription": "Grootte van de titel, artiest, albumnaam, songtekst en wachtrijtekst. Geldt voor beide indelingen en naast de schermbeveiliging. De albumhoes wordt aangepast om ruimte voor de tekst te maken.",
   "settingSendspinFullscreenButtonScaleTitle": "Knoppenschaal",

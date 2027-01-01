@@ -3314,6 +3314,9 @@ class _GroupMenuState extends State<_GroupMenu> {
     final screen = MediaQuery.sizeOf(context);
     final group = _group;
     final members = _members;
+    final volumes = widget.container.settings.get(
+      defs.sendspinFullscreenVolume,
+    );
     final isLocal = widget.container.sendspin.followedPlayerName.isEmpty;
     final scale = widget.scale;
     final titleStyle = TextStyle(
@@ -3428,7 +3431,7 @@ class _GroupMenuState extends State<_GroupMenu> {
                         // The leader's own volume, once there is a group for it
                         // to lead.
                         if (group?.leaderVolume case final level?
-                            when members.any((m) => m.inGroup))
+                            when volumes && members.any((m) => m.inGroup))
                           _volume(group!.leaderId, level, 46),
                         const Divider(height: 1, color: Colors.white12),
                         if (_loading)
@@ -3539,7 +3542,8 @@ class _GroupMenuState extends State<_GroupMenu> {
                                   ),
                                   // A member's own volume while it plays in the group.
                                   if (m.volume case final level?
-                                      when m.inGroup &&
+                                      when volumes &&
+                                          m.inGroup &&
                                           !_pending.contains(m.id))
                                     _volume(m.id, level, 50),
                                 ],
@@ -3808,7 +3812,8 @@ class _NowPlayingControlsState extends State<_NowPlayingControls> {
   }
 
   /// A hardware volume key moved the player (issue #544): show the
-  /// slider for a moment, the way the system shows its own volume.
+  /// slider for a moment, the way the system shows its own volume. With
+  /// Show volume control off it only shows the level.
   void _onVolumeNudge() {
     if (!mounted || !c.sendspin.volumeAvailable) return;
     if (!_volumeOpen) setState(() => _volumeOpen = true);
@@ -3842,7 +3847,8 @@ class _NowPlayingControlsState extends State<_NowPlayingControls> {
     });
     _settingsSub = c.bus.on<SettingChanged>().listen((e) {
       if (e.key == defs.sendspinLyrics.key ||
-          e.key == defs.sendspinFullscreenQueue.key) {
+          e.key == defs.sendspinFullscreenQueue.key ||
+          e.key == defs.sendspinFullscreenVolume.key) {
         _rebuild();
       }
     });
@@ -4071,11 +4077,12 @@ class _NowPlayingControlsState extends State<_NowPlayingControls> {
     // The volume toggle leads the left cluster; the right one keeps a
     // blank so the transport stays centered with three slots a side.
     final volumeAvailable = c.sendspin.volumeAvailable;
+    final volumeShown = c.settings.get(defs.sendspinFullscreenVolume);
     final volumeOpen = _volumeOpen && volumeAvailable;
     final level =
         _volumeDrag ?? c.sendspin.volumeLevel?.toDouble().clamp(0.0, 100.0);
     final muted = c.sendspin.muted;
-    final volume = volumeAvailable
+    final volume = volumeAvailable && volumeShown
         ? btn(
             muted
                 ? (volumeOpen
@@ -4164,65 +4171,75 @@ class _NowPlayingControlsState extends State<_NowPlayingControls> {
             // seek bar takes (the bar, then the times' line with the level
             // at the right), so the block keeps its height and nothing
             // above it moves.
-            SizedBox(
-              height: 24 * scale,
-              child: Row(
-                children: [
-                  // The speaker beside the slider mutes: lit and crossed
-                  // while it is.
-                  btn(
-                    muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                    () async {
-                      _armVolumeClose();
-                      await c.sendspin.toggleMute();
-                      // The local mute is the manager's alone; a followed
-                      // player reports its own back through the snapshot.
-                      if (mounted) setState(() {});
-                    },
-                    size: 32,
-                    label: muted
-                        ? l10n(context).mediaUnmute
-                        : l10n(context).mediaMute,
-                    color: muted ? Colors.white : Colors.white70,
-                  ),
-                  Expanded(
-                    child: CompassClaimTouches(
-                      child: _trackShadow(
-                        scale: scale,
-                        shadows: widget.shadows,
-                        child: SliderTheme(
-                          data: SliderThemeData(
-                            trackHeight: 4 * scale,
-                            activeTrackColor: Colors.white,
-                            inactiveTrackColor: Colors.white30,
-                            thumbColor: Colors.white,
-                            overlayColor: Colors.white24,
-                            thumbShape: RoundSliderThumbShape(
-                              enabledThumbRadius: 7 * scale,
+            // Opened by a hardware key with Show volume control off, it
+            // shows the level and takes no touch or focus.
+            IgnorePointer(
+              ignoring: !volumeShown,
+              child: ExcludeFocus(
+                excluding: !volumeShown,
+                child: SizedBox(
+                  height: 24 * scale,
+                  child: Row(
+                    children: [
+                      // The speaker beside the slider mutes: lit and crossed
+                      // while it is.
+                      btn(
+                        muted
+                            ? Icons.volume_off_rounded
+                            : Icons.volume_up_rounded,
+                        () async {
+                          _armVolumeClose();
+                          await c.sendspin.toggleMute();
+                          // The local mute is the manager's alone; a followed
+                          // player reports its own back through the snapshot.
+                          if (mounted) setState(() {});
+                        },
+                        size: 32,
+                        label: muted
+                            ? l10n(context).mediaUnmute
+                            : l10n(context).mediaMute,
+                        color: muted ? Colors.white : Colors.white70,
+                      ),
+                      Expanded(
+                        child: CompassClaimTouches(
+                          child: _trackShadow(
+                            scale: scale,
+                            shadows: widget.shadows,
+                            child: SliderTheme(
+                              data: SliderThemeData(
+                                trackHeight: 4 * scale,
+                                activeTrackColor: Colors.white,
+                                inactiveTrackColor: Colors.white30,
+                                thumbColor: Colors.white,
+                                overlayColor: Colors.white24,
+                                thumbShape: RoundSliderThumbShape(
+                                  enabledThumbRadius: 7 * scale,
+                                ),
+                                overlayShape: RoundSliderOverlayShape(
+                                  overlayRadius: 16 * scale,
+                                ),
+                                trackShape: const RectangularSliderTrackShape(),
+                              ),
+                              child: Slider(
+                                semanticFormatterCallback: (value) =>
+                                    '${l10n(context).mediaVolume}: ${value.round()}%',
+                                value: level ?? 0,
+                                max: 100,
+                                onChanged: level == null
+                                    ? null
+                                    : (v) {
+                                        _armVolumeClose();
+                                        setState(() => _volumeDrag = v);
+                                      },
+                                onChangeEnd: level == null ? null : _setVolume,
+                              ),
                             ),
-                            overlayShape: RoundSliderOverlayShape(
-                              overlayRadius: 16 * scale,
-                            ),
-                            trackShape: const RectangularSliderTrackShape(),
-                          ),
-                          child: Slider(
-                            semanticFormatterCallback: (value) =>
-                                '${l10n(context).mediaVolume}: ${value.round()}%',
-                            value: level ?? 0,
-                            max: 100,
-                            onChanged: level == null
-                                ? null
-                                : (v) {
-                                    _armVolumeClose();
-                                    setState(() => _volumeDrag = v);
-                                  },
-                            onChangeEnd: level == null ? null : _setVolume,
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
             _barTimes(

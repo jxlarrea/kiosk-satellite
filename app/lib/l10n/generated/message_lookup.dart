@@ -939,6 +939,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingLibrarySourcePickerDescription,
   'settingLibrarySpeakerPillDescription': (s) =>
       s.settingLibrarySpeakerPillDescription,
+  'settingLibraryVolumeDescription': (s) => s.settingLibraryVolumeDescription,
   'settingLibraryHiddenSpeakersTitle': (s) =>
       s.settingLibraryHiddenSpeakersTitle,
   'settingLibraryHiddenSpeakersDescription': (s) =>
@@ -3495,6 +3496,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingSendspinFullscreenControlsTitle,
   'settingSendspinFullscreenControlsDescription': (s) =>
       s.settingSendspinFullscreenControlsDescription,
+  'settingSendspinFullscreenVolumeTitle': (s) =>
+      s.settingSendspinFullscreenVolumeTitle,
+  'settingSendspinFullscreenVolumeDescription': (s) =>
+      s.settingSendspinFullscreenVolumeDescription,
   'settingSendspinFullscreenTextScaleTitle': (s) =>
       s.settingSendspinFullscreenTextScaleTitle,
   'settingSendspinFullscreenTextScaleDescription': (s) =>

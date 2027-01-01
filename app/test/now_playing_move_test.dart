@@ -76,8 +76,10 @@ void main() {
     WidgetTester tester, {
     Size size = const Size(1280, 800),
     bool playing = true,
+    bool volume = true,
   }) async {
     SharedPreferences.setMockInitialValues({
+      'ks.sendspin.fullscreen_volume': volume,
       'ks.screensaver.mode': 'clock',
       'ks.sendspin.fullscreen': true,
       'ks.sendspin.fullscreen_split': true,
@@ -196,6 +198,25 @@ void main() {
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pump();
       expect(row('Kitchen'), findsOneWidget);
+      expect(moveRow, findsOneWidget);
+      await close(tester);
+    });
+  }
+
+  for (final volume in [true, false]) {
+    testWidgets('Show volume control $volume in the speaker menu', (
+      tester,
+    ) async {
+      await open(tester, volume: volume);
+      expect(
+        find.descendant(of: menu, matching: find.byType(Slider)),
+        volume ? findsOneWidget : findsNothing,
+      );
+      // The speakers stay, to group and to move to.
+      expect(
+        find.descendant(of: menu, matching: find.text('Kitchen')),
+        findsOneWidget,
+      );
       expect(moveRow, findsOneWidget);
       await close(tester);
     });

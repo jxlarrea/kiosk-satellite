@@ -2,6 +2,8 @@
   "@@locale": "pl",
   "settingSendspinFullscreenControlsTitle": "Pokaż sterowanie odtwarzaniem",
   "settingSendspinFullscreenControlsDescription": "Przyciski poprzedni, odtwórz/wstrzymaj i następny oraz pasek postępu na ekranie „Teraz odtwarzane”. Przy włączonym sterowaniu ekran zamyka się przyciskiem zamknięcia zamiast dotknięciem w dowolnym miejscu.",
+  "settingSendspinFullscreenVolumeTitle": "Pokaż regulację głośności",
+  "settingSendspinFullscreenVolumeDescription": "Pokazuje przycisk głośności i suwaki głośności w menu grupy głośników.",
   "settingSendspinFullscreenTextScaleTitle": "Skala tekstu",
   "settingSendspinFullscreenTextScaleDescription": "Rozmiar tytułu utworu, wykonawcy, albumu, tekstu utworu i kolejki. Dotyczy obu układów oraz wyświetlania obok wygaszacza ekranu. Okładka albumu dopasowuje się, aby zostawić miejsce na tekst.",
   "settingSendspinFullscreenButtonScaleTitle": "Skala przycisków",
