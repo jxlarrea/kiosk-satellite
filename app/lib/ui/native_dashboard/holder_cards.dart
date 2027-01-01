@@ -47,7 +47,9 @@ double swipeHeight(
   final pages = _shown(card, shows);
   final tall = pages.isEmpty
       ? m.rowHeight
-      : pages.map((c) => stackedHeight(c, width, m)).reduce(math.max);
+      : pages
+            .map((c) => stackedHeight(c, width, m, shows: shows))
+            .reduce(math.max);
   return tall + (_dotsBelow(card) ? _dotsHeight(m) : 0);
 }
 
@@ -62,7 +64,9 @@ double tabsHeight(
   final tabs = _shown(card, shows);
   final tall = tabs.isEmpty
       ? m.rowHeight
-      : tabs.map((c) => stackedHeight(c, width, m)).reduce(math.max);
+      : tabs
+            .map((c) => stackedHeight(c, width, m, shows: shows))
+            .reduce(math.max);
   return tabBarHeight(m) + m.gap + tall;
 }
 
@@ -207,10 +211,14 @@ class ShownCardsBuilder extends StatelessWidget {
       watchKey: card,
       width: width,
       enabled: !editing,
-      builder: (context, inputs) {
-        if (inputs == null) return builder(context, null);
-        return builder(context, (v) => visibilityMet(v, inputs));
-      },
+      // A card in it that measures a new height moves the ones after it,
+      // also when the card that holds them stays as tall as it was.
+      builder: (context, inputs) => ListenableBuilder(
+        listenable: measuredCardHeights,
+        builder: (context, _) => inputs == null
+            ? builder(context, null)
+            : builder(context, (v) => visibilityMet(v, inputs)),
+      ),
     );
   }
 }
@@ -576,7 +584,7 @@ class _SwipeCardState extends State<SwipeCard> {
                         return ScrollingCards(
                           place: 'page-${page.id}',
                           builder: () => (
-                            height: stackedHeight(page, width, m),
+                            height: stackedHeight(page, width, m, shows: shows),
                             child: DashboardCardView(card: page, scope: scope),
                           ),
                         );
@@ -585,7 +593,7 @@ class _SwipeCardState extends State<SwipeCard> {
                         alignment: Alignment.topCenter,
                         child: SizedBox(
                           height: math.min(
-                            stackedHeight(page, width, m),
+                            stackedHeight(page, width, m, shows: shows),
                             box.maxHeight,
                           ),
                           child: DashboardCardView(card: page, scope: scope),
@@ -708,7 +716,10 @@ class _TabsCardState extends State<TabsCard> {
                 child: SizedBox(
                   height: scrolls
                       ? room
-                      : math.min(stackedHeight(card, box.maxWidth, m), room),
+                      : math.min(
+                          stackedHeight(card, box.maxWidth, m, shows: shows),
+                          room,
+                        ),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 180),
                     // As tall as the tab's card is set to be: a card that
@@ -725,7 +736,12 @@ class _TabsCardState extends State<TabsCard> {
                               place: 'tab-${card.id}',
                               sides: m.sectionGap,
                               builder: () => (
-                                height: stackedHeight(card, box.maxWidth, m),
+                                height: stackedHeight(
+                                  card,
+                                  box.maxWidth,
+                                  m,
+                                  shows: shows,
+                                ),
                                 child: DashboardCardView(
                                   card: card,
                                   scope: scope,

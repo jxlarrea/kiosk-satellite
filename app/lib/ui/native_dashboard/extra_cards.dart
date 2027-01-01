@@ -9,10 +9,12 @@ import '../../managers/native_dashboards/dashboard_model.dart';
 import '../../managers/native_dashboards/entity_store.dart';
 import '../mdi_icon.dart';
 import 'dashboard_cards.dart';
+import 'dashboard_layout.dart' show measuredCardHeights;
 import 'dashboard_theme.dart';
 import 'holder_cards.dart' show VisibilityGate;
 import 'settings_schema.dart';
 import 'card_picture.dart';
+import 'template_cards.dart' show reportCardHeight;
 import 'wood_material.dart';
 
 /// Home Assistant's Glance, Picture and entity badge cards.
@@ -662,14 +664,34 @@ class _PictureFooter extends StatelessWidget {
   }
 }
 
-/// The height of a Badges card's chips at [width]: as many lines as the
-/// badges [shows] leaves need.
+/// Which of a Badges card's badges [rows] are, for its measured height: the
+/// editor shows every badge while the dashboard can hide some, and each has
+/// a height of its own. 0 is all of them.
+int _badgesPart(DashboardCard card, List<Map<String, Object?>> rows) {
+  final all = card.entityRows;
+  if (rows.length == all.length) return 0;
+  return Object.hashAll([
+    for (final (i, row) in all.indexed)
+      if (rows.any((r) => identical(r, row))) i,
+  ]);
+}
+
+/// The height of a Badges card's chips at [width]: the lines the badges
+/// [shows] leaves took once drawn, and until then as many as badges of the
+/// usual width need.
 double badgesHeight(
   DashboardCard card,
   double width,
   DashboardMetrics m, {
   bool Function(Object? visibility)? shows,
 }) {
+  final rows = card.shownBadges(shows);
+  final measured = measuredCardHeights.of(
+    card,
+    width,
+    part: _badgesPart(card, rows),
+  );
+  if (measured != null) return measured;
   // A badge with no name and no state is a circle around its icon, and
   // many more of those fit on a line. With no background a badge is as
   // wide as its icon and its text.
@@ -678,7 +700,7 @@ double badgesHeight(
   final gap = chips ? 8.0 : plainBadgeSpacing;
   var lines = 1;
   var used = 0.0;
-  for (final row in card.shownBadges(shows)) {
+  for (final row in rows) {
     final names = badgeShowsName(card.config, row);
     final states = badgeShowsState(card.config, row);
     final slot =
@@ -777,14 +799,17 @@ class BadgesCard extends StatelessWidget {
 
   Widget _chips(BuildContext context, List<Map<String, Object?>> rows) {
     final chips = badgesShowBackground(card.config);
-    return Align(
+    // Sized to its content, the card is as tall as the lines its badges
+    // take. One with no badges keeps its place in the editor.
+    final fits = card.autoHeight && rows.isNotEmpty;
+    final body = Align(
       alignment: switch (card.config['alignment']) {
         'start' => Alignment.topLeft,
         'end' => Alignment.topRight,
         _ => Alignment.topCenter,
       },
       child: Padding(
-        padding: const EdgeInsets.only(top: 2),
+        padding: EdgeInsets.only(top: 2, bottom: fits ? 2 : 0),
         child: Wrap(
           spacing: chips ? 8 : plainBadgeSpacing,
           runSpacing: chips ? 8 : plainBadgeRunSpacing,
@@ -805,6 +830,9 @@ class BadgesCard extends StatelessWidget {
         ),
       ),
     );
+    return fits
+        ? reportCardHeight(card, body, part: _badgesPart(card, rows))
+        : body;
   }
 }
 

@@ -202,25 +202,26 @@ void main() {
   });
 
   test('one line of badges with no background is as tall as a heading', () {
+    // At a width no card above was drawn at, so none has a measured height.
     final plain = card({
       'show_background': false,
       'entities': ['sensor.temp'],
     });
-    expect(badgesHeight(plain, 400, m), m.headingHeight);
+    expect(badgesHeight(plain, 404, m), m.headingHeight);
     final compact = DashboardMetrics.of(ScreenClass.compact);
-    expect(badgesHeight(plain, 400, compact), compact.headingHeight);
+    expect(badgesHeight(plain, 404, compact), compact.headingHeight);
     // The chips stay as they were.
     final chips = card({
       'entities': ['sensor.temp'],
     });
-    expect(badgesHeight(chips, 400, m), badgeHeight(m) + 4);
+    expect(badgesHeight(chips, 404, m), badgeHeight(m) + 4);
     // Badges that do not fit wrap onto more lines.
     final many = card({
       'show_background': false,
       'show_name': true,
       'entities': List.filled(6, 'sensor.temp'),
     });
-    expect(badgesHeight(many, 400, m), greaterThan(2 * plainBadgeHeight(m)));
+    expect(badgesHeight(many, 404, m), greaterThan(2 * plainBadgeHeight(m)));
   });
 
   testWidgets('the switch is on by default and hides the background colors', (

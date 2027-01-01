@@ -348,12 +348,14 @@ class ReportHeight extends SingleChildRenderObjectWidget {
 
 /// Reports [card]'s height at the width it is laid out at to
 /// [measuredCardHeights], for a card sized to its content, directly from
-/// layout constraints without an extra LayoutBuilder pass.
-Widget reportCardHeight(DashboardCard card, Widget child) => ReportHeight(
-  measure: measureKey(card),
-  onMeasured: (w, h) => measuredCardHeights.report(card, w, h),
-  child: child,
-);
+/// layout constraints without an extra LayoutBuilder pass. [part] says what
+/// the card shows now when that can be less than its settings name.
+Widget reportCardHeight(DashboardCard card, Widget child, {int part = 0}) =>
+    ReportHeight(
+      measure: (measureKey(card), part),
+      onMeasured: (w, h) => measuredCardHeights.report(card, w, h, part: part),
+      child: child,
+    );
 
 final _leadingBlankLines = RegExp(r'^(?:[ \t]*\r?\n)+');
 
