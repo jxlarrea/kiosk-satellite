@@ -148,15 +148,22 @@ function titleEntity(list, row) {
   return id ? { id, item: findEntity(id) } : null;
 }
 
-// The fields a row's title and second line read from.
-function rowFields(list) {
+// The fields a row's title and second line read from, each with its dotted
+// path. A nested list on the second line reads from the field that titles
+// its rows. [path] is the list's own.
+function rowFields(list, path = list.key) {
   const declared = list.row?.subtitle;
   const keys = [rowKey(list, 'title'), ...(Array.isArray(declared) ? declared : [declared])];
-  return keys.map((key) => fieldOf(list, key)).filter(Boolean);
+  return keys.map((key) => {
+    const field = fieldOf(list, key);
+    if (field?.type !== 'list') return { field, path: `${path}.${key}` };
+    const title = rowKey(field, 'title');
+    return { field: fieldOf(field, title), path: `${path}.${key}.${title}` };
+  }).filter(({ field }) => field);
 }
 
 // Whether a row's title or second line reads from the entity list.
-const rowShowsEntities = (list) => rowFields(list).some((field) => field.type === 'entity');
+const rowShowsEntities = (list) => rowFields(list).some(({ field }) => field.type === 'entity');
 
 const takesChoices = (field) => field.type === 'string' && field.choices === 'plugin';
 
@@ -170,15 +177,18 @@ function choiceText(field, value, at) {
   return choiceLabel(at.plugin.id, `${at.path}.${field.key}`, String(value ?? ''));
 }
 
-// An entity shows its friendly name, or its id until the list has it.
-function rowTitle(list, row, at) {
+// An entity shows its friendly name, or its id until the list has it. Null
+// while the row has no title.
+function rowName(list, row, at) {
   const entity = titleEntity(list, row);
   if (entity) return entity.item?.name || entity.id;
   const key = rowKey(list, 'title');
   const value = key ? String(row[key] ?? '').trim() : '';
-  if (!value) return pluginText('Untitled');
+  if (!value) return null;
   return choiceText(fieldOf(list, key) || {}, value, at) ?? value;
 }
+
+const rowTitle = (list, row, at) => rowName(list, row, at) ?? pluginText('Untitled');
 
 function addTitle(list) { return list.addTitle || t('commonAdd'); }
 function maxItems(list) { return list.maxItems || 32; }
@@ -443,7 +453,13 @@ function displayValue(field, value, at) {
       if (label) return label;
       break;
     }
-    case 'boolean': case 'list': case 'color': return null;
+    case 'boolean': case 'color': return null;
+    // A nested list by the titles of its rows.
+    case 'list': {
+      const nested = { ...at, path: `${at.path}.${field.key}` };
+      const names = (Array.isArray(value) ? value : []).map((row) => rowName(field, row, nested));
+      return names.filter(Boolean).join(', ') || null;
+    }
     case 'number': return `${value} ${field.unit || ''}`.trim();
     case 'entity': {
       const item = findEntity(String(value ?? ''));
@@ -491,7 +507,7 @@ function iconButton(label, d) {
 // lists the choices, and [path] is the list's dotted path.
 function listRows({ list, rows, onOpen, onReorder, plugin = null, path = list.key }) {
   const at = { plugin, path };
-  const choiceFields = plugin ? rowFields(list).filter(takesChoices) : [];
+  const choiceFields = plugin ? rowFields(list, path).filter(({ field }) => takesChoices(field)) : [];
   const box = el('div', 'plugin-list-rows');
   const max = maxItems(list);
   const iconKey = list.row?.icon || null;
@@ -528,9 +544,9 @@ function listRows({ list, rows, onOpen, onReorder, plugin = null, path = list.ke
     // redraws once it loads.
     if (entities) onListLoaded('entities', item, paint);
     // Choice labels come from the plugin, so the row redraws as they do.
-    for (const field of choiceFields) onListLoaded(choiceSpec(plugin.id, `${path}.${field.key}`).key, item, paint);
+    for (const choice of choiceFields) onListLoaded(choiceSpec(plugin.id, choice.path).key, item, paint);
     // A plugin action shows the plugin's current names once they load.
-    if (rowFields(list).some((field) => field.type === 'action')) loadPluginActionNames().then(() => { if (item.isConnected) paint(); });
+    if (rowFields(list).some(({ field }) => field.type === 'action')) loadPluginActionNames().then(() => { if (item.isConnected) paint(); });
     if (iconKey || titleIsEntity) main.appendChild(icon);
     main.appendChild(info);
     const actions = el('div', 'camera-row-actions');

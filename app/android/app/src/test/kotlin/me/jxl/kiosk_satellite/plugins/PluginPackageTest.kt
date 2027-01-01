@@ -176,6 +176,10 @@ class PluginPackageTest {
         rejects { PluginManifest(withItems { it.put("row", JSONObject().put("title", "missing")) }) }
         rejects { PluginManifest(withItems { it.put("row", JSONObject().put("icon", "label")) }) }
         rejects { PluginManifest(withItems { it.put("row", JSONObject().put("title", "entries")) }) }
+        // A nested list can be on the second line, alone or as one of its keys.
+        PluginManifest(withItems { it.put("row", JSONObject().put("subtitle", "entries")) })
+        PluginManifest(withItems { it.put("row", JSONObject().put("subtitle", org.json.JSONArray(listOf("entries", "page")))) })
+        rejects { PluginManifest(withItems { it.put("row", JSONObject().put("subtitle", org.json.JSONArray(listOf("entries", "missing")))) }) }
         rejects { PluginManifest(withItems { it.put("default", org.json.JSONArray("""[{"label":""}]""")) }) }
         // Conditions name a field declared earlier, by a supported test.
         rejects { PluginManifest(field(1, { it.put("visibleWhen", JSONObject().put("key", "page").put("equals", "x")) })) }

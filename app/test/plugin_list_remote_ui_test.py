@@ -142,7 +142,36 @@ commutes = {
     ],
     'values': {'trips': [{'label': 'Home', 'tap': {'type': 'refresh'}, 'stops': [{'name': 'Main St'}]}]},
 }
-installed = [copy.deepcopy(plugin), sensors, monitor, thresholds, clock, commutes]
+# Rows whose second line names the rows of a nested list.
+watcher = {
+    'id': 'watcher', 'name': 'Watcher', 'version': '1.0.0', 'description': 'Nested lists on the second line',
+    'capabilities': [], 'enabled': True, 'running': True, 'commands': [], 'groups': [],
+    'settings': [
+        {'key': 'cameras', 'title': 'Cameras', 'type': 'list', 'default': [],
+         'row': {'title': 'name', 'subtitle': ['objects', 'note']},
+         'fields': [
+             {'key': 'name', 'title': 'Name', 'type': 'string'},
+             {'key': 'note', 'title': 'Note', 'type': 'string'},
+             {'key': 'objects', 'title': 'Objects', 'type': 'list',
+              'fields': [{'key': 'object', 'title': 'Object', 'type': 'string', 'choices': 'plugin'}]},
+         ]},
+        {'key': 'rooms', 'title': 'Rooms', 'type': 'list', 'default': [], 'row': {'title': 'name', 'subtitle': 'lights'},
+         'fields': [
+             {'key': 'name', 'title': 'Name', 'type': 'string'},
+             {'key': 'lights', 'title': 'Lights', 'type': 'list', 'row': {'title': 'light'},
+              'fields': [{'key': 'light', 'title': 'Light', 'type': 'entity'}]},
+         ]},
+    ],
+    'values': {
+        'cameras': [
+            {'name': 'Driveway', 'note': 'Front', 'objects': [{'object': 'person'}, {'object': ' '}, {'object': 'car'}]},
+            {'name': 'Garden', 'note': 'Back', 'objects': [{'object': ''}]},
+            {'name': 'Hall', 'note': '', 'objects': []},
+        ],
+        'rooms': [{'name': 'Outside', 'lights': [{'light': 'light.porch'}, {'light': 'light.gone'}]}],
+    },
+}
+installed = [copy.deepcopy(plugin), sensors, monitor, thresholds, clock, commutes, watcher]
 setup = {'runs': {}, 'choices': {}, 'choiceRevisions': {}}
 setup_runs = []
 icons = {'mdi:home': 'M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z', 'mdi:garage': 'M19,20H17V11H7V20H5V9L12,5L19,9V20Z',
@@ -361,6 +390,23 @@ try:
         assert saved[-1]['panels'][0]['sensor'] == 'gpu.temp', saved[-1]
         expect(rows.first.locator('.name')).to_have_text('GPU temperature')
         page.screenshot(path='/tmp/kiosk-plugin-list-choices.png', full_page=True)
+
+        # A nested list on the second line shows the titles of its rows,
+        # leaves blank ones out and gives way to the next key when it has
+        # none. Choice labels replace the IDs once the plugin lists them.
+        page.evaluate("(async () => (await import('/static/tabs.js')).showTab('plugins/watcher', {refresh: false}))()")
+        expect(page.locator('#pageTitle')).to_contain_text('Watcher')
+        rows = page.locator('#tab-plugins > .subpage[data-subpage="watcher"] .plugin-list-row')
+        expect(rows).to_have_count(4)
+        expect(rows.nth(0).locator('.desc')).to_have_text('person, car')
+        expect(rows.nth(1).locator('.desc')).to_have_text('Back')
+        expect(rows.nth(2).locator('.desc')).to_have_count(0)
+        expect(rows.nth(3).locator('.desc')).to_have_text('Porch light, light.gone')
+        setup['choices'] = {'cameras.objects.object': [{'id': 'person', 'label': 'Person'}, {'id': 'car', 'label': 'Car'}]}
+        setup['choiceRevisions'] = {'cameras.objects.object': 1}
+        page.evaluate("async () => (await import('/static/plugin_setup.js')).refreshPluginSetup('watcher')")
+        expect(rows.nth(0).locator('.desc')).to_have_text('Person, Car')
+        page.screenshot(path='/tmp/kiosk-plugin-list-nested.png', full_page=True)
 
         # A typed number saves on change, only a value the setting takes,
         # and shows why it does not take the rest.

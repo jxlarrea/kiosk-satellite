@@ -206,13 +206,19 @@ Map? _fieldOf(Map list, String? key) => key == null
   return (id: id, item: PickCatalog.of('entities').value?.find(id));
 }
 
-/// The fields a row's title and second line read from.
+/// The fields a row's title and second line read from. A nested list on
+/// the second line reads from the field that titles its rows.
 Iterable<Map> _rowFields(Map list) {
   final declared = (list['row'] as Map?)?['subtitle'];
   return [
     _rowKey(list, 'title', 'string'),
     ...(declared is List ? declared : [?declared]),
-  ].map((key) => _fieldOf(list, key?.toString())).whereType<Map>();
+  ].map((key) {
+    final field = _fieldOf(list, key?.toString());
+    return field?['type'] == 'list'
+        ? _fieldOf(field!, _rowKey(field, 'title', 'string'))
+        : field;
+  }).whereType<Map>();
 }
 
 /// Whether a row's title or second line reads from the entity list.
@@ -233,16 +239,26 @@ String pluginRowTitle(
   Map row, {
   PluginFieldServices? services,
   String? path,
-}) {
+}) =>
+    _rowName(list, row, services, path ?? '${list['key']}') ??
+    pluginText(context, 'Untitled');
+
+/// What [pluginRowTitle] shows, or null while the row has no title.
+String? _rowName(
+  Map list,
+  Map row,
+  PluginFieldServices? services,
+  String path,
+) {
   final entity = _titleEntity(list, row);
   if (entity != null) return entity.item?.name ?? entity.id;
   final key = _rowKey(list, 'title', 'string');
   final value = key == null ? '' : '${row[key] ?? ''}'.trim();
-  if (value.isEmpty) return pluginText(context, 'Untitled');
+  if (value.isEmpty) return null;
   final field = _fieldOf(list, key);
   final label = field == null
       ? null
-      : services?.choiceLabel(field, '${path ?? list['key']}.$key', value);
+      : services?.choiceLabel(field, '$path.$key', value);
   return label ?? value;
 }
 
@@ -260,8 +276,8 @@ String _addTitle(BuildContext context, Map list) =>
 
 /// One value as a row's second line shows it: a camera view by its name,
 /// a number with its unit, an entity by its name and state, a plugin
-/// choice by its label, an action by what it does. Null when there is
-/// nothing to say.
+/// choice by its label, an action by what it does, a nested list by the
+/// titles of its rows. Null when there is nothing to say.
 String? _displayValue(
   BuildContext context,
   Map field,
@@ -273,8 +289,16 @@ String? _displayValue(
     case 'string':
       final label = services.choiceLabel(field, '$path.${field['key']}', value);
       if (label != null) return label;
-    case 'boolean' || 'list' || 'color':
+    case 'boolean' || 'color':
       return null;
+    case 'list':
+      final nested = '$path.${field['key']}';
+      final names = [
+        if (value is List)
+          for (final row in value.whereType<Map>())
+            ?_rowName(field, row, services, nested),
+      ];
+      return names.isEmpty ? null : names.join(', ');
     case 'number':
       return '$value ${field['unit'] ?? ''}'.trim();
     case 'entity':

@@ -3998,6 +3998,132 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a nested list on the second line names its rows', (
+    tester,
+  ) async {
+    PickCatalog.reset();
+    addTearDown(PickCatalog.reset);
+    installed[0]['settings'] = [
+      {
+        'key': 'cameras',
+        'title': 'Cameras',
+        'type': 'list',
+        'group': 'Cameras',
+        'row': {
+          'title': 'name',
+          'subtitle': ['objects', 'lights', 'note'],
+        },
+        'default': [],
+        'fields': [
+          {'key': 'name', 'title': 'Name', 'type': 'string'},
+          {'key': 'note', 'title': 'Note', 'type': 'string'},
+          {
+            'key': 'objects',
+            'title': 'Objects',
+            'type': 'list',
+            'fields': [
+              {
+                'key': 'object',
+                'title': 'Object',
+                'type': 'string',
+                'choices': 'plugin',
+              },
+            ],
+          },
+          {
+            'key': 'lights',
+            'title': 'Lights',
+            'type': 'list',
+            'row': {'title': 'light'},
+            'fields': [
+              {'key': 'light', 'title': 'Light', 'type': 'entity'},
+            ],
+          },
+        ],
+      },
+    ];
+    installed[0]['values'] = {
+      'cameras': [
+        {
+          'name': 'Driveway',
+          'note': 'Front',
+          'objects': [
+            {'object': 'person'},
+            {'object': ' '},
+            {'object': 'car'},
+          ],
+          'lights': [],
+        },
+        {
+          'name': 'Porch',
+          'note': 'Side',
+          'objects': [],
+          'lights': [
+            {'light': 'light.porch'},
+            {'light': 'light.gone'},
+          ],
+        },
+        {
+          'name': 'Garden',
+          'note': 'Back',
+          'objects': [
+            {'object': ''},
+          ],
+          'lights': [],
+        },
+      ],
+    };
+    await plugins.refresh();
+    await native('hostSession', {
+      'id': 'hello-world',
+      'session': 's',
+      'capabilities': <String>[],
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: PluginDetailPanel(plugins: plugins, id: 'hello-world'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // IDs show until the names arrive. Blank rows are left out and a list
+    // with no titles gives way to the next key.
+    expect(find.text('person, car'), findsOneWidget);
+    expect(find.text('light.porch, light.gone'), findsOneWidget);
+    expect(find.text('Back'), findsOneWidget);
+    expect(find.text('Front'), findsNothing);
+
+    await native('setup', {
+      'id': 'hello-world',
+      'session': 's',
+      'setup': {
+        'runs': const {},
+        'choiceRevisions': {'cameras.objects.object': 1},
+        'choices': {
+          'cameras.objects.object': [
+            {'id': 'person', 'label': 'Person'},
+            {'id': 'car', 'label': 'Car'},
+          ],
+        },
+      },
+    });
+    await tester.pump();
+    expect(find.text('Person, Car'), findsOneWidget);
+
+    await PickCatalog.load(
+      'entities',
+      () async => PickList([
+        const PickItem(id: 'light.porch', name: 'Porch light', state: 'On'),
+      ]),
+    );
+    await tester.pump();
+    expect(find.text('Porch light, light.gone'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('list settings edit rows in a modal and save the whole list', (
     tester,
   ) async {

@@ -663,14 +663,14 @@ class PluginManifest(val json: JSONObject) {
         if (field.has("duplicate")) require(field.get("duplicate") is Boolean) { "Invalid list setting" }
         val row = field.opt("row") ?: return
         require(row is JSONObject && row.keys().asSequence().all { it in setOf("title", "subtitle", "icon") }) { "Invalid list setting" }
-        fun shown(key: Any?) = key is String && byKey[key]?.getString("type").let { it != null && it != "list" }
-        // A row's title is text. An action can name a row's second line, by what it does.
-        if (row.has("title")) require(shown(row.get("title")) && byKey[row.get("title")]?.getString("type") != "action") { "Invalid list setting" }
+        fun typeOf(key: Any?) = (key as? String)?.let { byKey[it]?.getString("type") }
+        // A row's title is text. Its second line can also say what an action does or name the rows of a nested list.
+        if (row.has("title")) require(typeOf(row.get("title")).let { it != null && it != "list" && it != "action" }) { "Invalid list setting" }
         if (row.has("icon")) require(byKey[row.opt("icon") as? String]?.getString("type") == "icon") { "Invalid list setting" }
         if (row.has("subtitle")) {
             val subtitle = row.get("subtitle")
             val keys = if (subtitle is JSONArray) (0 until subtitle.length()).map { subtitle.get(it) } else listOf(subtitle)
-            require(keys.size in 1..4 && keys.all(::shown)) { "Invalid list setting" }
+            require(keys.size in 1..4 && keys.all { typeOf(it) != null }) { "Invalid list setting" }
         }
     }
 
