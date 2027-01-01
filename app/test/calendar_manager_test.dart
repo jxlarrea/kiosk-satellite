@@ -36,6 +36,9 @@ class _FakeSocket extends HaSocket {
   bool noDaily = false;
   bool noTwiceDaily = false;
 
+  /// Whether Home Assistant has not loaded the weather entity yet.
+  bool noWeatherYet = false;
+
   @override
   bool get connected => true;
 
@@ -70,6 +73,12 @@ class _FakeSocket extends HaSocket {
     if (command['type'] == 'weather/subscribe_forecast') {
       final type = '${command['forecast_type']}';
       forecastTypes.add(type);
+      if (noWeatherYet) {
+        throw HaError(
+          'Weather entity not found: ${command['entity_id']}',
+          code: 'invalid_entity_id',
+        );
+      }
       if ((noDaily && type == 'daily') ||
           (noTwiceDaily && type == 'twice_daily')) {
         throw HaError(
@@ -288,6 +297,32 @@ void main() {
     final day = calendar.forecast.value[DateTime(2026, 10, 19)]!;
     expect(day.high, 68);
     expect(day.low, 54);
+    calendar.unwatch(holder);
+  });
+
+  // Home Assistant restarted and its weather entity is not loaded yet
+  // (issue #2271).
+  test('the weather comes once its entity is loaded', () async {
+    await build();
+    await settings.set(defs.calendarWeatherEntity, 'weather.home');
+    socket.noWeatherYet = true;
+    socket.forecasts['daily'] = [
+      {
+        'datetime': '2026-10-19T00:00:00+00:00',
+        'condition': 'sunny',
+        'temperature': 68,
+        'templow': 54,
+      },
+    ];
+    final holder = Object();
+    calendar.watch(holder, DateTime(2026, 10, 18), DateTime(2026, 10, 25));
+    await settle();
+    expect(socket.forecastTypes, ['daily']);
+    expect(calendar.forecast.value, isEmpty);
+    socket.noWeatherYet = false;
+    await Future<void>.delayed(const Duration(milliseconds: 2200));
+    expect(socket.forecastTypes, ['daily', 'daily']);
+    expect(calendar.forecast.value[DateTime(2026, 10, 19)]!.high, 68);
     calendar.unwatch(holder);
   });
 

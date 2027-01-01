@@ -286,4 +286,104 @@ void main() {
     expect(rejected, isEmpty);
     expect(live!.isClosed, false);
   });
+
+  // Home Assistant restarted: the weather entity has no state to read its
+  // forecasts from and its subscription is refused, until it is loaded
+  // (issue #2271).
+  test('the forecast comes once the entity is loaded', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    final asked = <String>[];
+    var loaded = false;
+    server.listen((request) async {
+      if (!WebSocketTransformer.isUpgradeRequest(request)) {
+        request.response.statusCode = 404;
+        await request.response.close();
+        return;
+      }
+      final socket = await WebSocketTransformer.upgrade(request);
+      socket.add(jsonEncode({'type': 'auth_required'}));
+      socket.listen((raw) {
+        final msg = jsonDecode(raw as String) as Map<String, dynamic>;
+        final type = '${msg['type']}';
+        if (type == 'auth') {
+          socket.add(jsonEncode({'type': 'auth_ok'}));
+          return;
+        }
+        final id = msg['id'] as int;
+        if (type == 'ping') {
+          socket.add(jsonEncode({'id': id, 'type': 'pong'}));
+          return;
+        }
+        final kind = msg['forecast_type'];
+        if (kind != null) asked.add('$kind');
+        final code = kind == null || (loaded && kind == 'twice_daily')
+            ? null
+            : loaded
+            ? 'forecast_not_supported'
+            : 'invalid_entity_id';
+        socket.add(
+          jsonEncode({
+            'id': id,
+            'type': 'result',
+            'success': code == null,
+            'result': null,
+            if (code != null) 'error': {'code': code, 'message': code},
+          }),
+        );
+        if (kind == null || code != null) {
+          // Loaded right after the first refusal.
+          if (kind != null) loaded = true;
+          return;
+        }
+        final today = DateTime.now();
+        socket.add(
+          jsonEncode({
+            'id': id,
+            'type': 'event',
+            'event': {
+              'type': kind,
+              'forecast': [
+                {
+                  'datetime': DateTime(
+                    today.year,
+                    today.month,
+                    today.day,
+                    6,
+                  ).toUtc().toIso8601String(),
+                  'is_daytime': true,
+                  'condition': 'sunny',
+                  'temperature': 52,
+                },
+              ],
+            },
+          }),
+        );
+      });
+    });
+    SharedPreferences.setMockInitialValues({
+      'ks.ha.url': 'http://127.0.0.1:${server.port}',
+      'ks.ha.token': 'token',
+    });
+    final bus = EventBus();
+    final log = Logger();
+    final settings = SettingsManager(bus, CommandRegistry(log), log);
+    await settings.init();
+    final ha = HomeAssistantManager(bus, CommandRegistry(log), log, settings);
+
+    final forecast = Completer<Object?>();
+    final live = await ha.subscribeEntities(
+      ['weather.late'],
+      (_, _) {},
+      forecastEntity: 'weather.late',
+      onForecast: forecast.complete,
+    );
+    addTearDown(() => live?.close());
+    final daily = parseForecast(
+      await forecast.future.timeout(const Duration(seconds: 5)),
+    );
+    expect(asked, ['daily', 'daily', 'twice_daily']);
+    expect(daily.values.single.high, 52);
+    expect(live!.isClosed, false);
+  });
 }

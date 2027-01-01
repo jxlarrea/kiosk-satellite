@@ -879,18 +879,15 @@ class CalendarManager extends Manager implements CalendarStore {
       },
     );
     try {
-      Future<void> Function() end;
-      try {
-        end = await subscribe('daily');
-      } on HaError catch (e) {
-        if (e.code != forecastNotSupported) rethrow;
-        try {
-          end = await subscribe('twice_daily');
-        } on HaError catch (e) {
-          if (e.code != forecastNotSupported) rethrow;
-          end = await subscribe('hourly');
-        }
-      }
+      final end = await openDaysForecast(
+        subscribe,
+        wanted: () => generation == _generation,
+        onWaiting: (e) => log.warn(
+          'calendar',
+          'no forecast for $entity yet, asking again until there is: $e',
+        ),
+      );
+      if (end == null) return;
       if (generation != _generation) {
         await end();
         return;

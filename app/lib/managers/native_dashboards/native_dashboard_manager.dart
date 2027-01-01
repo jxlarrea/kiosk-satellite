@@ -3197,6 +3197,10 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// daily one, or the `hourly` one where it has neither, by entity.
   final _forecastHalves = <String, int>{};
 
+  /// The weather entities whose forecast Home Assistant refused for now,
+  /// as one that is not loaded yet, and which are asked for again.
+  final _forecastWaiting = <String>{};
+
   /// When each forecast no card watches any more was let go. It is kept
   /// two minutes, so a card drawn again shows its days at once, and
   /// dropped by [_dropOldForecasts].
@@ -3222,7 +3226,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
         ({
           Map<String, Object?> message,
           void Function(Map event) onEvent,
-          void Function(String error) onError,
+          void Function(String error, [String? code]) onError,
         })
       >{};
 
@@ -3297,7 +3301,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       }
     }
 
-    void onError(String error) =>
+    void onError(String error, [String? _]) =>
         set(TemplateResult(value.value?.text ?? '', error: error));
     final handle = socket.subscribe(message, onEvent, onError: onError);
     _templates[key] = (value: value, handle: handle, refs: 1);
@@ -3366,6 +3370,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     ]) {
       if (now.difference(at) < const Duration(minutes: 2)) continue;
       _forecastLetGo.remove(entity);
+      _forecastWaiting.remove(entity);
       final kept = _forecasts.remove(entity);
       if (kept == null) continue;
       socket.unsubscribe(kept.handle);
@@ -3384,8 +3389,11 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
   /// #1823), and one with neither, as OpenWeatherMap's free forecast, its
   /// `hourly` one through [foldHourly]. Home Assistant refuses the daily
   /// subscription for it, and the refusal opens the next. The daily one
-  /// stays asked for on every reconnect, so an entity that was unavailable
-  /// the first time still gets its daily forecast.
+  /// stays asked for on every reconnect.
+  ///
+  /// Any other refusal is for now, as for an entity that is not loaded yet
+  /// after Home Assistant restarted: the same forecast is asked for again
+  /// until the entity is there (issue #2271).
   ValueListenable<List<Map>?> watchForecast(String entity) {
     _forecastLetGo.remove(entity);
     final kept = _forecasts[entity];
@@ -3398,7 +3406,8 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       return kept.value;
     }
     final value = ValueNotifier<List<Map>?>(null);
-    final handle = socket.subscribe(
+    late final int handle;
+    handle = socket.subscribe(
       {
         'type': 'weather/subscribe_forecast',
         'entity_id': entity,
@@ -3407,6 +3416,7 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       (event) {
         final list = event['forecast'];
         if (list is! List) return;
+        _forecastWaiting.remove(entity);
         final halves = _forecastHalves.remove(entity);
         if (halves != null) socket.unsubscribe(halves);
         value.value = [
@@ -3414,8 +3424,12 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
             if (f is Map) f,
         ];
       },
-      onError: (_) {
+      onError: (error, [code]) {
         if (_forecasts[entity]?.value != value) return;
+        if (code != forecastNotSupported) {
+          _askForecastAgain(entity, handle, error);
+          return;
+        }
         _forecastHalves[entity] ??= _watchFolded(entity, value, 'twice_daily');
       },
     );
@@ -3423,10 +3437,24 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
     return value;
   }
 
+  /// Asks for [entity]'s refused forecast subscription [handle] again after
+  /// a wait, and says so in the log once until the forecast arrives.
+  void _askForecastAgain(String entity, int handle, String error) {
+    if (_forecastWaiting.add(entity)) {
+      log.warn(
+        name,
+        'Home Assistant gave no forecast for $entity yet, asking again '
+        'until it does: $error',
+      );
+    }
+    socket.askAgain(handle);
+  }
+
   /// Opens [entity]'s forecast of [type], `twice_daily` or `hourly`, whose
   /// days go to [value]. A refused twice daily one opens the hourly one in
   /// its place. A refused hourly one ends with nothing open, so the next
-  /// reconnect starts over from the daily forecast.
+  /// reconnect starts over from the daily forecast. One refused for now is
+  /// asked for again, as the daily one is.
   int _watchFolded(
     String entity,
     ValueNotifier<List<Map>?> value,
@@ -3441,10 +3469,16 @@ class NativeDashboardManager extends Manager implements FleetDashboardHost {
       },
       (event) {
         final days = forecastDays(type, event['forecast']);
-        if (days is List<Map>) value.value = days;
+        if (days is! List<Map>) return;
+        _forecastWaiting.remove(entity);
+        value.value = days;
       },
-      onError: (_) {
+      onError: (error, [code]) {
         if (_forecastHalves[entity] != handle) return;
+        if (code != forecastNotSupported) {
+          _askForecastAgain(entity, handle, error);
+          return;
+        }
         socket.unsubscribe(handle);
         if (type == 'twice_daily' && _forecasts[entity]?.value == value) {
           _forecastHalves[entity] = _watchFolded(entity, value, 'hourly');

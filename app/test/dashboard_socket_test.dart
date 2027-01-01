@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/managers/native_dashboards/dashboard_socket.dart';
@@ -529,4 +530,104 @@ void main() {
       expect(socket.failure.value, isNull);
     },
   );
+
+  // A weather entity that is not loaded yet after Home Assistant restarted
+  // (issue #2271).
+  test('a subscription refused for now is asked for again', () {
+    fakeAsync((async) {
+      final channels = <_FakeChannel>[];
+      final socket = DashboardHaSocket(
+        baseUrl: () => 'http://ha.local:8123',
+        token: () => 'secret',
+        log: Logger(),
+        onEntities: (_) {},
+        channelFactory: (_) {
+          final c = _FakeChannel();
+          channels.add(c);
+          return c;
+        },
+      );
+      void signIn() {
+        async.flushMicrotasks();
+        channels.last.reply({'type': 'auth_required'});
+        channels.last.reply({'type': 'auth_ok'});
+        async.flushMicrotasks();
+      }
+
+      List<Map> asks() => [
+        for (final m in channels.last.sent)
+          if (m['type'] == 'weather/subscribe_forecast') m,
+      ];
+      void refuse() {
+        channels.last.reply({
+          'id': asks().last['id'],
+          'type': 'result',
+          'success': false,
+          'error': {
+            'code': 'invalid_entity_id',
+            'message': 'Weather entity not found: weather.home',
+          },
+        });
+        async.flushMicrotasks();
+      }
+
+      final codes = <String?>[];
+      final events = <Map>[];
+      late final int handle;
+      handle = socket.subscribe(
+        {'type': 'weather/subscribe_forecast', 'entity_id': 'weather.home'},
+        events.add,
+        onError: (error, [code]) {
+          expect(error, 'Weather entity not found: weather.home');
+          codes.add(code);
+          socket.askAgain(handle);
+        },
+      );
+      signIn();
+      expect(asks(), hasLength(1));
+
+      // Each wait is twice the one before, up to a minute.
+      for (final (i, wait) in [2, 4, 8, 16, 32, 60, 60].indexed) {
+        refuse();
+        async.elapse(Duration(seconds: wait, milliseconds: -1));
+        expect(asks(), hasLength(i + 1), reason: '$wait s');
+        async.elapse(const Duration(milliseconds: 1));
+        expect(asks(), hasLength(i + 2), reason: '$wait s');
+      }
+      expect(codes.toSet(), {'invalid_entity_id'});
+
+      // A reconnect during a wait asks at once, only once, and the waits
+      // start over.
+      refuse();
+      socket.reconnect();
+      signIn();
+      expect(channels, hasLength(2));
+      expect(asks(), hasLength(1));
+      async.elapse(const Duration(minutes: 2));
+      expect(asks(), hasLength(1));
+      refuse();
+      async.elapse(const Duration(seconds: 2));
+      expect(asks(), hasLength(2));
+
+      // The entity is there: its events arrive and nothing more is asked.
+      final id = asks().last['id'];
+      channels.last.reply({'id': id, 'type': 'result', 'success': true});
+      channels.last.reply({
+        'id': id,
+        'type': 'event',
+        'event': {'type': 'daily', 'forecast': []},
+      });
+      async.elapse(const Duration(minutes: 2));
+      expect(events, hasLength(1));
+      expect(asks(), hasLength(2));
+
+      // One let go during its wait is not asked for again.
+      socket.askAgain(handle);
+      socket.unsubscribe(handle);
+      async.elapse(const Duration(minutes: 2));
+      expect(asks(), hasLength(2));
+      socket.dispose();
+      async.flushMicrotasks();
+    });
+  });
 }

@@ -170,11 +170,16 @@ class DashboardHaSocket {
 
   /// What a subscription does when Home Assistant refuses it, as for a
   /// template with a syntax error, by handle.
-  final _subErrors = <int, void Function(String error)>{};
+  final _subErrors = <int, void Function(String error, [String? code])>{};
 
   /// The id each open subscription has on this connection, by handle.
   final _subIds = <int, int>{};
   int _nextHandle = 1;
+
+  /// The wait before each refused subscription [askAgain] asks for, by
+  /// handle, and how many times it was asked again on this connection.
+  final _askAgain = <int, Timer>{};
+  final _askedAgain = <int, int>{};
 
   /// Keeps the connection open and subscribed to [ids]. An empty set
   /// closes it, unless a subscription such as a card's template is open
@@ -455,6 +460,7 @@ class DashboardHaSocket {
             final error = frame['error'];
             _subErrors[e.key]?.call(
               error is Map ? '${error['message'] ?? error['code']}' : '$error',
+              error is Map ? error['code']?.toString() : null,
             );
             break;
           }
@@ -520,12 +526,13 @@ class DashboardHaSocket {
   /// Opens a subscription with [message], such as
   /// `weather/subscribe_forecast`, whose events go to [onEvent], now when
   /// connected and again on every reconnect. [onError] hears why Home
-  /// Assistant refused it. Answers a handle for [unsubscribe]. The
-  /// connection opens for it when nothing else holds it open.
+  /// Assistant refused it, with its error code. Answers a handle for
+  /// [unsubscribe]. The connection opens for it when nothing else holds it
+  /// open.
   int subscribe(
     Map<String, Object?> message,
     void Function(Map event) onEvent, {
-    void Function(String error)? onError,
+    void Function(String error, [String? code])? onError,
   }) {
     final handle = _nextHandle++;
     _subs[handle] = (message, onEvent);
@@ -539,11 +546,31 @@ class DashboardHaSocket {
     return handle;
   }
 
+  /// Opens the subscription [handle] again after a wait, for one Home
+  /// Assistant refused for now, as for an entity that is not loaded yet.
+  /// The wait doubles each time, from 2 seconds to a minute. A reconnect
+  /// asks at once and starts the waits over.
+  void askAgain(int handle) {
+    if (!connected.value || !_subs.containsKey(handle)) return;
+    final asked = _askedAgain[handle] ?? 0;
+    _askedAgain[handle] = asked + 1;
+    _askAgain[handle]?.cancel();
+    _askAgain[handle] = Timer(
+      Duration(seconds: asked < 5 ? 2 << asked : 60),
+      () {
+        _askAgain.remove(handle);
+        _open(handle);
+      },
+    );
+  }
+
   /// Closes the subscription [subscribe] answered [handle] for, and the
   /// connection with the last one when no entities are watched.
   void unsubscribe(int handle) {
     _subs.remove(handle);
     _subErrors.remove(handle);
+    _askAgain.remove(handle)?.cancel();
+    _askedAgain.remove(handle);
     final id = _subIds.remove(handle);
     final channel = _channel;
     if (id != null && channel != null && connected.value) {
@@ -745,6 +772,11 @@ class DashboardHaSocket {
     _channel = null;
     _entitySub = null;
     _subIds.clear();
+    for (final wait in _askAgain.values) {
+      wait.cancel();
+    }
+    _askAgain.clear();
+    _askedAgain.clear();
     _subscribed = const {};
     connected.value = false;
     for (final p in _pending.values) {

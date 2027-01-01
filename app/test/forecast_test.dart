@@ -1,5 +1,7 @@
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/managers/home_assistant/forecast.dart';
+import 'package:kiosk_satellite/managers/voice/ha_socket.dart';
 
 /// A moment of the device's own day [day] at [hour], as an integration
 /// that stamps moments sends it.
@@ -7,6 +9,85 @@ String at(DateTime day, int hour) =>
     DateTime(day.year, day.month, day.day, hour).toUtc().toIso8601String();
 
 void main() {
+  group('opening the forecast of the days', () {
+    HaError unsupported() => HaError('no', code: forecastNotSupported);
+    HaError missing() => HaError('not found', code: 'invalid_entity_id');
+
+    test('tries each type once and gives up with none', () async {
+      final asked = <String>[];
+      await expectLater(
+        openDaysForecast<int>(
+          (type) async {
+            asked.add(type);
+            throw unsupported();
+          },
+          first: 'hourly',
+          wanted: () => true,
+        ),
+        throwsA(isA<HaError>()),
+      );
+      expect(asked, ['hourly', 'daily', 'twice_daily']);
+    });
+
+    test('a lost connection is not asked again', () async {
+      await expectLater(
+        openDaysForecast<int>(
+          (_) async => throw StateError('closed'),
+          wanted: () => true,
+        ),
+        throwsStateError,
+      );
+    });
+
+    // Home Assistant restarted and the entity is not loaded yet (issue
+    // #2271).
+    test('asks again for an entity that is not loaded yet', () {
+      fakeAsync((async) {
+        final asked = <(int, String)>[];
+        final waiting = <Object>[];
+        var loaded = false;
+        String? opened;
+        openDaysForecast<String>(
+          (type) async {
+            asked.add((async.elapsed.inSeconds, type));
+            if (!loaded) throw missing();
+            if (type == 'daily') throw unsupported();
+            return type;
+          },
+          wanted: () => true,
+          onWaiting: waiting.add,
+        ).then((v) => opened = v);
+        async.elapse(const Duration(seconds: 190));
+        expect(asked, [
+          for (final at in [0, 2, 6, 14, 30, 62, 122, 182]) (at, 'daily'),
+        ]);
+        expect(waiting, hasLength(1));
+        loaded = true;
+        async.elapse(const Duration(minutes: 5));
+        expect(asked.skip(8), [(242, 'daily'), (242, 'twice_daily')]);
+        expect(opened, 'twice_daily');
+      });
+    });
+
+    test('stops asking once it is not wanted', () {
+      fakeAsync((async) {
+        var asked = 0;
+        var wanted = true;
+        var done = false;
+        openDaysForecast<int>((_) async {
+          asked++;
+          throw missing();
+        }, wanted: () => wanted).then((v) => done = v == null);
+        async.elapse(const Duration(seconds: 3));
+        expect(asked, 2);
+        wanted = false;
+        async.elapse(const Duration(minutes: 5));
+        expect(asked, 2);
+        expect(done, isTrue);
+      });
+    });
+  });
+
   group('the day of a daily entry', () {
     test('midnight UTC names its date in every time zone', () {
       // Open-Meteo's stamp. West of UTC its local time is the evening

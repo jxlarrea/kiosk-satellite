@@ -1854,22 +1854,16 @@ class HomeAssistantManager extends Manager {
         timeout: GlanceSubscription.subscribeTimeout,
       );
 
-      final Future<(int, void Function())>? forecastFuture =
-          forecastEntity != null && onForecast != null
-          ? _hub.subscribeRaw(
-              {
-                'type': 'weather/subscribe_forecast',
-                'entity_id': forecastEntity,
-                'forecast_type': forecastType,
-              },
-              (event) {
-                if (!subscription.isClosed) {
-                  onForecast(forecastDays(forecastType, event['forecast']));
-                }
-              },
-              timeout: GlanceSubscription.subscribeTimeout,
-            )
-          : null;
+      if (forecastEntity != null && onForecast != null) {
+        unawaited(
+          _attachForecast(
+            subscription,
+            forecastEntity,
+            forecastType,
+            onForecast,
+          ),
+        );
+      }
 
       final Future<Object?>? entriesFuture =
           onPrecision != null || onStateLabels != null
@@ -1900,24 +1894,6 @@ class HomeAssistantManager extends Manager {
         .._addUnsubscribe(unsubEntities)
         .._markSubscribed();
 
-      if (forecastFuture != null) {
-        unawaited(
-          forecastFuture.then(
-            (pair) {
-              final (_, unsubForecast) = pair;
-              if (subscription.isClosed) {
-                unsubForecast();
-              } else {
-                subscription._addUnsubscribe(unsubForecast);
-              }
-            },
-            onError: (Object e) {
-              log.warn(name, 'forecast subscription ignored: $e');
-            },
-          ),
-        );
-      }
-
       Map<String, (String, String)>? labelEntries;
       if (entriesFuture != null) {
         try {
@@ -1947,6 +1923,48 @@ class HomeAssistantManager extends Manager {
     } catch (e) {
       log.warn(name, 'glance socket error: $e');
       subscription._markClosed();
+    }
+  }
+
+  /// Opens [entity]'s forecast on [subscription], of [type] when it has
+  /// one.
+  Future<void> _attachForecast(
+    GlanceSubscription subscription,
+    String entity,
+    String type,
+    void Function(Object? forecast) onForecast,
+  ) async {
+    try {
+      final opened = await openDaysForecast(
+        (type) => _hub.subscribeRaw(
+          {
+            'type': 'weather/subscribe_forecast',
+            'entity_id': entity,
+            'forecast_type': type,
+          },
+          (event) {
+            if (!subscription.isClosed) {
+              onForecast(forecastDays(type, event['forecast']));
+            }
+          },
+          timeout: GlanceSubscription.subscribeTimeout,
+        ),
+        first: type,
+        wanted: () => !subscription.isClosed,
+        onWaiting: (e) => log.warn(
+          name,
+          'no forecast for $entity yet, asking again until there is: $e',
+        ),
+      );
+      if (opened == null) return;
+      final (_, unsubscribe) = opened;
+      if (subscription.isClosed) {
+        unsubscribe();
+      } else {
+        subscription._addUnsubscribe(unsubscribe);
+      }
+    } catch (e) {
+      log.warn(name, 'forecast subscription ignored: $e');
     }
   }
 
