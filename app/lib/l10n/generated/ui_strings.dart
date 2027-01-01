@@ -6043,6 +6043,7 @@ class UiStrings {
   String voiceModelNoModelFile(String name) => _fmt('voiceModelNoModelFile', <String, String>{'name': name});
   String voiceModelBothFormats(String onnx, String tflite) => _fmt('voiceModelBothFormats', <String, String>{'onnx': onnx, 'tflite': tflite});
   String voiceModelNotOwwTflite(String file, String json) => _fmt('voiceModelNotOwwTflite', <String, String>{'file': file, 'json': json});
+  String get voiceModelNotKsWake => _msg('voiceModelNotKsWake');
   String get voiceModelNotTflite => _msg('voiceModelNotTflite');
   String get voiceModelNotOnnx => _msg('voiceModelNotOnnx');
   String get voiceModelNotOww => _msg('voiceModelNotOww');

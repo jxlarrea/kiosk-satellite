@@ -588,7 +588,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "voiceModelBadExtension": "Only .json, .tflite and .onnx files are models.",
+  "voiceModelBadExtension": "Only .kswake, .json, .tflite and .onnx files are models.",
   "@voiceModelBadExtension": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
@@ -718,6 +718,11 @@
         "type": "String"
       }
     }
+  },
+  "voiceModelNotKsWake": "Not a KS-Wake wake word model.",
+  "@voiceModelNotKsWake": {
+    "context": "Settings > Voice Satellite > Wake Word",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
   "voiceModelNotTflite": "Not a TFLite model.",
   "@voiceModelNotTflite": {

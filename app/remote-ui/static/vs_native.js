@@ -624,7 +624,7 @@ function customModelsGroup() {
   const input = document.createElement('input');
   input.type = 'file';
   input.multiple = true;
-  input.accept = '.json,.tflite,.onnx';
+  input.accept = '.kswake,.json,.tflite,.onnx';
   input.hidden = true;
   const add = voiceRow('Add models',
     'Pick the files of one or more models. They show up in Wake word 1 and 2 above.');
@@ -695,16 +695,25 @@ function customModelsGroup() {
         del.setAttribute('aria-label', voiceText('Delete'));
         del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg>';
         del.addEventListener('click', async () => {
+          if (busy) return;
           const pick = await messageBox({
             title: voiceText('Delete this model?'),
             message: `${m.wakeWord}`,
             buttons: ['Cancel', 'Delete'],
             buttonText: voiceText,
           });
-          if (pick !== 'Delete') return;
-          const r = await cmd('deleteCustomWakeModel', { engine: m.engine, id: m.id }).catch(() => null);
-          if (!r?.ok) showToast({ title: voiceText('The model was not deleted.'), message: voiceText(r?.error || ''), kind: 'error' });
-          refresh();
+          if (pick !== 'Delete' || busy) return;
+          busy = true;
+          del.disabled = true;
+          addBtn.disabled = true;
+          try {
+            const r = await cmd('deleteCustomWakeModel', { engine: m.engine, id: m.id }).catch(() => null);
+            if (!r?.ok) showToast({ title: voiceText('The model was not deleted.'), message: voiceText(r?.error || ''), kind: 'error' });
+          } finally {
+            busy = false;
+            addBtn.disabled = false;
+            refresh();
+          }
         });
         row.appendChild(del);
       }

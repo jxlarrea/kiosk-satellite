@@ -35892,10 +35892,15 @@
     "translation": "983951a7c9e24a2952615005e2dab17b4fe950b6c9001596812cac0753d67372"
   },
   "voiceModelBadExtension": {
+    "source": "b033dbd0d76be9e6d8d44a25a418d2a92550bb651d6d61719b5b802de730b29f",
+    "translation": "8f507dfe03ad014717bb359eb20880b3a7895d37c6a78fe310f06f796f51d634",
     "author": "rononline",
     "provenance": "9f29eb41ab44271378887f59d601cde6f598f4ef77a9083675874009bf98fa16",
-    "source": "63940eed85c551810fdfb718555ce2d2a88e57febbaf52086fb8676ecac84c8f",
-    "translation": "f9f6b879609c2c7fd791eee0d49a5577b079942ba02aec4f2b7965756b3ec4a3"
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "f9f6b879609c2c7fd791eee0d49a5577b079942ba02aec4f2b7965756b3ec4a3",
+      "reason": "Include .kswake in the wake word model extensions"
+    }
   },
   "voiceModelBadJson": {
     "author": "rononline",
@@ -39457,6 +39462,12 @@
   "settingSendspinFullscreenVolumeDescription": {
     "source": "f13210b56527cd95986fc6d1a42e857e7af0ab0f3b73e112cf45e2190584c9f4",
     "translation": "cd7ce9a886c604da2e92f4bb51320da2a467e2ede5faf3fa80eae437a70e310b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceModelNotKsWake": {
+    "source": "4d1ba3e651c44a187c949aef7ec883c95dde17dedebfeb0c23a40d01350f6f52",
+    "translation": "ac45ba4a9884646c22b5fc47cf53414fd6bafe2bcc7fdec898c007af3c5fefb9",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   }

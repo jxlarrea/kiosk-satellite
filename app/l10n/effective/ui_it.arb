@@ -74810,7 +74810,7 @@
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
-  "voiceModelBadExtension": "Solo i file .json, .tflite e .onnx sono modelli.",
+  "voiceModelBadExtension": "Solo i file .kswake, .json, .tflite e .onnx sono modelli.",
   "@voiceModelBadExtension": {
     "context": "Settings > Voice Satellite > Wake Word",
     "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
@@ -74940,6 +74940,11 @@
         "type": "String"
       }
     }
+  },
+  "voiceModelNotKsWake": "Non è un modello di parola di attivazione KS-Wake.",
+  "@voiceModelNotKsWake": {
+    "context": "Settings > Voice Satellite > Wake Word",
+    "description": "Translate the visible label or help. Keep Voice Satellite, Kiosk Satellite, Home Assistant, ESPHome, HACS and model names unchanged."
   },
   "voiceModelNotTflite": "Non è un modello TFLite.",
   "@voiceModelNotTflite": {

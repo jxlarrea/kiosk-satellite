@@ -2,6 +2,7 @@
 /// admin or picked on the device, and passed from a fleet leader to its
 /// followers. One folder per engine under the app's support directory:
 ///
+///   ks_wake/        name.kswake
 ///   microwakeword/  name.json + name.tflite
 ///   vswakeword/     name.json + name.onnx
 ///   openwakeword/   name.onnx or name.tflite
@@ -22,6 +23,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 
 import '../wake_word/engine.dart';
+import '../wake_word/ks_wake/ks_wake_engine.dart' show KsWakeEngine;
+import '../wake_word/ks_wake/ks_wake_ffi.dart';
+import '../wake_word/model_source.dart' show readModelBytes;
 import '../wake_word/mww/mww_manifest.dart';
 import '../wake_word/oww/oww_isolate.dart' show loadOwwTflite;
 import '../wake_word/oww/oww_model_store.dart' show isTfliteModel;
@@ -67,23 +71,34 @@ class RejectedWakeFile {
 }
 
 class CustomWakeModels {
-  CustomWakeModels({required this.onChanged, required this.log});
+  CustomWakeModels({
+    required this.onChanged,
+    required this.log,
+    Directory? rootDir,
+    Future<Uint8List> Function(String url)? modelReader,
+  }) : _root = rootDir,
+       _modelReader = modelReader ?? readModelBytes;
 
   /// The models changed: the engine and Home Assistant's selects follow.
   final void Function() onChanged;
   final void Function(String line) log;
+  final Future<Uint8List> Function(String url) _modelReader;
 
   /// Largest file accepted. The biggest vsWakeWord models are a few MB.
   static const maxFileBytes = 64 * 1024 * 1024;
 
-  static const _extensions = {'.json', '.tflite', '.onnx'};
+  static const _extensions = {'.kswake', '.json', '.tflite', '.onnx'};
+
+  static final _ksWakeVersionSuffix = RegExp(
+    r'_v\d+(?:_(?:q8|int8|dev))?$',
+    caseSensitive: false,
+  );
 
   /// The engines that take custom models: Amazon's listens only with the
-  /// models the Echo image has and KS-Wake uses bundled encrypted models.
+  /// models the Echo image has.
   static final _engines = [
     for (final e in WakeWordEngineType.values)
-      if (e != WakeWordEngineType.pryon && e != WakeWordEngineType.ksWake)
-        e,
+      if (e != WakeWordEngineType.pryon) e,
   ];
 
   /// The models on the kiosk, complete ones only.
@@ -122,6 +137,8 @@ class CustomWakeModels {
       for (final stem in stems) {
         final json = names.containsKey('$stem.json');
         final String? weights = switch (engine) {
+          WakeWordEngineType.ksWake =>
+            names.containsKey('$stem.kswake') ? '$stem.kswake' : null,
           WakeWordEngineType.microWakeWord =>
             json && names.containsKey('$stem.tflite') ? '$stem.tflite' : null,
           WakeWordEngineType.vsWakeWord =>
@@ -132,14 +149,15 @@ class CustomWakeModels {
                 : names.containsKey('$stem.tflite')
                 ? '$stem.tflite'
                 : null,
-          WakeWordEngineType.pryon || WakeWordEngineType.ksWake => null,
+          WakeWordEngineType.pryon => null,
         };
         // Half a model: a fleet transfer still arriving, or a pair missing
         // its other file. Not offered until it is whole.
         if (weights == null) continue;
-        final main = engine == WakeWordEngineType.openWakeWord
-            ? weights
-            : '$stem.json';
+        final single =
+            engine == WakeWordEngineType.openWakeWord ||
+            engine == WakeWordEngineType.ksWake;
+        final main = single ? weights : '$stem.json';
         found.add(
           CustomWakeWord(
             engine: engine,
@@ -149,8 +167,7 @@ class CustomWakeModels {
           ),
         );
         _files['$folder/$stem'] = [
-          if (json && engine != WakeWordEngineType.openWakeWord)
-            (name: '$stem.json', size: names['$stem.json']!),
+          if (json && !single) (name: '$stem.json', size: names['$stem.json']!),
           (name: weights, size: names[weights]!),
         ];
       }
@@ -177,7 +194,8 @@ class CustomWakeModels {
     File main,
   ) async {
     var phrase = '';
-    if (engine != WakeWordEngineType.openWakeWord) {
+    if (engine != WakeWordEngineType.openWakeWord &&
+        engine != WakeWordEngineType.ksWake) {
       try {
         final json = jsonDecode(await main.readAsString());
         if (json is Map) {
@@ -185,8 +203,13 @@ class CustomWakeModels {
         }
       } catch (_) {}
     }
+    var fallbackStem = stem;
+    if (engine == WakeWordEngineType.ksWake) {
+      final stripped = stem.replaceFirst(_ksWakeVersionSuffix, '');
+      if (stripped.isNotEmpty) fallbackStem = stripped;
+    }
     if (phrase.isEmpty || !phrase.contains(' ')) {
-      phrase = wakeWordPhraseFor(phrase.isEmpty ? stem : phrase);
+      phrase = wakeWordPhraseFor(phrase.isEmpty ? fallbackStem : phrase);
     }
     return phrase;
   }
@@ -207,7 +230,7 @@ class CustomWakeModels {
 
   // ── adding ─────────────────────────────────────────────────────────────
 
-  /// Refuses what is not a model file name: no folders, only the three
+  /// Refuses what is not a model file name: no folders, only the four
   /// extensions.
   static WakeModelError? _checkName(String name) {
     if (name.isEmpty ||
@@ -219,7 +242,7 @@ class CustomWakeModels {
     if (!_extensions.contains(_ext(name))) {
       return const WakeModelError(
         'voiceModelBadExtension',
-        'Only .json, .tflite and .onnx files are models.',
+        'Only .kswake, .json, .tflite and .onnx files are models.',
       );
     }
     return null;
@@ -283,15 +306,18 @@ class CustomWakeModels {
       await for (final f in staging.list())
         if (f is File && !f.path.endsWith('.part')) f.uri.pathSegments.last: f,
     };
-    final byStem = <String, Map<String, File>>{};
+    final byGroup = <String, (String, Map<String, File>)>{};
     for (final e in files.entries) {
-      (byStem[_stem(e.key)] ??= {})[_ext(e.key)] = e.value;
+      final stem = _stem(e.key);
+      final ext = _ext(e.key);
+      final key = ext == '.kswake' ? '$stem.kswake' : stem;
+      final (_, group) = byGroup.putIfAbsent(key, () => (stem, {}));
+      group[ext] = e.value;
     }
     final added = <Map<String, Object?>>[];
     final rejected = <RejectedWakeFile>[];
-    for (final e in byStem.entries) {
-      final stem = e.key;
-      final group = e.value;
+    for (final entry in byGroup.values) {
+      final (stem, group) = entry;
       final names = [for (final f in group.values) f.uri.pathSegments.last];
       try {
         final (engine, keep) = await _classify(stem, group);
@@ -346,6 +372,12 @@ class CustomWakeModels {
     String stem,
     Map<String, File> group,
   ) async {
+    final kswake = group['.kswake'];
+    if (kswake != null) {
+      await _check(_Check.ksWake, await kswake.readAsBytes());
+      await _checkKsWakeNative(kswake);
+      return (WakeWordEngineType.ksWake, [kswake]);
+    }
     final json = group['.json'];
     final tflite = group['.tflite'];
     final onnx = group['.onnx'];
@@ -454,6 +486,38 @@ class CustomWakeModels {
     }
   }
 
+  /// When `libks_wake.so` is available, verifies that the native runtime
+  /// accepts [kswake] as a keyword slot against the shared backbone.
+  Future<void> _checkKsWakeNative(File kswake) async {
+    if (KsWakeNativeBindings.load() == null) return;
+    final root = await _dir();
+    final cacheDir = Directory('${root.parent.path}/ks_wake_models');
+    if (!await cacheDir.exists()) await cacheDir.create(recursive: true);
+    final backboneFile = File('${cacheDir.path}/ks_wake_backbone_v3_q8.kswake');
+    if (!await backboneFile.exists()) {
+      final bytes = await _modelReader(KsWakeEngine.backboneAssetUrl);
+      final tmp = File('${backboneFile.path}.tmp');
+      await tmp.writeAsBytes(bytes, flush: true);
+      await tmp.rename(backboneFile.path);
+    }
+    final backbonePath = backboneFile.path;
+    final keywordPath = kswake.path;
+    final error = await Isolate.run(
+      () => _loadKsWakeNative(backbonePath, keywordPath),
+    );
+    if (error != null) {
+      throw WakeModelError(error.code, error.english, error.values);
+    }
+  }
+
+  Future<void> _purgeKsWakeCache(String id) async {
+    final root = await _dir();
+    final cached = File('${root.parent.path}/ks_wake_models/$id.kswake');
+    if (await cached.exists()) {
+      await cached.delete().catchError((_) => cached);
+    }
+  }
+
   // ── removing ───────────────────────────────────────────────────────────
 
   Future<bool> delete(String folder, String id) async {
@@ -468,6 +532,9 @@ class CustomWakeModels {
       }
     }
     if (removed) {
+      if (engine == WakeWordEngineType.ksWake) {
+        await _purgeKsWakeCache(id);
+      }
       log('custom model $folder/$id deleted');
       await _reload();
     }
@@ -550,6 +617,10 @@ class CustomWakeModels {
     final f = await file(path);
     if (f == null) return;
     await f.delete();
+    final parts = path.split('/');
+    if (parts.length == 2 && parts[0] == 'ks_wake') {
+      await _purgeKsWakeCache(_stem(parts[1]));
+    }
     _scheduleReload();
   }
 
@@ -564,7 +635,7 @@ class CustomWakeModels {
   void dispose() => _reloadTimer?.cancel();
 }
 
-enum _Check { micro, onnx, oww }
+enum _Check { ksWake, micro, onnx, oww }
 
 /// What the checking isolate found wrong with a model: a [WakeModelError]'s
 /// parts, sent back across the isolate.
@@ -584,6 +655,13 @@ _LoadError _loadError(
 _LoadError? _load(_Check kind, Uint8List bytes) {
   try {
     switch (kind) {
+      case _Check.ksWake:
+        if (!_isValidKsWakeKeywordPack(bytes)) {
+          return _loadError(
+            'voiceModelNotKsWake',
+            'Not a KS-Wake wake word model.',
+          );
+        }
       case _Check.micro:
         if (!isTfliteModel(bytes)) {
           return _loadError('voiceModelNotTflite', 'Not a TFLite model.');
@@ -649,4 +727,182 @@ OrtSession _onnxSession(Uint8List bytes) {
   } finally {
     options.release();
   }
+}
+
+_LoadError? _loadKsWakeNative(String backbonePath, String keywordPath) {
+  final session = KsWakeNativeSession.create(backbonePath);
+  if (session == null) return null;
+  try {
+    final slot = session.addKeyword(keywordPath, flags: ksWakeKwNone);
+    if (slot < 0) {
+      return _loadError(
+        'voiceModelNotKsWake',
+        'Not a KS-Wake wake word model.',
+      );
+    }
+    return null;
+  } finally {
+    session.close();
+  }
+}
+
+const _kswwSaltA = <int>[
+  0x91, 0x4D, 0xE2, 0x88, 0x5F, 0x73, 0xA7, 0x1E,
+  0x7C, 0xFA, 0x35, 0x62, 0xD9, 0x28, 0x6B, 0xCE,
+  0x44, 0x85, 0x6F, 0xD3, 0x92, 0x7E, 0x1B, 0xA9,
+  0xF5, 0x3E, 0x68, 0x2D, 0xE6, 0x54, 0xB9, 0x73,
+];
+
+const _kswwSaltB = <int>[
+  0xC7, 0xCC, 0x7A, 0xCA, 0x77, 0x63, 0xFC, 0xCA,
+  0x63, 0x3C, 0xBB, 0x77, 0x7B, 0x67, 0xBB, 0x91,
+  0x69, 0x4C, 0x6F, 0xAD, 0x73, 0x66, 0x7E, 0x0D,
+  0x65, 0xEE, 0x17, 0x31, 0xBA, 0xD3, 0x0D, 0x19,
+];
+
+const _kswwAuthLe = <int>[0x1E, 0xC7, 0x93, 0x5F, 0x88, 0xE2, 0xD4, 0xB6];
+
+const _kswwRequiredKeywordTensors = <String>{
+  '#9f825c1825153556', // kw.meta
+  '#db77a5a9a4560e15', // wfst.nodes_i32
+  '#8de842a97884b214', // wfst.nodes_f32
+  '#8ce7d0cd56b454fb', // wfst.arcs_i32
+  '#1cb2a9cd17434246', // wfst.arcs_f32
+  '#5b6affc82fdcb31a', // s2.in_proj.w_q
+  '#d0f1ac0e26d18f6d', // s2.slot_emb
+  '#02cd36f8f84bf7eb', // s2.head_fc2.w_q
+};
+
+final _kswwHashNamePattern = RegExp(r'^#[0-9a-f]{16}$');
+
+int _rotl32(int x, int n) =>
+    (((x & 0xFFFFFFFF) << n) & 0xFFFFFFFF) | ((x & 0xFFFFFFFF) >>> (32 - n));
+
+void _chachaQr(Uint32List st, int a, int b, int c, int d) {
+  st[a] = (st[a] + st[b]) & 0xFFFFFFFF;
+  st[d] = _rotl32(st[d] ^ st[a], 16);
+  st[c] = (st[c] + st[d]) & 0xFFFFFFFF;
+  st[b] = _rotl32(st[b] ^ st[c], 12);
+  st[a] = (st[a] + st[b]) & 0xFFFFFFFF;
+  st[d] = _rotl32(st[d] ^ st[a], 8);
+  st[c] = (st[c] + st[d]) & 0xFFFFFFFF;
+  st[b] = _rotl32(st[b] ^ st[c], 7);
+}
+
+int _crc32Ieee(Uint8List data, int length) {
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < length; i++) {
+    crc ^= data[i];
+    for (var bit = 0; bit < 8; bit++) {
+      crc = (crc & 1) != 0 ? ((crc >>> 1) ^ 0xEDB88320) : (crc >>> 1);
+    }
+  }
+  return (~crc) & 0xFFFFFFFF;
+}
+
+/// Validates a host-locked `KSWW0002` keyword pack (`modelKind == 2`),
+/// decrypting its directory and payload with the Kiosk Satellite host key,
+/// verifying the inner IEEE CRC32 and checking required WFST and Stage 2
+/// verifier tensor entries.
+bool _isValidKsWakeKeywordPack(Uint8List bytes) {
+  if (bytes.length < 32) return false;
+  if (String.fromCharCodes(bytes.sublist(0, 8)) != 'KSWW0002') return false;
+
+  final hdr = ByteData.sublistView(bytes, 0, 24);
+  final ver = hdr.getUint32(8, Endian.little);
+  final packedMeta = hdr.getUint32(12, Endian.little);
+  final nEntries = packedMeta & 0xFFFF;
+  final modelKind = (packedMeta >>> 16) & 0xFFFF;
+  if (ver != 2 || modelKind != 2 || nEntries == 0 || nEntries > 1024) {
+    return false;
+  }
+  final dirEnd = 24 + nEntries * 88;
+  if (dirEnd + 4 > bytes.length) return false;
+
+  final nonceLo = hdr.getUint32(16, Endian.little);
+  final nonceHi = hdr.getUint32(20, Endian.little);
+
+  final material = BytesBuilder(copy: false);
+  for (var i = 0; i < 32; i++) {
+    material.addByte(_kswwSaltA[i] ^ _kswwSaltB[i]);
+  }
+  material.add(utf8.encode('me.jxl.kiosk_satellite'));
+  material.add(_kswwAuthLe);
+  material.add(bytes.sublist(16, 24));
+  final key32 = Uint8List.fromList(sha256.convert(material.toBytes()).bytes);
+  final keyBd = ByteData.sublistView(key32);
+
+  final decrypted = Uint8List.fromList(bytes);
+  final init = Uint32List(16)
+    ..[0] = 0x61707865
+    ..[1] = 0x3320646E
+    ..[2] = 0x79622D32
+    ..[3] = 0x6B206574
+    ..[12] = 1
+    ..[13] = nonceLo
+    ..[14] = nonceHi
+    ..[15] = 0x4B535732;
+  for (var i = 0; i < 8; i++) {
+    init[4 + i] = keyBd.getUint32(i * 4, Endian.little);
+  }
+
+  final w = Uint32List(16);
+  final ks = Uint8List(64);
+  final ksBd = ByteData.sublistView(ks);
+  final bodyLen = decrypted.length - 24;
+  var counter = 1;
+  for (var pos = 0; pos < bodyLen; pos += 64) {
+    w.setAll(0, init);
+    w[12] = counter;
+    counter = (counter + 1) & 0xFFFFFFFF;
+    for (var r = 0; r < 10; r++) {
+      _chachaQr(w, 0, 4, 8, 12);
+      _chachaQr(w, 1, 5, 9, 13);
+      _chachaQr(w, 2, 6, 10, 14);
+      _chachaQr(w, 3, 7, 11, 15);
+      _chachaQr(w, 0, 5, 10, 15);
+      _chachaQr(w, 1, 6, 11, 12);
+      _chachaQr(w, 2, 7, 8, 13);
+      _chachaQr(w, 3, 4, 9, 14);
+    }
+    for (var i = 0; i < 16; i++) {
+      ksBd.setUint32(i * 4, (w[i] + init[i]) & 0xFFFFFFFF, Endian.little);
+    }
+    final chunk = (pos + 64 <= bodyLen) ? 64 : (bodyLen - pos);
+    for (var i = 0; i < chunk; i++) {
+      decrypted[24 + pos + i] ^= ks[i];
+    }
+  }
+
+  final decBd = ByteData.sublistView(decrypted);
+  final storedCrc = decBd.getUint32(decrypted.length - 4, Endian.little);
+  final calcCrc = _crc32Ieee(decrypted, decrypted.length - 4);
+  if (storedCrc != calcCrc) return false;
+
+  final seenTensors = <String, int>{};
+  for (var i = 0; i < nEntries; i++) {
+    final entryOff = 24 + i * 88;
+    var nameEnd = entryOff;
+    while (nameEnd < entryOff + 48 && decrypted[nameEnd] != 0) {
+      nameEnd++;
+    }
+    final name = ascii
+        .decode(decrypted.sublist(entryOff, nameEnd), allowInvalid: true)
+        .toLowerCase();
+    if (!_kswwHashNamePattern.hasMatch(name)) return false;
+
+    final offLo = decBd.getUint32(entryOff + 72, Endian.little);
+    final offHi = decBd.getUint32(entryOff + 76, Endian.little);
+    final lenLo = decBd.getUint32(entryOff + 80, Endian.little);
+    final lenHi = decBd.getUint32(entryOff + 84, Endian.little);
+    if (offHi != 0 || lenHi != 0) return false;
+    if (offLo < dirEnd || offLo + lenLo + 4 > decrypted.length) return false;
+    seenTensors[name] = lenLo;
+  }
+
+  for (final req in _kswwRequiredKeywordTensors) {
+    if (!seenTensors.containsKey(req)) return false;
+  }
+  if (seenTensors['#9f825c1825153556'] != 64) return false;
+  return true;
 }

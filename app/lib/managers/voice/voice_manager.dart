@@ -1675,7 +1675,7 @@ class VoiceManager extends Manager implements CompanionVoice {
           name: 'deleteCustomWakeModel',
           description: 'Delete a custom wake word model.',
           params: const {
-            'engine': 'microwakeword, openwakeword or vswakeword',
+            'engine': 'ks_wake, microwakeword, openwakeword or vswakeword',
             'id': 'the model',
           },
           handler: (p) async {

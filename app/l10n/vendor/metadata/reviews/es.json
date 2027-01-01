@@ -29760,8 +29760,8 @@
     "author": "Xavier Larrea"
   },
   "voiceModelBadExtension": {
-    "source": "63940eed85c551810fdfb718555ce2d2a88e57febbaf52086fb8676ecac84c8f",
-    "translation": "1c611dc764e213d2e0f32e45ad92e6b76b98b561617f87fe13c9640bae80a437",
+    "source": "b033dbd0d76be9e6d8d44a25a418d2a92550bb651d6d61719b5b802de730b29f",
+    "translation": "445554e45ca2d0aa88f4606c2ccde4d8bc6f3f997fb71042a1c12df8a748c07e",
     "author": "Xavier Larrea"
   },
   "voiceModelBadJson": {
@@ -32722,6 +32722,11 @@
   "settingSendspinFullscreenVolumeTitle": {
     "source": "5402de74fd132dd2fb20685dcc31a91ac3921a9b3f168a9be6e7924fc5171d0a",
     "translation": "2bac3a241b45f8a5097be4ee132197dd3da811e0ce5ec7dbd5767b9f4674d16e",
+    "author": "Xavier Larrea"
+  },
+  "voiceModelNotKsWake": {
+    "source": "4d1ba3e651c44a187c949aef7ec883c95dde17dedebfeb0c23a40d01350f6f52",
+    "translation": "31b869f6c8a95ab43742fbfcfd6f7a9beb913fc0e8c19e226c8e66e234307c7e",
     "author": "Xavier Larrea"
   }
 }

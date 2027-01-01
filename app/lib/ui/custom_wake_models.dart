@@ -17,6 +17,7 @@ const customWakeModelsDocs =
 
 /// The engines as the lists name them.
 const customWakeEngineLabels = {
+  'ks_wake': 'KS-Wake',
   'microwakeword': 'microWakeWord',
   'openwakeword': 'openWakeWord',
   'vswakeword': 'vsWakeWord',
@@ -50,6 +51,7 @@ String wakeModelReason(BuildContext context, Map<Object?, Object?> file) {
       v('file'),
       v('json'),
     ),
+    'voiceModelNotKsWake' => strings.voiceModelNotKsWake,
     'voiceModelNotTflite' => strings.voiceModelNotTflite,
     'voiceModelNotOnnx' => strings.voiceModelNotOnnx,
     'voiceModelNotOww' => strings.voiceModelNotOww,
@@ -177,12 +179,14 @@ class _CustomWakeModelsGroupState extends State<CustomWakeModelsGroup> {
         ],
       ),
     );
-    if (ok != true || !mounted) return;
+    if (ok != true || !mounted || _busy) return;
+    setState(() => _busy = true);
     final r = await widget.container.commands.execute('deleteCustomWakeModel', {
       'engine': model['engine'],
       'id': model['id'],
     });
     if (!mounted) return;
+    setState(() => _busy = false);
     if (!r.ok) {
       showToast(
         context,

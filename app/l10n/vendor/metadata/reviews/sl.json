@@ -33625,10 +33625,15 @@
     "provenance": "5f805c2e4bff32fb5268dbb39155d9c8a6eb3fc11acf8a059459ecb998451b1b"
   },
   "voiceModelBadExtension": {
-    "source": "63940eed85c551810fdfb718555ce2d2a88e57febbaf52086fb8676ecac84c8f",
-    "translation": "c3e11379fb0f7b0cd8ade712c042c58d9b5efd2843911d53413b5a28b0058381",
+    "source": "b033dbd0d76be9e6d8d44a25a418d2a92550bb651d6d61719b5b802de730b29f",
+    "translation": "8f73b2635e67d20db8ab422cfed4034ea0999b1844cad695794dec00b552ea40",
     "author": "vednolacni",
-    "provenance": "5f805c2e4bff32fb5268dbb39155d9c8a6eb3fc11acf8a059459ecb998451b1b"
+    "provenance": "5f805c2e4bff32fb5268dbb39155d9c8a6eb3fc11acf8a059459ecb998451b1b",
+    "maintainerCorrection": {
+      "reviewer": "Xavier Larrea",
+      "originalTranslation": "c3e11379fb0f7b0cd8ade712c042c58d9b5efd2843911d53413b5a28b0058381",
+      "reason": "Include .kswake in the wake word model extensions"
+    }
   },
   "voiceModelTooLarge": {
     "source": "03fd720429f76a5a6a1df7781bf1437eafaaf7e3a61f952005d12132e346ca33",
@@ -39273,6 +39278,12 @@
   "settingLibraryVolumeDescription": {
     "source": "0029842a42d4ea5296f19c7d480501d721502c1bdc683df4d502be3fb59e3f5c",
     "translation": "f3918ff1233676f1223c2a273ce40b3bb0436ad4e6c0bade460f5685695abec2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceModelNotKsWake": {
+    "source": "4d1ba3e651c44a187c949aef7ec883c95dde17dedebfeb0c23a40d01350f6f52",
+    "translation": "adf2fbc3c1592c5bdf0f18f4506173d44a215c37b6669c4d5ccb79692cd4b771",
     "author": "Xavier Larrea",
     "ownerAuthored": true
   }

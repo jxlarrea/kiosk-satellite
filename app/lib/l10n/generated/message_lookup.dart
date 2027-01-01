@@ -6717,6 +6717,7 @@ late final _testMessages = <String, String Function(UiStrings)>{
   'voiceOptionVery': (s) => s.voiceOptionVery,
   'voiceModelNotFileName': (s) => s.voiceModelNotFileName,
   'voiceModelBadExtension': (s) => s.voiceModelBadExtension,
+  'voiceModelNotKsWake': (s) => s.voiceModelNotKsWake,
   'voiceModelNotTflite': (s) => s.voiceModelNotTflite,
   'voiceModelNotOnnx': (s) => s.voiceModelNotOnnx,
   'voiceModelNotOww': (s) => s.voiceModelNotOww,

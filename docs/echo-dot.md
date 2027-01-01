@@ -49,7 +49,7 @@ Pick the engine with **Wake word engine** under **Voice Satellite > Wake Word**,
 | openWakeWord | Its models ship with the app. |
 | Amazon | The engine the Dot shipped with. It shows up only when you install Pryon's files in `/data/pryon` on image 2026.11.3 or newer. See [Amazon's wake word engine](https://github.com/jxlarrea/lineageos-echo-kiosk-satellite/blob/main/docs/echo-dot.md#amazons-wake-word-engine) in the image guide. The [Echo (2nd gen)](echo-2nd-gen.md#wake-word), [Echo Dot (3rd gen)](echo-dot-3rd-gen.md#wake-word), [Echo Dot (5th gen)](echo-dot-5th-gen.md#wake-word), [Echo Show 5 (1st gen)](echo-show-5-1st-gen.md#wake-word), [Echo Show 5 (2nd gen)](echo-show-5.md#wake-word), [Echo Show 8 (1st gen)](echo-show-8.md#wake-word) and [Echo Show 8 (2nd gen)](echo-show-8-2nd-gen.md#wake-word) images offer it too. |
 
-vsWakeWord, microWakeWord and openWakeWord also take your own models. See [Custom wake word models](custom-wake-words.md).
+KS-Wake, vsWakeWord, microWakeWord and openWakeWord also take your own models. See [Custom wake word models](custom-wake-words.md).
 
 ### Amazon
 
