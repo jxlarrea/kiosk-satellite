@@ -303,6 +303,7 @@ void main() {
       );
       expect(snap!['title'], "Life's Been Good");
       expect(snap.containsKey('durationMs'), isFalse);
+      expect(snap['mediaType'], 'radio');
       expect(HaRemotePlayer.isRadioUri('builtin://radio/https://x/y'), isTrue);
       expect(HaRemotePlayer.isRadioUri('library://track/84'), isFalse);
       expect(HaRemotePlayer.isRadioUri('spotify://radio'), isFalse);
@@ -321,6 +322,7 @@ void main() {
         baseUrl: base,
       );
       expect(snap!.containsKey('durationMs'), isFalse);
+      expect(snap['mediaType'], 'radio');
     });
 
     test('a position run past the track it describes drops the bar', () {

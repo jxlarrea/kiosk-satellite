@@ -43189,6 +43189,32 @@
       ]
     }
   },
+  "settingSendspinLyricsHideRadioTitle": "Приховувати тексти пісень на радіостанціях",
+  "@settingSendspinLyricsHideRadioTitle": {
+    "context": "Settings > Media Player > Lyrics",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Lyrics"
+      ],
+      "remoteAdmin": [
+        "Media Player > Lyrics"
+      ]
+    }
+  },
+  "settingSendspinLyricsHideRadioDescription": "Радіостанції не повідомляють, коли починається пісня. Якщо вимкнено, текст починається з кожною зміною назви, а його синхронізація приблизна.",
+  "@settingSendspinLyricsHideRadioDescription": {
+    "context": "Settings > Media Player > Lyrics",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Lyrics"
+      ],
+      "remoteAdmin": [
+        "Media Player > Lyrics"
+      ]
+    }
+  },
   "settingSendspinLyricsOffsetTitle": "Синхронізація тексту",
   "@settingSendspinLyricsOffsetTitle": {
     "context": "Settings > Media Player > Lyrics",

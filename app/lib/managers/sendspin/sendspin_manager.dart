@@ -386,6 +386,25 @@ class SendspinManager extends Manager {
   /// after the song has already changed can be discarded.
   String _lyricsKey = '';
 
+  /// Whether the local player's queue is on a radio station. Kept through a
+  /// title change the queue has not caught up with and through a gap in the
+  /// watcher's connection, so lyrics do not flash up in between.
+  bool _localRadio = false;
+
+  /// When the song on screen came up, in epoch milliseconds.
+  int _trackSince = 0;
+
+  /// Whether a radio station plays. Only a source that says so counts: the
+  /// local player needs the Music Assistant connection for it.
+  bool get _onRadio => _remote == null
+      ? _localRadio
+      : nowPlaying.value?['mediaType'] == 'radio';
+
+  /// When the station's current song came up, null off the radio. A station
+  /// reports the time since it was tuned in, so this is the closest there
+  /// is to a position in the song (discussion #2277).
+  int? get radioSongSince => _onRadio ? _trackSince : null;
+
   /// Builds the Music Assistant client. Swapped in tests; production always
   /// hands back a real one.
   @visibleForTesting
@@ -908,6 +927,7 @@ class SendspinManager extends Manager {
   /// connection and its own switch on.
   bool get lyricsAvailable {
     if (!_settings.get(defs.sendspinLyricsEnabled)) return false;
+    if (_onRadio && _settings.get(defs.sendspinLyricsHideRadio)) return false;
     // Music Assistant as the source needs its connection; LRCLIB needs
     // nothing beyond the track's name.
     if (_settings.get(defs.sendspinLyricsSource) == 'ma' && !_maConfigured) {
@@ -1084,6 +1104,7 @@ class SendspinManager extends Manager {
     if (!_settings.get(defs.sendspinLyrics) || !lyricsAvailable) {
       if (lyrics.value.isNotEmpty) lyrics.value = const [];
       _lyricsKey = '';
+      lyricsPending.value = false;
       return;
     }
     // The local player's track lives in the merged status; a followed
@@ -1665,9 +1686,10 @@ class SendspinManager extends Manager {
       if (e.key == defs.sendspinLyrics.key) {
         unawaited(_refreshLyrics());
       }
-      // The Lyrics page: the master switch, the source or the fallback
-      // changing re-asks for the playing track from the new place.
+      // The Lyrics page: the master switch, the radio switch, the source or
+      // the fallback changing re-asks for the playing track.
       if (e.key == defs.sendspinLyricsEnabled.key ||
+          e.key == defs.sendspinLyricsHideRadio.key ||
           e.key == defs.sendspinLyricsSource.key ||
           e.key == defs.sendspinLyricsFallback.key) {
         _lyricsKey = '';
@@ -1823,6 +1845,7 @@ class SendspinManager extends Manager {
         'sendspin.lyrics_enabled',
         'sendspin.lyrics_source',
         'sendspin.lyrics_fallback_ma',
+        'sendspin.lyrics_hide_radio',
         'sendspin.player_active',
         'sendspin.kept_for',
         'sendspin.local_player_name',
@@ -3275,6 +3298,7 @@ class SendspinManager extends Manager {
       }
       if (track['state'] == 'playing') return;
       _localQueueSnapshot = track;
+      _localRadio = track['mediaType'] == 'radio';
       _status = {
         ..._status,
         for (final e in track.entries)
@@ -3573,6 +3597,7 @@ class SendspinManager extends Manager {
     _watcher = null;
     _watchSig = '';
     _localQueueSnapshot = null;
+    _localRadio = false;
     _syncClearedDrop();
     _syncWithheld();
     if (old != null) unawaited(old.stop());
@@ -3650,6 +3675,8 @@ class SendspinManager extends Manager {
     if (_watcher == null) return;
     final previous = _localQueueSnapshot;
     _localQueueSnapshot = snapshot;
+    final wasRadio = _localRadio;
+    if (snapshot != null) _localRadio = snapshot['mediaType'] == 'radio';
     final beforeWithheld = _withheld;
     _syncWithheld();
     if (_remote == null &&
@@ -3657,6 +3684,9 @@ class SendspinManager extends Manager {
         identical(beforeWithheld, _withheld) &&
         _watchFieldsChanged(previous, snapshot)) {
       _setNowPlaying(nowPlaying.value);
+    }
+    if (_remote == null && wasRadio != _localRadio) {
+      unawaited(_refreshLyrics());
     }
     _syncQueuedGroup();
     _syncClearedDrop();
@@ -3854,6 +3884,7 @@ class SendspinManager extends Manager {
         : '${now['artist'] ?? ''}|${now['title'] ?? ''}';
     if (key == _trackKey) return;
     _trackKey = key;
+    _trackSince = DateTime.now().millisecondsSinceEpoch;
     if (now == null) {
       favorite.value = null;
       _favoriteItem = null;

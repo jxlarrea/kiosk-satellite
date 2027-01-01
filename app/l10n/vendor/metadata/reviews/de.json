@@ -39545,5 +39545,17 @@
     "translation": "1f214c8358fff4aa189df9ba78ad8a2bc2fa014a2bd2b4d3c1f9aa779c145aba",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "settingSendspinLyricsHideRadioTitle": {
+    "source": "45471f5df0d7d6cb791c7475a8fa8fa86af867a3baf35dba4e2ed180e81dc6b6",
+    "translation": "2073653def9dafcdab5f445b3ffcc31b96558a1f9e30b3969aa6e2bd9bf3c17b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "settingSendspinLyricsHideRadioDescription": {
+    "source": "d51942e33c31c72fe0083d133417b28a0490af0f21d3a369097d87bc30f80a24",
+    "translation": "4ad757736bb32888b49d7b4fee496340a7a9071b0c88716690d45787562dd548",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

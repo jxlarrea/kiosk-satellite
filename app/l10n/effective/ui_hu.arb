@@ -43189,6 +43189,32 @@
       ]
     }
   },
+  "settingSendspinLyricsHideRadioTitle": "Dalszöveg elrejtése rádióállomásoknál",
+  "@settingSendspinLyricsHideRadioTitle": {
+    "context": "Settings > Media Player > Lyrics",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Lyrics"
+      ],
+      "remoteAdmin": [
+        "Media Player > Lyrics"
+      ]
+    }
+  },
+  "settingSendspinLyricsHideRadioDescription": "A rádióállomások nem jelzik, mikor kezdődik egy dal. Kikapcsolva a dalszöveg minden címváltáskor elindul, az időzítése pedig csak hozzávetőleges.",
+  "@settingSendspinLyricsHideRadioDescription": {
+    "context": "Settings > Media Player > Lyrics",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Lyrics"
+      ],
+      "remoteAdmin": [
+        "Media Player > Lyrics"
+      ]
+    }
+  },
   "settingSendspinLyricsOffsetTitle": "Dalszöveg időzítése",
   "@settingSendspinLyricsOffsetTitle": {
     "context": "Settings > Media Player > Lyrics",

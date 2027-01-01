@@ -43189,6 +43189,32 @@
       ]
     }
   },
+  "settingSendspinLyricsHideRadioTitle": "Songteksten verbergen bij radiozenders",
+  "@settingSendspinLyricsHideRadioTitle": {
+    "context": "Settings > Media Player > Lyrics",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Lyrics"
+      ],
+      "remoteAdmin": [
+        "Media Player > Lyrics"
+      ]
+    }
+  },
+  "settingSendspinLyricsHideRadioDescription": "Radiozenders geven niet door wanneer een nummer begint. Als dit uit staat, begint de songtekst bij iedere titelwissel en is de timing bij benadering.",
+  "@settingSendspinLyricsHideRadioDescription": {
+    "context": "Settings > Media Player > Lyrics",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Lyrics"
+      ],
+      "remoteAdmin": [
+        "Media Player > Lyrics"
+      ]
+    }
+  },
   "settingSendspinLyricsOffsetTitle": "Timing van songtekst",
   "@settingSendspinLyricsOffsetTitle": {
     "context": "Settings > Media Player > Lyrics",

@@ -232,7 +232,8 @@ class _LyricsViewState extends State<LyricsView> {
 }
 
 /// Where the track is now, from the last reported position plus the wall
-/// time since it was reported. Mirrors the floating player's progress.
+/// time since it was reported. Mirrors the floating player's progress,
+/// except on a radio station, where it is approximate.
 Duration lyricPosition(AppContainer container) {
   final now = container.sendspin.nowPlaying.value;
   if (now == null) return Duration.zero;
@@ -240,6 +241,12 @@ Duration lyricPosition(AppContainer container) {
   final receivedAt = (now['receivedAt'] as num?)?.toInt();
   if (now['playing'] == true && receivedAt != null) {
     ms += DateTime.now().millisecondsSinceEpoch - receivedAt;
+  }
+  // A station's position counts from tuning in, which is past the end of
+  // any song within minutes. Its song counts from the title change instead.
+  final songSince = container.sendspin.radioSongSince;
+  if (songSince != null) {
+    ms = DateTime.now().millisecondsSinceEpoch - songSince;
   }
   // The user's nudge. Positive runs the lyrics ahead of the music, which
   // is what a reader wants: the line has to be read before it is sung,

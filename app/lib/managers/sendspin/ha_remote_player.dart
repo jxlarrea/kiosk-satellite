@@ -436,9 +436,11 @@ class HaRemotePlayer implements RemotePlayer {
     // stopped tracking the position leaves the last report under a stale
     // stamp, so the extrapolation runs on past the end of the track it
     // claims to describe: the same tell, a few seconds late.
-    final live =
+    final radio =
         attributes['media_content_type'] == 'channel' ||
-        isRadioUri('${attributes['media_content_id'] ?? ''}') ||
+        isRadioUri('${attributes['media_content_id'] ?? ''}');
+    final live =
+        radio ||
         (playing &&
             duration != null &&
             duration > 0 &&
@@ -458,6 +460,7 @@ class HaRemotePlayer implements RemotePlayer {
       'positionMs': (position * 1000).round(),
       'receivedAt': now,
       'playing': playing,
+      if (radio) 'mediaType': 'radio',
       'shuffle': attributes['shuffle'] == true,
       'repeat': repeatMode('${attributes['repeat'] ?? ''}'),
       'supportedCommands': commands,

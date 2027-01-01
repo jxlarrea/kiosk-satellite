@@ -43189,6 +43189,32 @@
       ]
     }
   },
+  "settingSendspinLyricsHideRadioTitle": "Ukryj tekst utworu w stacjach radiowych",
+  "@settingSendspinLyricsHideRadioTitle": {
+    "context": "Settings > Media Player > Lyrics",
+    "description": "Setting label.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Lyrics"
+      ],
+      "remoteAdmin": [
+        "Media Player > Lyrics"
+      ]
+    }
+  },
+  "settingSendspinLyricsHideRadioDescription": "Stacje nie podają, kiedy zaczyna się utwór. Po wyłączeniu tekst zaczyna się przy każdej zmianie tytułu, a jego synchronizacja jest przybliżona.",
+  "@settingSendspinLyricsHideRadioDescription": {
+    "context": "Settings > Media Player > Lyrics",
+    "description": "Help below this setting.",
+    "x-locations": {
+      "device": [
+        "Settings > Media Player > Lyrics"
+      ],
+      "remoteAdmin": [
+        "Media Player > Lyrics"
+      ]
+    }
+  },
   "settingSendspinLyricsOffsetTitle": "Przesunięcie tekstu utworu",
   "@settingSendspinLyricsOffsetTitle": {
     "context": "Settings > Media Player > Lyrics",

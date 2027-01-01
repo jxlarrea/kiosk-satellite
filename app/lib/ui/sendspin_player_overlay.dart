@@ -3847,6 +3847,7 @@ class _NowPlayingControlsState extends State<_NowPlayingControls> {
     });
     _settingsSub = c.bus.on<SettingChanged>().listen((e) {
       if (e.key == defs.sendspinLyrics.key ||
+          e.key == defs.sendspinLyricsHideRadio.key ||
           e.key == defs.sendspinFullscreenQueue.key ||
           e.key == defs.sendspinFullscreenVolume.key) {
         _rebuild();

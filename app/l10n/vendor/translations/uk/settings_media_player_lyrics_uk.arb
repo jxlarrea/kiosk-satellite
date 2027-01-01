@@ -6,6 +6,8 @@
   "settingSendspinLyricsSourceDescription": "Звідки беруться тексти. Music Assistant потребує адресу сервера та токен на своїй сторінці.",
   "settingSendspinLyricsFallbackTitle": "Резервне джерело Music Assistant",
   "settingSendspinLyricsFallbackDescription": "Якщо LRCLIB недоступний, замість нього запитується Music Assistant. Потребує з'єднання з Music Assistant.",
+  "settingSendspinLyricsHideRadioTitle": "Приховувати тексти пісень на радіостанціях",
+  "settingSendspinLyricsHideRadioDescription": "Радіостанції не повідомляють, коли починається пісня. Якщо вимкнено, текст починається з кожною зміною назви, а його синхронізація приблизна.",
   "settingSendspinLyricsOffsetTitle": "Синхронізація тексту",
   "settingSendspinLyricsOffsetDescription": "Зсувати текст відносно музики. Додатне значення показує кожен рядок раніше, від'ємне - пізніше. Варто трохи підкоригувати для треків, де текст стабільно розбігається.",
   "mediaLyricsPage": "Тексти пісень",

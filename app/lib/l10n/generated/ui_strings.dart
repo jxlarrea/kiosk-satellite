@@ -3454,6 +3454,8 @@ class UiStrings {
   String get settingSendspinLyricsSourceDescription => _msg('settingSendspinLyricsSourceDescription');
   String get settingSendspinLyricsFallbackTitle => _msg('settingSendspinLyricsFallbackTitle');
   String get settingSendspinLyricsFallbackDescription => _msg('settingSendspinLyricsFallbackDescription');
+  String get settingSendspinLyricsHideRadioTitle => _msg('settingSendspinLyricsHideRadioTitle');
+  String get settingSendspinLyricsHideRadioDescription => _msg('settingSendspinLyricsHideRadioDescription');
   String get settingSendspinLyricsOffsetTitle => _msg('settingSendspinLyricsOffsetTitle');
   String get settingSendspinLyricsOffsetDescription => _msg('settingSendspinLyricsOffsetDescription');
   String get mediaLyricsPage => _msg('mediaLyricsPage');

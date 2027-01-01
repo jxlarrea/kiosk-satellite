@@ -6,6 +6,8 @@
   "settingSendspinLyricsSourceDescription": "Legt fest, woher die Songtexte bezogen werden. Für Music Assistant werden die Serveradresse und das Token auf dessen Einstellungsseite benötigt.",
   "settingSendspinLyricsFallbackTitle": "Music Assistant als Alternative verwenden",
   "settingSendspinLyricsFallbackDescription": "Falls keine Verbindung zu LRCLIB hergestellt werden kann, wird Music Assistant abgefragt. Erfordert eine Verbindung zu Music Assistant.",
+  "settingSendspinLyricsHideRadioTitle": "Songtexte bei Radiosendern ausblenden",
+  "settingSendspinLyricsHideRadioDescription": "Radiosender melden nicht, wann ein Titel beginnt. Wenn deaktiviert, starten die Songtexte bei jedem Titelwechsel und sind nur ungefähr synchron.",
   "settingSendspinLyricsOffsetTitle": "Synchronisierung der Songtexte",
   "settingSendspinLyricsOffsetDescription": "Passt die Songtexte zeitlich an die Musik an. Ein positiver Wert zeigt jede Zeile früher an, ein negativer Wert später. Nützlich, wenn die Songtexte eines Titels stets zeitlich versetzt erscheinen.",
   "mediaLyricsPage": "Songtexte",

@@ -825,6 +825,8 @@ class SonosPlayer implements RemotePlayer {
       'favorite': ?favorite,
       'trackNumber': tracks,
       'stream': isStream,
+      // A stream that times its songs keeps its position and its lyrics.
+      if (isStream && durationMs == 0) 'mediaType': 'radio',
       'supportedCommands': [
         'play',
         'pause',

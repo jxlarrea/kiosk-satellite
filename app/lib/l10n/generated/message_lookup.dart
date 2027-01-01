@@ -3458,6 +3458,10 @@ late final _testMessages = <String, String Function(UiStrings)>{
       s.settingSendspinLyricsFallbackTitle,
   'settingSendspinLyricsFallbackDescription': (s) =>
       s.settingSendspinLyricsFallbackDescription,
+  'settingSendspinLyricsHideRadioTitle': (s) =>
+      s.settingSendspinLyricsHideRadioTitle,
+  'settingSendspinLyricsHideRadioDescription': (s) =>
+      s.settingSendspinLyricsHideRadioDescription,
   'settingSendspinLyricsOffsetTitle': (s) => s.settingSendspinLyricsOffsetTitle,
   'settingSendspinLyricsOffsetDescription': (s) =>
       s.settingSendspinLyricsOffsetDescription,

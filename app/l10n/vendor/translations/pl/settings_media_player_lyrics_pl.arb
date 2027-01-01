@@ -6,6 +6,8 @@
   "settingSendspinLyricsSourceDescription": "Skąd pochodzi tekst utworu. Music Assistant wymaga podania adresu serwera i tokenu na stronie Music Assistant.",
   "settingSendspinLyricsFallbackTitle": "Zapasowe źródło: Music Assistant",
   "settingSendspinLyricsFallbackDescription": "Gdy LRCLIB jest nieosiągalny, zapytanie trafia do Music Assistant. Wymaga połączenia z Music Assistant.",
+  "settingSendspinLyricsHideRadioTitle": "Ukryj tekst utworu w stacjach radiowych",
+  "settingSendspinLyricsHideRadioDescription": "Stacje nie podają, kiedy zaczyna się utwór. Po wyłączeniu tekst zaczyna się przy każdej zmianie tytułu, a jego synchronizacja jest przybliżona.",
   "settingSendspinLyricsOffsetTitle": "Przesunięcie tekstu utworu",
   "settingSendspinLyricsOffsetDescription": "Przesuń tekst utworu względem muzyki. Wartość dodatnia pokazuje każdy wiersz wcześniej, ujemna później. Warto to skorygować przy utworach, w których tekst stale się rozjeżdża.",
   "mediaLyricsPage": "Tekst utworu",

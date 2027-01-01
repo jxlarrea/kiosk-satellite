@@ -6,6 +6,8 @@
   "settingSendspinLyricsSourceDescription": "歌词的获取来源。使用 Music Assistant 时，需在其页面设置服务器地址和令牌。",
   "settingSendspinLyricsFallbackTitle": "回退至 Music Assistant",
   "settingSendspinLyricsFallbackDescription": "无法访问 LRCLIB 时，改向 Music Assistant 请求。需要配置 Music Assistant 连接。",
+  "settingSendspinLyricsHideRadioTitle": "播放电台时隐藏歌词",
+  "settingSendspinLyricsHideRadioDescription": "电台不会提供歌曲的开始时间。关闭后，歌词会在每次歌名变化时从头开始，时间仅为大致同步。",
   "settingSendspinLyricsOffsetTitle": "歌词时间偏移",
   "settingSendspinLyricsOffsetDescription": "调整歌词与音乐的时间差。正值让歌词提前显示，负值让歌词延后显示。歌词持续不同步时，可微调此值。",
   "mediaLyricsPage": "歌词",

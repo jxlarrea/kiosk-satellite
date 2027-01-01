@@ -471,6 +471,7 @@ void main() {
       expect(snap['title'], 'Teardrop');
       expect(snap['playing'], isTrue);
       expect(snap['durationMs'], 0);
+      expect(snap['mediaType'], 'radio');
       // A track played the same way keeps its duration.
       remote.handleEvent('player_updated', 'p1', {
         'player_id': 'p1',
@@ -754,6 +755,62 @@ void main() {
         expect(sendspin.lyricsAvailable, isFalse);
         expect(sendspin.lyrics.value, isEmpty);
         expect(_FakeLrclib.asks, 0);
+      });
+
+      Map<String, Object?> station(String title) => {
+        'title': title,
+        'artist': 'A',
+        'mediaType': 'radio',
+        'positionMs': 1500000,
+        'playing': true,
+      };
+
+      test('a radio station shows none and looks none up', () async {
+        await play('found');
+        expect(sendspin.lyrics.value, isNotEmpty);
+        fake!.onSnapshot(station('On air'));
+        await pumpEventQueue();
+        expect(sendspin.lyricsAvailable, isFalse);
+        expect(sendspin.lyrics.value, isEmpty);
+        expect(sendspin.lyricsPending.value, isFalse);
+        expect(_FakeLrclib.asks, 1);
+        // A track after the station has its lyrics again.
+        fake!.onSnapshot({'title': 'Next', 'artist': 'A', 'playing': true});
+        await pumpEventQueue();
+        expect(sendspin.lyricsAvailable, isTrue);
+        expect(sendspin.lyrics.value, isNotEmpty);
+        expect(sendspin.radioSongSince, isNull);
+      });
+
+      test('a station interrupting a lookup does not leave it out', () async {
+        await play('found', prefs: {'sendspin.lyrics': true});
+        fake!.onSnapshot({'title': 'Late', 'artist': 'A', 'playing': true});
+        expect(sendspin.lyricsPending.value, isTrue);
+        fake!.onSnapshot(station('On air'));
+        await pumpEventQueue();
+        expect(sendspin.lyricsPending.value, isFalse);
+        expect(sendspin.lyrics.value, isEmpty);
+      });
+
+      test('with the radio switch off a song starts at its title', () async {
+        await play('found', prefs: {'sendspin.lyrics_hide_radio': false});
+        final before = DateTime.now().millisecondsSinceEpoch;
+        fake!.onSnapshot(station('First'));
+        await pumpEventQueue();
+        expect(sendspin.lyricsAvailable, isTrue);
+        expect(sendspin.lyrics.value, isNotEmpty);
+        final first = sendspin.radioSongSince!;
+        expect(first, greaterThanOrEqualTo(before));
+        // A progress update of the same song keeps its start.
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        fake!.onSnapshot({...station('First'), 'positionMs': 1505000});
+        expect(sendspin.radioSongSince, first);
+        fake!.onSnapshot(station('Second'));
+        expect(sendspin.radioSongSince, greaterThan(first));
+        // Switched on, they go at once.
+        await settings.set(defs.sendspinLyricsHideRadio, true);
+        await pumpEventQueue();
+        expect(sendspin.lyrics.value, isEmpty);
       });
     });
 

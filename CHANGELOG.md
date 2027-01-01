@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Added
+- **Hide lyrics on radio stations (#2277).** Lyrics no longer show while a radio station plays. Stations report how long you have been listening instead of where the song is, so the lyrics used to sit on the last line of every song. To show them, turn off the new **Hide lyrics on radio stations** switch (`sendspin.lyrics_hide_radio`) under **Settings > Media Player > Lyrics** or in Remote Admin. The lyrics then start at each title change and their timing is approximate. **Lyrics timing** still applies. When this device is the player, the kiosk needs the Music Assistant connection to recognize a station. See [Lyrics](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/sendspin.md#lyrics-1).
+
 ## v2027.1.1 - 2027-01-01
 
 ### Added

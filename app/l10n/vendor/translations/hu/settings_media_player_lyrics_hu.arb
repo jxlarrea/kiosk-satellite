@@ -6,6 +6,8 @@
   "settingSendspinLyricsSourceDescription": "Honnan származik a dalszöveg. A Music Assistanthez a szervercím és a token szükséges a saját oldalán.",
   "settingSendspinLyricsFallbackTitle": "Visszalépés Music Assistantre",
   "settingSendspinLyricsFallbackDescription": "Ha az LRCLIB nem érhető el, helyette a Music Assistant kérdeződik meg. Szükséges hozzá a Music Assistant-kapcsolat.",
+  "settingSendspinLyricsHideRadioTitle": "Dalszöveg elrejtése rádióállomásoknál",
+  "settingSendspinLyricsHideRadioDescription": "A rádióállomások nem jelzik, mikor kezdődik egy dal. Kikapcsolva a dalszöveg minden címváltáskor elindul, az időzítése pedig csak hozzávetőleges.",
   "settingSendspinLyricsOffsetTitle": "Dalszöveg időzítése",
   "settingSendspinLyricsOffsetDescription": "Eltolja a dalszöveget a zenéhez képest. Pozitív értéknél minden sor korábban, negatívnál később jelenik meg. Érdemes finomhangolni olyan számoknál, amelyek következetesen elcsúszottnak tűnnek.",
   "mediaLyricsPage": "Dalszöveg",

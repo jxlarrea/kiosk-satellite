@@ -6,6 +6,8 @@
   "settingSendspinLyricsSourceDescription": "Nơi lấy lời bài hát. Music Assistant cần có địa chỉ máy chủ và mã thông báo trên trang cài đặt của nó.",
   "settingSendspinLyricsFallbackTitle": "Dự phòng bằng Music Assistant",
   "settingSendspinLyricsFallbackDescription": "Nếu không thể kết nối tới LRCLIB, hệ thống sẽ hỏi Music Assistant thay thế. Cần có kết nối Music Assistant.",
+  "settingSendspinLyricsHideRadioTitle": "Ẩn lời bài hát khi phát đài radio",
+  "settingSendspinLyricsHideRadioDescription": "Đài radio không cho biết khi nào bài hát bắt đầu. Khi tắt, lời bài hát bắt đầu lại mỗi khi tên bài thay đổi và thời gian chỉ mang tính tương đối.",
   "settingSendspinLyricsOffsetTitle": "Đồng bộ thời gian lời bài hát",
   "settingSendspinLyricsOffsetDescription": "Dịch chuyển lời bài hát so với nhạc. Giá trị dương hiển thị từng dòng sớm hơn, giá trị âm hiển thị muộn hơn. Hữu ích để tinh chỉnh cho các bài hát luôn bị lệch nhịp.",
   "mediaLyricsPage": "Lời bài hát",

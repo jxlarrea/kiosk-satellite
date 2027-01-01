@@ -6,6 +6,8 @@
   "settingSendspinLyricsSourceDescription": "De bron waaruit songteksten worden opgehaald. Voor Music Assistant zijn het serveradres en token op de bijbehorende pagina vereist.",
   "settingSendspinLyricsFallbackTitle": "Music Assistant als terugvaloptie",
   "settingSendspinLyricsFallbackDescription": "Vraag Music Assistant om songteksten wanneer LRCLIB onbereikbaar is. Hiervoor is een verbinding met Music Assistant vereist.",
+  "settingSendspinLyricsHideRadioTitle": "Songteksten verbergen bij radiozenders",
+  "settingSendspinLyricsHideRadioDescription": "Radiozenders geven niet door wanneer een nummer begint. Als dit uit staat, begint de songtekst bij iedere titelwissel en is de timing bij benadering.",
   "settingSendspinLyricsOffsetTitle": "Timing van songtekst",
   "settingSendspinLyricsOffsetDescription": "Verschuif de songtekst ten opzichte van de muziek. Een positieve waarde toont iedere regel eerder, een negatieve waarde later. Pas dit aan voor nummers waarvan de tekst steeds niet gelijkloopt.",
   "mediaLyricsPage": "Songteksten",

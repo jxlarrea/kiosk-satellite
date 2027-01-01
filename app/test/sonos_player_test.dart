@@ -649,6 +649,7 @@ void main() {
       expect(snap['artist'], 'Boards of Canada');
       expect(snap['album'], 'Groove Salad');
       expect(snap['stream'], isTrue);
+      expect(snap['mediaType'], 'radio');
       expect(snap['playing'], isTrue);
       // Nothing to skip to on a stream.
       expect(snap['supportedCommands'], isNot(contains('next')));
@@ -668,6 +669,8 @@ void main() {
       )!;
       expect(station['supportedCommands'], isNot(contains('next')));
       expect(station['supportedCommands'], contains('seek'));
+      // It times its songs, so it keeps their lyrics.
+      expect(station['mediaType'], isNull);
     });
 
     test('a station shows the skips the speaker allows (#1745)', () {

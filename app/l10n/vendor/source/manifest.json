@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "repository": "https://github.com/jxlarrea/kiosk-satellite",
-  "revision": "8ea0f966ecbe5304809e3e5a2ab2c90b75b3353f",
+  "revision": "5280d2b9939bc7fd3b35a91e6a1d565bb42a82dd",
   "workingTree": true,
   "files": {
     "about_identity_en.arb": "105c33eabf80f0c8400aef2be6f882b335a5311a59bd79f8de35e0162b18a32a",
@@ -138,7 +138,7 @@
     "settings_media_player_cache_en.arb": "ce251f8e7c3307fc7863779680cc610a8d2bf50b41e9d904b3f84ad153564a8a",
     "settings_media_player_floating_en.arb": "17e782177a2468d5d017fc5b5fef6c5dfc2ed539a7def8e24991d43cb51729ab",
     "settings_media_player_general_en.arb": "0a71d8a55b130d0c85ec45b6d15140ed4dafad6a0fc898085152392071e79412",
-    "settings_media_player_lyrics_en.arb": "a3e9a76488b78b46f4f7eef3307d4547250ec5b8c549731b78148eaaade4556e",
+    "settings_media_player_lyrics_en.arb": "0f4fd8be51322bf41e10315f07183eac9c6e90841ce4735a62fc0182fa63fcf9",
     "settings_media_player_music_assistant_en.arb": "2e2196c369fb3740e2bde1994bb1975b12992aa498408fa470867b39fb9befcf",
     "settings_media_player_now_playing_interface_en.arb": "bb7c962fe070495c6823921ab23d5af4132f307e3e6f3efe8834627798aa8351",
     "settings_media_player_now_playing_screensaver_en.arb": "120a2feaae4f19b4e6d3f5ada1bc6dad9dece3655ddc204f917441a2628d804d",

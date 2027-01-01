@@ -6,6 +6,8 @@
   "settingSendspinLyricsSourceDescription": "De dónde se obtienen las letras. Music Assistant necesita la dirección del servidor y el token en su página de configuración.",
   "settingSendspinLyricsFallbackTitle": "Usar Music Assistant como alternativa",
   "settingSendspinLyricsFallbackDescription": "Si no se puede conectar con LRCLIB, se consulta Music Assistant. Requiere la conexión con Music Assistant.",
+  "settingSendspinLyricsHideRadioTitle": "Ocultar letras en emisoras de radio",
+  "settingSendspinLyricsHideRadioDescription": "Las emisoras no indican cuándo empieza una canción. Si se desactiva, las letras empiezan con cada cambio de título y su sincronización es aproximada.",
   "settingSendspinLyricsOffsetTitle": "Sincronización de las letras",
   "settingSendspinLyricsOffsetDescription": "Ajusta las letras respecto a la música. Un valor positivo muestra cada línea antes y uno negativo, después. Útil si las letras de una pista aparecen siempre desfasadas.",
   "mediaLyricsPage": "Letras",

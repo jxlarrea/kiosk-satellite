@@ -165,6 +165,7 @@ Synchronized lyrics for every player source, on a page of their own.
 | Enable lyrics | on | The master switch. Off, the Now Playing view has no lyrics button and nothing is looked up. |
 | Lyrics source | LRCLIB | Where the words come from. **LRCLIB** asks the public database directly, with the track's title, artist and duration. **Music Assistant** asks its providers, the user's own .lrc files among them, and needs the server address and token on the Music Assistant page. |
 | Fallback to Music Assistant | on | Shown with LRCLIB as the source. If LRCLIB is unreachable, Music Assistant is asked instead, when a connection is configured. Useful for devices that have no internet access: the lyrics then come from Music Assistant on the local network. A track LRCLIB has no lyrics for is not retried there. |
+| Hide lyrics on radio stations | on | No lyrics button, no lyrics and no lookup while a radio station plays. Turn it off to show lyrics with approximate timing. See [Lyrics](#lyrics-1). |
 | Lyrics timing | +0.3s | Adjusts lyric line synchronization relative to audio. Positive values display lyric lines earlier. |
 
 ### Visualizer
@@ -336,6 +337,10 @@ Enabling the lyrics toggle splits the screen to display synchronized lyric lines
 The words come from the **Lyrics source** on the Lyrics page: LRCLIB's public database by default, or Music Assistant's providers. With LRCLIB as the source and **Fallback to Music Assistant** on, a device that cannot reach LRCLIB asks Music Assistant instead.
 
 The **Lyrics timing** setting applies a global offset (defaulting to +0.3 seconds early) to ensure lyrics display slightly ahead of vocal execution for better readability. Embedded `[offset:]` file tags are applied on top of this setting. Plain, un-timed text lyrics are suppressed.
+
+Radio stations report how long you have been listening, not when the current song started, so lyrics are hidden on them by default. To show them, turn off **Hide lyrics on radio stations**. The lyrics then start from the first line each time the station sends a new title. They can run a few seconds early or late because stations rarely change the title at the exact start of a song. The first song after you tune in is usually off by more, since it is already playing. Use **Lyrics timing** if your station is always off by about the same amount.
+
+Kiosk Satellite recognizes a station when the player reports one. Music Assistant, Home Assistant and Sonos players do. For music that plays on this device, Kiosk Satellite needs the [Music Assistant connection](#music-assistant) to tell a station from a track.
 
 ### The visualizer
 

@@ -6,6 +6,8 @@
   "settingSendspinLyricsSourceDescription": "D'où proviennent les paroles. Music Assistant nécessite l'adresse du serveur et le jeton sur sa page.",
   "settingSendspinLyricsFallbackTitle": "Repli sur Music Assistant",
   "settingSendspinLyricsFallbackDescription": "Si LRCLIB est injoignable, Music Assistant est interrogé à la place. Nécessite la connexion à Music Assistant.",
+  "settingSendspinLyricsHideRadioTitle": "Masquer les paroles sur les stations de radio",
+  "settingSendspinLyricsHideRadioDescription": "Les stations n'indiquent pas quand un morceau commence. Si cette option est désactivée, les paroles démarrent à chaque changement de titre et leur synchronisation est approximative.",
   "settingSendspinLyricsOffsetTitle": "Synchronisation des paroles",
   "settingSendspinLyricsOffsetDescription": "Décaler les paroles par rapport à la musique. Une valeur positive affiche chaque ligne plus tôt, une valeur négative plus tard. Utile pour corriger les morceaux dont les paroles sont systématiquement décalées.",
   "mediaLyricsPage": "Paroles",

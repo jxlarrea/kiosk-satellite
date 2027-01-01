@@ -1480,6 +1480,10 @@ const settingMessageIds = <String, Map<String, String>>{
     "title": "settingSendspinLyricsFallbackTitle",
     "description": "settingSendspinLyricsFallbackDescription",
   },
+  "sendspin.lyrics_hide_radio": {
+    "title": "settingSendspinLyricsHideRadioTitle",
+    "description": "settingSendspinLyricsHideRadioDescription",
+  },
   "sendspin.lyrics_offset": {
     "title": "settingSendspinLyricsOffsetTitle",
     "description": "settingSendspinLyricsOffsetDescription",

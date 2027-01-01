@@ -1168,7 +1168,8 @@ class MaRemotePlayer implements RemotePlayer {
     }
     // A radio stream's elapsed time is the station's, not the song's
     // (see queueTrackSnapshot): no duration, so no bar.
-    final duration = media['media_type'] == 'radio' ? null : media['duration'];
+    final radio = media['media_type'] == 'radio';
+    final duration = radio ? null : media['duration'];
     final durationMs = duration is num ? (duration * 1000).round() : 0;
     position = max(0, durationMs > 0 ? min(position, durationMs) : position);
     // A protocol player lists no sources of its own: its owner's list
@@ -1204,6 +1205,7 @@ class MaRemotePlayer implements RemotePlayer {
       'volume': ?_volume,
       'muted': ?_muted,
       'timeFresh': elapsed != null,
+      if (radio) 'mediaType': 'radio',
     });
   }
 
