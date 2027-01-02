@@ -555,6 +555,46 @@ void main() {
     'more_lists': ['todo.leo', 'todo.groceries'],
   };
 
+  testWidgets('a card that comes back while its items load draws them once '
+      'they are in, the same ones as before too', (tester) async {
+    Widget staged(Map<String, Object?> config, bool shown) =>
+        TickerMode(enabled: shown, child: cell(config, 400));
+    for (final config in <Map<String, Object?>>[
+      chores,
+      {...chores, 'layout': 'chips'},
+      {
+        ...chores,
+        'more_lists': ['todo.leo'],
+      },
+      {
+        'layout': 'today',
+        'lists': ['todo.chores'],
+      },
+    ]) {
+      final drawn = find.textContaining('Water the plants');
+      await show(tester, staged(config, true));
+      expect(drawn, findsOneWidget, reason: '$config');
+
+      // The view goes offstage and the list's items are let go of, which
+      // happens when something else still watches another list.
+      await show(tester, staged(config, false));
+      final items = todo.data.remove('todo.chores')!;
+      todo.changed();
+      await tester.pump();
+
+      await show(tester, staged(config, true));
+      expect(drawn, findsNothing, reason: '$config');
+
+      // Home Assistant sends the same items again.
+      todo.data['todo.chores'] = [...items];
+      todo.changed();
+      await tester.pump();
+      expect(drawn, findsOneWidget, reason: '$config');
+      await tester.pumpWidget(const SizedBox());
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a List card with more lists has a chip for each and draws '
       'the one tapped', (tester) async {
     await show(tester, cell(many, 400));

@@ -185,7 +185,6 @@ class _TodoCardState extends State<TodoCard> {
   void didUpdateWidget(TodoCard old) {
     super.didUpdateWidget(old);
     if (!todoSwitchOf(widget.card.config).contains(_picked)) _picked = null;
-    _drawn = null;
     _listen();
     _follow();
   }
@@ -204,7 +203,6 @@ class _TodoCardState extends State<TodoCard> {
     _listened?.changes.removeListener(_changed);
     _listened?.unwatch(this);
     _listened = source;
-    _drawn = null;
     source?.changes.addListener(_changed);
   }
 
@@ -318,7 +316,9 @@ class _TodoCardState extends State<TodoCard> {
 
   @override
   Widget build(BuildContext context) {
-    _drawn ??= _captureSnapshot();
+    // Every build, whatever asked for it: a snapshot older than what is on
+    // screen would have _changed skip items the card still has to draw.
+    _drawn = _captureSnapshot();
     final scope = widget.scope, card = widget.card;
     final layout = todoLayoutOf(card.config);
     final body = Material(
@@ -335,10 +335,7 @@ class _TodoCardState extends State<TodoCard> {
           picked: _picked,
           onPick: (entity) {
             scope.feedback(TouchFeedback.tap);
-            setState(() {
-              _picked = entity;
-              _drawn = null;
-            });
+            setState(() => _picked = entity);
             _scheduleTick();
           },
         ),
