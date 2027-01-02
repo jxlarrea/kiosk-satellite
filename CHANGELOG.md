@@ -2,7 +2,7 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
-## Unreleased
+## v2027.1.2 - 2027-01-01
 
 ### Added
 - **KS-Wake Improvement Program.** You can now help improve KS-Wake by submitting recordings of false positives and near misses. Press **Join** on the new banner under **Settings > Voice Satellite > Wake word diagnostics** or in Remote Admin and accept how recordings are used. Joining turns on wake word diagnostics. Each KS-Wake activation and near miss then has a button that submits its recording to the author of Kiosk Satellite. Correct detections should not be submitted. A dialog explains this and plays the recording before each submission. Only KS-Wake wake words can be submitted. Submissions are anonymous and nothing is sent without pressing **Submit**. **Leave** hides the buttons again and keeps diagnostics on. Analytics reports whether a kiosk joined, never the random ID its submissions carry. See [Submitting recordings to improve KS-Wake](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/microphone.md#submitting-recordings-to-improve-ks-wake) for everything a submission holds.
