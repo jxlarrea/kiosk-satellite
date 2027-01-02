@@ -4,6 +4,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -94,5 +95,173 @@ class CaptureConvertTest {
         val dc = IntArray(4800) { 32767 }
         val flat = samples(CaptureConvert.Decimator3().process(pcm(dc), dc.size * 2))
         assertEquals(32767.0, flat.drop(100).average(), 2.0)
+    }
+
+    private fun tripletS24Bytes(frames: Int, slot1: (Int) -> Int, slot2: (Int) -> Int, slot3: (Int) -> Int): ByteArray {
+        val out = ByteArray(frames * 12)
+        for (i in 0 until frames) {
+            writeS32Le(out, i * 12, slot1(i))
+            writeS32Le(out, i * 12 + 4, slot2(i))
+            writeS32Le(out, i * 12 + 8, slot3(i))
+        }
+        return out
+    }
+
+    private fun writeS32Le(buf: ByteArray, at: Int, v: Int) {
+        buf[at] = (v and 0xFF).toByte()
+        buf[at + 1] = ((v shr 8) and 0xFF).toByte()
+        buf[at + 2] = ((v shr 16) and 0xFF).toByte()
+        buf[at + 3] = ((v shr 24) and 0xFF).toByte()
+    }
+
+    private fun feedInChunks(probe: CaptureConvert.S24TripletProbe, data: ByteArray, chunkBytes: Int) {
+        var at = 0
+        while (at < data.size) {
+            val len = minOf(chunkBytes, data.size - at)
+            val slice = data.copyOfRange(at, at + len)
+            probe.feed(slice, len)
+            at += len
+        }
+    }
+
+    @Test fun probeRecognizesTripletS24AcrossMisalignedReadsInQuietAndPlayback() {
+        val frames = 32000 // 2 seconds at 16 kHz
+        // Quiet room + speech: slot 1 speech/floor exceeding s16, slot 2 zero, slot 3 -15.5 dB.
+        val quietSpeech = tripletS24Bytes(
+            frames,
+            slot1 = { i ->
+                val env = if (i in 8000..24000) 170000.0 else 6000.0
+                (env * sin(2 * PI * 320.0 * i / 16000) + 2500.0 * sin(2 * PI * 1150.0 * i / 16000)).toInt()
+            },
+            slot2 = { 0 },
+            slot3 = { i ->
+                val env = if (i in 8000..24000) 30000.0 else 1100.0
+                (env * sin(2 * PI * 320.0 * i / 16000) + 500.0 * sin(2 * PI * 1150.0 * i / 16000)).toInt()
+            },
+        )
+        val probeQuiet = CaptureConvert.S24TripletProbe()
+        // 2560 bytes is CHUNK_BYTES (not divisible by 12), matching 16000Hz x1 reads.
+        feedInChunks(probeQuiet, quietSpeech, 2560)
+        assertFalse(probeQuiet.allZero)
+        assertTrue(probeQuiet.isTripletS24())
+
+        // Loud speaker playback + speech: slot 2 carries active speaker loopback, slot 1 peaks at 858,000.
+        val loudPlayback = tripletS24Bytes(
+            frames,
+            slot1 = { i ->
+                (520000.0 * sin(2 * PI * 240.0 * i / 16000) +
+                    338000.0 * sin(2 * PI * 910.0 * i / 16000)).toInt()
+            },
+            slot2 = { i ->
+                (285000.0 * sin(2 * PI * 440.0 * i / 16000) +
+                    90000.0 * sin(2 * PI * 1320.0 * i / 16000)).toInt()
+            },
+            slot3 = { i ->
+                (310000.0 * sin(2 * PI * 240.0 * i / 16000) +
+                    70000.0 * sin(2 * PI * 910.0 * i / 16000)).toInt()
+            },
+        )
+        val probeLoud = CaptureConvert.S24TripletProbe()
+        feedInChunks(probeLoud, loudPlayback, 2560)
+        assertTrue(probeLoud.isTripletS24())
+    }
+
+    @Test fun probeRejectsGenuine48kHzStereoAndMutedStreams() {
+        val frames48k = 96000 // 2 seconds of 48 kHz stereo = 384,000 bytes
+        // 1. Stereo speech/music tone.
+        val stereoTone = IntArray(frames48k * 2) { idx ->
+            val f = idx / 2
+            val hz = if (idx % 2 == 0) 440.0 else 660.0
+            (9000.0 * sin(2 * PI * hz * f / 48000)).toInt()
+        }
+        val pTone = CaptureConvert.S24TripletProbe()
+        feedInChunks(pTone, pcm(stereoTone), 2560)
+        assertFalse(pTone.isTripletS24())
+
+        // 2. Quiet low-amplitude 48 kHz stereo room hiss fitting inside [-128, 127].
+        var lfsr = 0xACE1
+        fun nextNoise(): Int {
+            val bit = ((lfsr shr 0) xor (lfsr shr 2) xor (lfsr shr 3) xor (lfsr shr 5)) and 1
+            lfsr = (lfsr shr 1) or (bit shl 15)
+            return (lfsr % 121) - 60
+        }
+        var prevL = 0
+        var prevR = 0
+        val quietHiss = IntArray(frames48k * 2) { idx ->
+            if (idx % 2 == 0) {
+                prevL = (prevL + nextNoise()) / 2
+                prevL
+            } else {
+                prevR = (prevR + nextNoise()) / 2
+                prevR
+            }
+        }
+        val pHiss = CaptureConvert.S24TripletProbe()
+        feedInChunks(pHiss, pcm(quietHiss), 2560)
+        assertFalse(pHiss.isTripletS24())
+
+        // 3. Dead right channel (R = 0), DC-offset right channel (R = -1) and loud left with quiet right.
+        for (deadRight in intArrayOf(0, -1)) {
+            val halfDead = quietHiss.copyOf()
+            for (i in 1 until halfDead.size step 2) halfDead[i] = deadRight
+            val pDead = CaptureConvert.S24TripletProbe()
+            feedInChunks(pDead, pcm(halfDead), 2560)
+            assertFalse("deadRight=$deadRight should not match triplet S24", pDead.isTripletS24())
+        }
+        val loudLeftQuietRight = IntArray(frames48k * 2) { idx ->
+            if (idx % 2 == 0) (20000.0 * sin(2 * PI * 300.0 * (idx / 2) / 48000)).toInt()
+            else quietHiss[idx] / 8
+        }
+        val pAsym = CaptureConvert.S24TripletProbe()
+        feedInChunks(pAsym, pcm(loudLeftQuietRight), 2560)
+        assertFalse(pAsym.isTripletS24())
+
+        // 4. Muted stream (all zeros): allZero is true and isTripletS24 is false.
+        val muted = ByteArray(frames48k * 4)
+        val pMuted = CaptureConvert.S24TripletProbe()
+        feedInChunks(pMuted, muted, 2560)
+        assertTrue(pMuted.allZero)
+        assertFalse(pMuted.isTripletS24())
+    }
+
+    @Test fun unpackerExtractsScaledSlot1CarriesOddReadsAndSaturates() {
+        val raw = tripletS24Bytes(
+            frames = 600,
+            slot1 = { i ->
+                when (i) {
+                    0 -> 0
+                    1 -> 64 * 1000
+                    2 -> -64 * 1000
+                    3 -> 5_000_000   // saturates to +32767
+                    4 -> -5_000_000  // saturates to -32768
+                    else -> (256000.0 * sin(2 * PI * 500.0 * i / 16000)).toInt()
+                }
+            },
+            slot2 = { 285000 },
+            slot3 = { -380000 },
+        )
+        val whole = samples(CaptureConvert.S24TripletUnpacker().process(raw, raw.size))
+        assertEquals(600, whole.size)
+        assertEquals(0, whole[0])
+        assertEquals(1000, whole[1])
+        assertEquals(-1000, whole[2])
+        assertEquals(32767, whole[3])
+        assertEquals(-32768, whole[4])
+
+        // Arbitrary 1..17-byte slices and 2560-byte slices must match whole-buffer unpack bit-for-bit.
+        for (stepMode in listOf(0, 2560)) {
+            val u = CaptureConvert.S24TripletUnpacker()
+            val pieces = ArrayList<Int>()
+            var at = 0
+            var size = 1
+            while (at < raw.size) {
+                val len = if (stepMode == 0) minOf(size, raw.size - at) else minOf(stepMode, raw.size - at)
+                val slice = raw.copyOfRange(at, at + len)
+                pieces += samples(u.process(slice, len)).toList()
+                at += len
+                size = size % 17 + 1
+            }
+            assertEquals(whole.toList(), pieces)
+        }
     }
 }

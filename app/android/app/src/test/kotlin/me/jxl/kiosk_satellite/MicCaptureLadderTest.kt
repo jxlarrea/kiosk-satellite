@@ -78,4 +78,12 @@ class MicCaptureLadderTest {
         // Errors and stalls still reopen the one rung there is.
         assertEquals(0, walk.exhausted(0))
     }
+
+    @Test
+    fun tripletS24ProbeCoversDefaultAndHardwareShapesOnly() {
+        assertTrue(MicRecorder.canCarryTripletS24(MicRecorder.Shape(16000, 1, mic)))
+        assertTrue(MicRecorder.canCarryTripletS24(MicRecorder.Shape(48000, 2, mic)))
+        assertFalse(MicRecorder.canCarryTripletS24(MicRecorder.Shape(48000, 1, mic)))
+        assertFalse(MicRecorder.canCarryTripletS24(MicRecorder.Shape(16000, 4, mic)))
+    }
 }

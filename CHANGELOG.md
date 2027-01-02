@@ -2,6 +2,11 @@
 
 All notable changes to Kiosk Satellite are documented here. Full release notes for each version are available on the [releases page](https://github.com/jxlarrea/kiosk-satellite/releases).
 
+## Unreleased
+
+### Fixed
+- **Raw microphone returning noise on the Echo Show 15 (2nd gen) (#2257).** On the Echo Show 15 (2nd gen, `AEOCY` on Fire OS 7), opening `AudioSource.MIC` as `16 kHz` mono 16-bit audio returns `16 kHz` three-channel signed 24-bit audio in 32-bit frames (`192,000 bytes/s`). Because that byte rate matches `48 kHz` stereo 16-bit audio, stepping to `48000Hz x2` measured `100%` of the expected rate and downmixed the low and high 16-bit half-words of each 32-bit sample into wrap-around noise. Three-channel 24-bit-in-32-bit `16 kHz` streams are now detected on both `16000Hz x1` and `48000Hz x2`, reopened with a 12-byte-aligned buffer and unpacked from slot 1 into `16 kHz` mono 16-bit audio for KS-AEC and wake word detection while staying on `AudioSource.MIC` when the hardware privacy mute button is pressed. See [Capture Format](https://github.com/jxlarrea/kiosk-satellite/blob/main/docs/microphone.md#capture-format).
+
 ## v2027.1.2 - 2027-01-01
 
 ### Added

@@ -238,6 +238,22 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
          */
         @Volatile private var gatingShapes: Set<Shape> = emptySet()
 
+        /**
+         * Route and shape pairs proven to deliver 16 kHz three-channel signed
+         * 24-bit PCM in 32-bit words under a PCM16 label (Echo Show 15 Gen 2,
+         * AEOCY). Later opens on the same route unpack from the first frame.
+         */
+        @Volatile private var tripletS24Routes: Set<Pair<String, Shape>> = emptySet()
+
+        private const val TRIPLET_S24_FRAME_BYTES = CaptureConvert.S24TripletUnpacker.FRAME_BYTES
+        private const val TRIPLET_S24_CHUNK_BYTES = CHUNK_BYTES * 6
+        private const val TRIPLET_S24_RATIO_MIN = 5.4
+        private const val TRIPLET_S24_RATIO_MAX = 6.6
+
+        internal fun canCarryTripletS24(shape: Shape): Boolean =
+            (shape.rateHz == SAMPLE_RATE && shape.channels == 1) ||
+                (shape.rateHz == HARDWARE_RATE && shape.channels == HARDWARE_CHANNELS)
+
         private fun sourceName(source: Int): String = when (source) {
             MediaRecorder.AudioSource.MIC -> "mic"
             MediaRecorder.AudioSource.VOICE_RECOGNITION -> "voice_recognition"
@@ -377,12 +393,15 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
         val proven = if (fixed) -1 else provenFallback?.takeIf { it.first == source }
             ?.let { ladder.indexOf(it.second) } ?: -1
         val order = if (proven > 0) listOf(proven) + ladder.indices.filter { it != proven } else ladder.indices.toList()
+        val routeKey = selector ?: ""
         var step = 0
+        var startTripletS24 = false
         var rec: AudioRecord? = null
         try {
             for ((i, rung) in order.withIndex()) {
                 step = rung
-                rec = openRecord(ladder[rung], indexed)
+                startTripletS24 = !fixed && !indexed && (routeKey to ladder[rung]) in tripletS24Routes
+                rec = openRecord(ladder[rung], indexed, startTripletS24)
                 if (rec != null) break
                 Log.w(TAG, "${ladder[rung]} capture refused" +
                     (if (i + 1 < order.size) "; trying ${ladder[order[i + 1]]}" else ""))
@@ -402,6 +421,7 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                 "gain=${"%.1f".format(gainDbOf(gain))}dB echo-cancellation=$wantSoftwareAec ($echoMethod) ns=$wantNs" +
                 (if (wantChannel >= 1) " channel=$wantChannel/${ladder[step].channels}" else "") +
                 " format=${ladder[step]}" +
+                (if (startTripletS24) " unpacking-3x-s24" else "") +
                 (if (hardwareFormat) " hardware-format" else "") +
                 (if (fixed) " fixed for the Echo image's built-in mic" else "") + ")",
         )
@@ -435,7 +455,17 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                 if (fixed) setOf(0) else ladder.indices.filter { ladder[it] in gatingShapes }.toSet(),
             )
             var shape = ladder[walk.step]
-            var decimator = if (shape.rateHz == HARDWARE_RATE) CaptureConvert.Decimator3() else null
+            var tripletUnpacker = if (startTripletS24) CaptureConvert.S24TripletUnpacker() else null
+            var tripletProbe = if (!fixed && !indexed && !startTripletS24 && canCarryTripletS24(shape)) {
+                CaptureConvert.S24TripletProbe()
+            } else {
+                null
+            }
+            var decimator = if (tripletUnpacker == null && shape.rateHz == HARDWARE_RATE) {
+                CaptureConvert.Decimator3()
+            } else {
+                null
+            }
             var announcedAudio = false
             // Whether the picked source delivered audio. A fallback source
             // is remembered only for a pick that never did.
@@ -459,14 +489,22 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
             // Whether this open's rate check already said it is waiting
             // out a sound (once per open, the app log is not a meter).
             var rateDeferred = false
-            var buf = ByteArray(shape.chunkBytes)
+            fun chunkBytesFor(s: Shape, unpackTriplet: Boolean): Int =
+                if (unpackTriplet) TRIPLET_S24_CHUNK_BYTES else s.chunkBytes
+            fun bufferNsFor(rec: AudioRecord, s: Shape, unpackTriplet: Boolean): Long = runCatching {
+                if (unpackTriplet) {
+                    val bufBytes = rec.bufferSizeInFrames * 2L * s.channels
+                    bufBytes * 1_000_000_000L / (SAMPLE_RATE * TRIPLET_S24_FRAME_BYTES)
+                } else {
+                    rec.bufferSizeInFrames * 1_000_000_000L / s.rateHz
+                }
+            }.getOrDefault(0L)
+            var buf = ByteArray(chunkBytesFor(shape, tripletUnpacker != null))
             // Frames read from this record: when each chunk was heard, for
             // pairing it with what the speaker played then (SoftwareEcho).
             var capturedFrames = 0L
             val captureClock = CaptureClock()
-            var recordBufferNs = runCatching {
-                cur.bufferSizeInFrames * 1_000_000_000L / shape.rateHz
-            }.getOrDefault(0L)
+            var recordBufferNs = bufferNsFor(cur, shape, tripletUnpacker != null)
             var lastReadDoneNs = 0L
             var overflowed = false
 
@@ -477,8 +515,11 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                 mainHandler.post { if (frames.isOpen) sink.success(mapOf("warning" to message)) }
             }
 
-            fun tryOpen(rung: Int): AudioRecord? = try {
-                openRecord(ladder[rung], indexed)
+            fun wantTripletFor(rung: Int): Boolean =
+                !fixed && !indexed && (routeKey to ladder[rung]) in tripletS24Routes
+
+            fun tryOpen(rung: Int, unpackTriplet: Boolean = wantTripletFor(rung)): AudioRecord? = try {
+                openRecord(ladder[rung], indexed, unpackTriplet)
             } catch (_: SecurityException) {
                 null
             }
@@ -501,7 +542,11 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                 cur.release()
             }
 
-            fun swapTo(next: AudioRecord, rung: Int) {
+            fun swapTo(
+                next: AudioRecord,
+                rung: Int,
+                unpackTriplet: Boolean = wantTripletFor(rung),
+            ) {
                 closeCurrent()
                 applyPreferredDevice(next, selector)
                 silencePlatformEffects(next, ladder[rung].source)
@@ -511,7 +556,17 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                 record = next
                 walk.opened(rung)
                 shape = ladder[rung]
-                decimator = if (shape.rateHz == HARDWARE_RATE) CaptureConvert.Decimator3() else null
+                tripletUnpacker = if (unpackTriplet) CaptureConvert.S24TripletUnpacker() else null
+                tripletProbe = if (!fixed && !indexed && !unpackTriplet && canCarryTripletS24(shape)) {
+                    CaptureConvert.S24TripletProbe()
+                } else {
+                    null
+                }
+                decimator = if (!unpackTriplet && shape.rateHz == HARDWARE_RATE) {
+                    CaptureConvert.Decimator3()
+                } else {
+                    null
+                }
                 zeroRun = 0
                 errorRun = 0
                 windowNs = 0
@@ -522,12 +577,10 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                 announcedAudio = false
                 capturedFrames = 0
                 captureClock.reset()
-                recordBufferNs = runCatching {
-                    next.bufferSizeInFrames * 1_000_000_000L / shape.rateHz
-                }.getOrDefault(0L)
+                recordBufferNs = bufferNsFor(next, shape, unpackTriplet)
                 lastReadDoneNs = 0L
                 overflowed = false
-                buf = ByteArray(shape.chunkBytes)
+                buf = ByteArray(chunkBytesFor(shape, unpackTriplet))
             }
 
             // The next rung of the ladder that opens. When the ladder is
@@ -640,24 +693,73 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                     continue
                 }
                 errorRun = 0
-                capturedFrames += read / (2 * shape.channels)
                 val blocked = readDoneNs - readStartNs >= RATE_BLOCKED_READ_NS
+                if (overflowed && tripletUnpacker != null) {
+                    // An AudioFlinger overrun drops a multiple of its 2-byte or
+                    // 4-byte believed frame size rather than 12 bytes, which can
+                    // rotate the 3 slots. Reopen from byte 0 to keep slot 1 aligned.
+                    overflowed = false
+                    closeCurrent()
+                    val realigned = tryOpen(walk.step, unpackTriplet = true)
+                    if (realigned != null && frames.isOpen) {
+                        swapTo(realigned, walk.step, unpackTriplet = true)
+                    } else {
+                        realigned?.release()
+                    }
+                    continue
+                }
                 if (overflowed && blocked) {
                     overflowed = false
                     captureClock.reset()
+                }
+                val unpacked = tripletUnpacker?.process(buf, read)
+                val effectiveRateHz = if (tripletUnpacker != null) SAMPLE_RATE else shape.rateHz
+                val stepFrames = if (unpacked != null) unpacked.size / 2 else read / (2 * shape.channels)
+                capturedFrames += stepFrames
+                if (!rateChecked && tripletUnpacker == null) {
+                    tripletProbe?.feed(buf, read)
                 }
                 if (windowNs == 0L) {
                     reads++
                     if (blocked || reads >= RATE_WINDOW_AFTER_READS) windowNs = readDoneNs
                 } else {
-                    framesRead += read / (2 * shape.channels)
+                    framesRead += stepFrames
                 }
                 if (!rateChecked && windowNs != 0L) {
                     val elapsedNs = System.nanoTime() - windowNs
                     if (elapsedNs >= RATE_CHECK_NS) {
                         rateChecked = true
-                        val ratio = framesRead * 1e9 / elapsedNs / shape.rateHz
-                        Log.i(TAG, "capture delivers ${(ratio * 100).toInt()}% of ${shape.rateHz} Hz")
+                        val ratio = framesRead * 1e9 / elapsedNs / effectiveRateHz
+                        Log.i(TAG, "capture delivers ${(ratio * 100).toInt()}% of $effectiveRateHz Hz")
+                        val probe = tripletProbe
+                        val matchesTripletRate = (shape.rateHz == SAMPLE_RATE && shape.channels == 1 &&
+                            ratio in TRIPLET_S24_RATIO_MIN..TRIPLET_S24_RATIO_MAX) ||
+                            (shape.rateHz == HARDWARE_RATE && shape.channels == HARDWARE_CHANNELS &&
+                                ratio in CaptureWalk.RATE_RATIO_MIN..CaptureWalk.RATE_RATIO_MAX)
+                        if (tripletUnpacker == null && matchesTripletRate && probe?.isTripletS24() == true) {
+                            tripletProbe = null
+                            tripletS24Routes = tripletS24Routes + (routeKey to shape)
+                            gatingShapes = gatingShapes + shape
+                            walk.audible(CaptureWalk.FRESH_ZERO_BYTES)
+                            if (shape.source == source) pickedAudible = true
+                            val detail = if (shape.rateHz == SAMPLE_RATE) {
+                                "capture delivers ${(ratio * 100).toInt()}% of the ${shape.rateHz} Hz " +
+                                    "it was opened at (3-channel 24-bit PCM in 32-bit frames) - " +
+                                    "unpacking slot 1 at $shape"
+                            } else {
+                                "capture delivers 3-channel 24-bit PCM in 32-bit frames under the " +
+                                    "$shape label - unpacking slot 1 at $SAMPLE_RATE Hz"
+                            }
+                            warn(detail)
+                            closeCurrent()
+                            val reopened = tryOpen(walk.step, unpackTriplet = true)
+                            if (reopened != null && frames.isOpen) {
+                                swapTo(reopened, walk.step, unpackTriplet = true)
+                            } else {
+                                reopened?.release()
+                            }
+                            continue
+                        }
                         // A sound anywhere in the window, its tail included.
                         val played = EchoReference.playedWithin(
                             elapsedNs / 1_000_000L + PLAYBACK_MUTE_TAIL_MS,
@@ -668,25 +770,59 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                                 rateDeferred = true
                                 warn(
                                     "capture delivers ${(ratio * 100).toInt()}% of the " +
-                                        "${shape.rateHz} Hz it was opened at while a sound plays; " +
+                                        "$effectiveRateHz Hz it was opened at while a sound plays; " +
                                         "measuring again once it ends",
                                 )
                             }
                             rateChecked = false
                             windowNs = System.nanoTime()
                             framesRead = 0
-                        } else if (verdict == CaptureWalk.RateVerdict.LIE) {
-                            val why = "capture delivers ${(ratio * 100).toInt()}% of the " +
-                                "${shape.rateHz} Hz it was opened at (wrong format under the label)"
-                            if (!advance(why)) warn("$why; keeping $shape until the next check")
-                            continue
+                        } else {
+                            tripletProbe = null
+                            if (verdict == CaptureWalk.RateVerdict.LIE) {
+                                if (tripletUnpacker != null) {
+                                    // The input no longer delivers 12-byte 16 kHz frames
+                                    // (for example a USB microphone was plugged in).
+                                    tripletS24Routes = tripletS24Routes - (routeKey to shape)
+                                    gatingShapes = gatingShapes - shape
+                                    warn(
+                                        "capture delivers ${(ratio * 100).toInt()}% of the expected " +
+                                            "3-channel 24-bit rate - reopening $shape as 16-bit PCM",
+                                    )
+                                    closeCurrent()
+                                    val plain = tryOpen(walk.step, unpackTriplet = false)
+                                    if (plain != null && frames.isOpen) {
+                                        swapTo(plain, walk.step, unpackTriplet = false)
+                                    } else {
+                                        plain?.release()
+                                    }
+                                    continue
+                                }
+                                val why = "capture delivers ${(ratio * 100).toInt()}% of the " +
+                                    "${shape.rateHz} Hz it was opened at (wrong format under the label)"
+                                if (!advance(why)) {
+                                    if (matchesTripletRate && probe?.allZero == true) {
+                                        // Muted at 600% while held on this rung: keep the
+                                        // probe armed so unmuting can identify 3x S24 frames.
+                                        tripletProbe = CaptureConvert.S24TripletProbe()
+                                        rateChecked = false
+                                        windowNs = System.nanoTime()
+                                        framesRead = 0
+                                    } else {
+                                        warn("$why; keeping $shape until the next check")
+                                    }
+                                }
+                                continue
+                            }
                         }
                     }
                 }
+                if (unpacked != null && unpacked.isEmpty()) continue
                 // Everything downstream - the watchdog included - listens to
                 // the selected channel: the array's other channels carrying
                 // audio is no consolation when the chosen one is dead.
                 val mono = when {
+                    unpacked != null -> unpacked
                     shape.channels == 1 -> null
                     channelIdx >= 0 -> extractChannel(buf, read, shape.channels, channelIdx)
                     else -> CaptureConvert.downmix(buf, read, shape.channels)
@@ -697,18 +833,18 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                 // device plays, and for a moment after: not a stalled
                 // recorder.
                 if (silent && !EchoReference.playedWithin(PLAYBACK_MUTE_TAIL_MS)) {
-                    zeroRun += monoLen * SAMPLE_RATE / shape.rateHz
+                    zeroRun += monoLen * SAMPLE_RATE / effectiveRateHz
                     val limit = walk.zeroLimitBytes
                     if (zeroRun >= limit) {
                         zeroRun = 0
                         if (walk.gating) {
                             // Silence on a gating rung is a quiet room.
                             // Reopening in place still frees a wedged record.
-                            // The format is not in question here, so the
-                            // record in hand stays until the new one opens.
-                            tryOpen(walk.step)?.let {
+                            val unpack = tripletUnpacker != null
+                            if (unpack) closeCurrent()
+                            tryOpen(walk.step, unpack)?.let {
                                 Log.i(TAG, "$shape read only zeros for ${limit / (SAMPLE_RATE * 2)}s; reopening it in place")
-                                swapTo(it, walk.step)
+                                swapTo(it, walk.step, unpack)
                             }
                             continue
                         }
@@ -735,6 +871,7 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                     zeroRun = 0
                 }
                 val chunk = when {
+                    unpacked != null -> unpacked
                     decimator != null -> decimator!!.process(mono ?: buf, monoLen)
                     mono != null -> mono
                     else -> buf.copyOf(read)
@@ -751,7 +888,7 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
                     val humanScratch = ByteArray(chunk.size)
                     val split = SoftwareEcho.process(
                         chunk,
-                        captureClock.heard(capturedFrames, shape.rateHz, System.nanoTime()),
+                        captureClock.heard(capturedFrames, effectiveRateHz, System.nanoTime()),
                         humanScratch,
                     )
                     if (split) humanOut = humanScratch
@@ -793,7 +930,11 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
      * without a pick fall back to the index mask, the only mask there is
      * past two channels.
      */
-    private fun openRecord(shape: Shape, indexed: Boolean): AudioRecord? {
+    private fun openRecord(
+        shape: Shape,
+        indexed: Boolean,
+        unpackTriplet: Boolean = false,
+    ): AudioRecord? {
         val rateHz = shape.rateHz
         val channels = shape.channels
         val minBuf = AudioRecord.getMinBufferSize(
@@ -801,7 +942,17 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
             AudioFormat.CHANNEL_IN_MONO,
             AudioFormat.ENCODING_PCM_16BIT,
         ) * channels
-        val chunk = CHUNK_BYTES * (rateHz / SAMPLE_RATE) * channels
+        val chunk = if (unpackTriplet) {
+            TRIPLET_S24_CHUNK_BYTES
+        } else {
+            CHUNK_BYTES * (rateHz / SAMPLE_RATE) * channels
+        }
+        val rawBuf = max(minBuf, chunk * 8)
+        val bufBytes = if (unpackTriplet) {
+            ((rawBuf + TRIPLET_S24_FRAME_BYTES - 1) / TRIPLET_S24_FRAME_BYTES) * TRIPLET_S24_FRAME_BYTES
+        } else {
+            rawBuf
+        }
         val format = AudioFormat.Builder()
             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
             .setSampleRate(rateHz)
@@ -819,7 +970,7 @@ class MicRecorder(context: Context, messenger: BinaryMessenger) : EventChannel.S
             AudioRecord.Builder()
                 .setAudioSource(shape.source)
                 .setAudioFormat(format)
-                .setBufferSizeInBytes(max(minBuf, chunk * 8))
+                .setBufferSizeInBytes(bufBytes)
                 .build()
         } catch (e: SecurityException) {
             throw e
