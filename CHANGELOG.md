@@ -10,6 +10,7 @@ All notable changes to Kiosk Satellite are documented here. Full release notes f
 - **Nested lists on a plugin list's second line (#2280).** A plugin can now name a nested list in its list setting's `row.subtitle`, alone or as one of its keys. Each row then shows what its nested list holds, such as **Person, Car** under a camera, on the plugin's page on the device and in Remote Admin. Entities and plugin choices show by name and rows without a title are left out. When the nested list is empty, the next key shows instead. See [Pickers, lists and conditions](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/creating-plugins.md#pickers-lists-and-conditions).
 
 ### Changed
+- **`KS-Wake` models and engine (`v0.8.23`).** The bundled **Okay Nabu**, **Hey Jarvis**, **Alexa**, **Hey Luna**, **Ok Nova** and **Ok Stop** `KS-Wake` models and `libks_wake.so` libraries have been updated with stronger rejection of quiet-room breath and keyboard or mouse click sounds, background TV and game dialogue and post-rejection blank trailing frames, along with relaxed `"uh-kay"` onsets and fast or paused two-word delivery support.
 - **Wake word diagnostics recordings are what the wake word engine heard.** With KS-AEC, the clips used to come from the audio prepared for speech recognition, which can sound different from what KS-Wake scored. They now come from the same audio as the score.
 
 ### Fixed
