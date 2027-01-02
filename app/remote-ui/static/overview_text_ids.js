@@ -114,5 +114,8 @@ export const overviewTextMessageIds = {
   "RAM": "overviewMemory",
   "Temp": "overviewTemperature",
   "Showing custom pages": "overviewShowingCustomPages",
-  "Headless mode": "overviewHeadlessMode"
+  "Headless mode": "overviewHeadlessMode",
+  "mTLS client certificate expiring soon": "overviewMtlsExpiring",
+  "mTLS client certificate expired": "overviewMtlsExpired",
+  "Open TLS and mTLS": "overviewOpenTls"
 };

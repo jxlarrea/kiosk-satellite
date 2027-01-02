@@ -8354,6 +8354,19 @@
       ]
     }
   },
+  "fleetMtlsClientCertificate": "Certificato client mTLS",
+  "@fleetMtlsClientCertificate": {
+    "context": "Settings > Fleet Management > a profile > Categories, Credentials or Excluded settings",
+    "description": "Credential switch label for syncing the device mTLS client certificate across a fleet profile.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > a profile > Categories, Credentials or Excluded settings"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > a profile > Categories, Credentials or Excluded settings"
+      ]
+    }
+  },
   "fleetUpdateTheFleet": "Aggiorna la flotta",
   "@fleetUpdateTheFleet": {
     "context": "Settings > Fleet Management > Updates",
@@ -19417,6 +19430,71 @@
         "type": "String",
         "description": "Release of the device's system image, such as 2026.10.4."
       }
+    }
+  },
+  "overviewMtlsExpiring": "Il certificato client mTLS scade a breve",
+  "@overviewMtlsExpiring": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Heading shown when the mTLS client certificate will expire within 3 days.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    }
+  },
+  "overviewMtlsExpiringHelp": "Scade il {date}. Importa un certificato rinnovato prima della scadenza.",
+  "@overviewMtlsExpiringHelp": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Detail text shown when the mTLS client certificate will expire within 3 days.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    },
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewMtlsExpired": "Il certificato client mTLS è scaduto",
+  "@overviewMtlsExpired": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Heading shown when the mTLS client certificate has already expired.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    }
+  },
+  "overviewMtlsExpiredHelp": "Scaduto il {date}. Importa un certificato rinnovato per riconnetterti.",
+  "@overviewMtlsExpiredHelp": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Detail text shown when the mTLS client certificate has already expired.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    },
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewOpenTls": "Apri TLS e mTLS",
+  "@overviewOpenTls": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Button that opens the TLS and mTLS page from an mTLS certificate warning.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
     }
   },
   "overviewQuick": "Controlli rapidi",
@@ -30915,6 +30993,269 @@
     "context": "Settings:Device:TLS",
     "description": "Certificate validation or management error shown on the device and in remote administration."
   },
+  "tlsClientCertificateRequired": "Usa un certificato client, non un certificato CA.",
+  "@tlsClientCertificateRequired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when importing a CA certificate instead of an end-entity client certificate."
+  },
+  "tlsClientAuthenticationRequired": "Il certificato non consente l'autenticazione client.",
+  "@tlsClientAuthenticationRequired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when a certificate lacks the clientAuth Extended Key Usage."
+  },
+  "tlsClientCertificateExpired": "Il certificato client è scaduto.",
+  "@tlsClientCertificateExpired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when importing an already-expired client certificate."
+  },
+  "tlsClientCertificateNotYetValid": "Il certificato client non è ancora valido.",
+  "@tlsClientCertificateNotYetValid": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when importing a client certificate whose notBefore date is in the future."
+  },
+  "tlsClientIssuerExpired": "Un certificato emittente nella catena è scaduto.",
+  "@tlsClientIssuerExpired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when an intermediate CA certificate in the client bundle has expired."
+  },
+  "tlsNoPrivateKeyInFile": "Nessuna chiave privata trovata nel file del certificato.",
+  "@tlsNoPrivateKeyInFile": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when a PKCS#12 file contains no private key entry."
+  },
+  "tlsInvalidPemPrivateKey": "Chiave privata PEM non valida.",
+  "@tlsInvalidPemPrivateKey": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when pasted PEM private key text is malformed."
+  },
+  "tlsPrivateKeyMissing": "Nessuna chiave privata trovata.",
+  "@tlsPrivateKeyMissing": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when no private key block is present in PEM input."
+  },
+  "tlsCertificatePasswordRequired": "Il file del certificato richiede una password.",
+  "@tlsCertificatePasswordRequired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when a password-protected PKCS#12 file is submitted without a password."
+  },
+  "tlsPrivateKeyPasswordRequired": "La chiave privata richiede una password.",
+  "@tlsPrivateKeyPasswordRequired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when an encrypted PEM private key is submitted without a password."
+  },
+  "tlsIncorrectCertificatePassword": "Password del certificato errata.",
+  "@tlsIncorrectCertificatePassword": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when the password for a PKCS#12 or encrypted PEM private key is wrong."
+  },
+  "tlsPkcs12ReadFailed": "Impossibile leggere il file del certificato PKCS#12.",
+  "@tlsPkcs12ReadFailed": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when a certificate file is neither valid PEM nor valid PKCS#12."
+  },
+  "tlsInvalidCertificateEncoding": "Codifica del file del certificato non valida.",
+  "@tlsInvalidCertificateEncoding": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Validation error when base64 certificate payload decoding fails."
+  },
+  "tlsTLSAndMTLS": "TLS e mTLS",
+  "@tlsTLSAndMTLS": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Subpage title for server TLS and client mTLS certificates."
+  },
+  "tlsServerAndClientCertificatesForEncryptedConnections": "Certificati server e client per connessioni crittografate",
+  "@tlsServerAndClientCertificatesForEncryptedConnections": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Subpage subtitle for Device > TLS and mTLS."
+  },
+  "tlsServerCertificateHeading": "Certificato del server",
+  "@tlsServerCertificateHeading": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Section heading for this kiosk's inbound HTTPS server certificate."
+  },
+  "tlsServerCertificateLead": "Presentato da questo dispositivo per l'amministrazione remota HTTPS, l'interfono e i flussi fotocamera crittografati.",
+  "@tlsServerCertificateLead": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Introductory caption under Server Certificate."
+  },
+  "tlsClientCertificateHeading": "Certificato client (mTLS)",
+  "@tlsClientCertificateHeading": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Section heading for this kiosk's outbound mutual TLS client certificate."
+  },
+  "tlsClientCertificateLead": "Presentato da questo dispositivo durante la connessione a server che richiedono TLS mutuo.",
+  "@tlsClientCertificateLead": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Introductory caption under Client Certificate (mTLS)."
+  },
+  "tlsImportClientCertificate": "Importa certificato client",
+  "@tlsImportClientCertificate": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action title and button label to import an mTLS client certificate."
+  },
+  "tlsImportClientCertificateDesc": "Importa un certificato PKCS#12 (.p12 o .pfx) o PEM rilasciato per questo dispositivo.",
+  "@tlsImportClientCertificateDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action description for importing an mTLS client certificate."
+  },
+  "tlsIssuedTo": "Rilasciato a",
+  "@tlsIssuedTo": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Label for the client certificate subject Common Name."
+  },
+  "tlsIssuedBy": "Rilasciato da",
+  "@tlsIssuedBy": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Label for the client certificate issuer Common Name."
+  },
+  "tlsUseForHomeAssistant": "Usa per Home Assistant",
+  "@tlsUseForHomeAssistant": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Switch label controlling whether the mTLS client certificate is presented to the Home Assistant HTTPS host."
+  },
+  "tlsUseForHomeAssistantDesc": "Presenta questo certificato durante la connessione a Home Assistant tramite HTTPS.",
+  "@tlsUseForHomeAssistantDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Helper text below Use for Home Assistant."
+  },
+  "tlsAdditionalHosts": "Host aggiuntivi",
+  "@tlsAdditionalHosts": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Label for additional hostnames or wildcard domains that receive the mTLS client certificate."
+  },
+  "tlsAdditionalHostsDesc": "Altri host protetti da mTLS, come *.example.com o ma.example.com.",
+  "@tlsAdditionalHostsDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Helper text below Additional hosts.",
+    "x-notes": "Preserve *.example.com and ma.example.com as examples."
+  },
+  "tlsAdditionalHostsInvalid": "Inserisci nomi host o domini jolly come *.example.com, separati da virgole.",
+  "@tlsAdditionalHostsInvalid": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Validation error for malformed entries in Additional hosts.",
+    "x-notes": "Preserve *.example.com as an example."
+  },
+  "tlsReplaceClientCertificate": "Sostituisci certificato client",
+  "@tlsReplaceClientCertificate": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action title and button label to replace the mTLS client certificate."
+  },
+  "tlsReplaceClientCertificateDesc": "Importa un certificato client rinnovato o sostitutivo.",
+  "@tlsReplaceClientCertificateDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action description for replacing the mTLS client certificate."
+  },
+  "tlsRemoveClientCertificate": "Rimuovi certificato client",
+  "@tlsRemoveClientCertificate": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action title and button label to remove the mTLS client certificate."
+  },
+  "tlsRemoveClientCertificateDesc": "Interrompi l'invio del certificato client sulle connessioni in uscita.",
+  "@tlsRemoveClientCertificateDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action description for removing the mTLS client certificate."
+  },
+  "tlsRemoveClientCertificateConfirm": "Rimuovere questo certificato client? Le connessioni ai server che richiedono mTLS smetteranno di funzionare finché non verrà importato un altro certificato.",
+  "@tlsRemoveClientCertificateConfirm": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Confirmation message before removing the mTLS client certificate."
+  },
+  "tlsClientCertificateExpiringSoon": "Il certificato client scade a breve. Importa un certificato rinnovato prima della scadenza.",
+  "@tlsClientCertificateExpiringSoon": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Warning shown when the mTLS client certificate expires within 30 days."
+  },
+  "tlsClientCertificateExpiredWarn": "Il certificato client è scaduto. Importa un certificato rinnovato per riconnetterti.",
+  "@tlsClientCertificateExpiredWarn": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Warning shown when the mTLS client certificate has expired."
+  },
+  "tlsEnableMtls": "Abilita mTLS",
+  "@tlsEnableMtls": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Master switch label to enable or disable outbound mutual TLS client authentication without removing the certificate."
+  },
+  "tlsEnableMtlsDesc": "Presenta il certificato client agli host configurati che richiedono TLS mutuo.",
+  "@tlsEnableMtlsDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Description for the Enable mTLS master switch."
+  },
+  "tlsCertificateAuthoritiesHeading": "Autorità di certificazione",
+  "@tlsCertificateAuthoritiesHeading": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Section heading for trusted custom certificate authorities."
+  },
+  "tlsImportCaCertificate": "Importa certificato CA",
+  "@tlsImportCaCertificate": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action title and dialog title for importing a custom CA certificate."
+  },
+  "tlsImportCaCertificateDesc": "Considera attendibili i server della tua rete firmati dalla tua autorità di certificazione.",
+  "@tlsImportCaCertificateDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Description for importing a custom CA certificate."
+  },
+  "tlsCaFileLead": "Seleziona un file di certificato CA in formato PEM o DER (.crt, .cer, .pem o .der).",
+  "@tlsCaFileLead": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Helper text in the Certificate file tab when importing a CA certificate.",
+    "x-notes": "Keep file extensions .crt, .cer, .pem and .der unchanged."
+  },
+  "tlsCaPemLead": "Incolla uno o più certificati CA in formato PEM.",
+  "@tlsCaPemLead": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Helper text in the Paste PEM tab when importing a CA certificate."
+  },
+  "tlsCaCertificatePem": "Certificato CA (PEM)",
+  "@tlsCaCertificatePem": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Field label for pasting PEM CA certificate text."
+  },
+  "tlsRemoveCaCertificate": "Rimuovi certificato CA",
+  "@tlsRemoveCaCertificate": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Confirmation dialog title when removing a trusted CA certificate."
+  },
+  "tlsRemoveCaCertificateConfirm": "Rimuovere questo certificato CA? I server firmati da questa autorità di certificazione non saranno più attendibili.",
+  "@tlsRemoveCaCertificateConfirm": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Confirmation message before removing a trusted CA certificate."
+  },
+  "tlsCaCertificateExpiredWarn": "Il certificato CA è scaduto. Importa un certificato CA rinnovato.",
+  "@tlsCaCertificateExpiredWarn": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Warning shown when an imported CA certificate has expired."
+  },
+  "tlsCaExpiredPrefix": "Scaduto",
+  "@tlsCaExpiredPrefix": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Prefix before the expiration date of an already-expired CA certificate."
+  },
+  "tlsCaManagedInAndroid": "Gestito nelle impostazioni di sicurezza di Android",
+  "@tlsCaManagedInAndroid": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Label shown on user CA certificates installed through Android Settings when Kiosk Satellite is not Device Owner."
+  },
+  "tlsCaCertificateRequired": "Usa un certificato CA, non un certificato server o client.",
+  "@tlsCaCertificateRequired": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Validation error when importing an end-entity server or client certificate instead of a CA certificate."
+  },
+  "tlsCaCertificateExpired": "Il certificato CA è scaduto.",
+  "@tlsCaCertificateExpired": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Validation error when importing an already-expired CA certificate."
+  },
+  "tlsCaCertificateNotYetValid": "Il certificato CA non è ancora valido.",
+  "@tlsCaCertificateNotYetValid": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Validation error when importing a CA certificate whose notBefore date is in the future."
+  },
+  "tlsCaRemoveInAndroidSettings": "Rimuovi questo certificato CA nelle impostazioni di sicurezza di Android.",
+  "@tlsCaRemoveInAndroidSettings": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Error shown if removal is requested for an Android Settings CA on a non-Device-Owner device."
+  },
   "deviceHelperPage": "Assistente aggiornamenti facoltativo",
   "@deviceHelperPage": {
     "context": "Settings:Device:Optional update helper",
@@ -37975,6 +38316,205 @@
         "Home Assistant Setup"
       ]
     }
+  },
+  "haClientCert": "Certificato client",
+  "@haClientCert": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Row label and dialog title for the Home Assistant mTLS client certificate.",
+    "x-locations": {
+      "device": [
+        "Settings > Home Assistant Setup",
+        "First-time setup > Connect"
+      ],
+      "remoteAdmin": [
+        "Home Assistant Setup",
+        "First-time setup > Connect"
+      ]
+    }
+  },
+  "haClientCertNone": "Nessuno",
+  "@haClientCertNone": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Shown when no mTLS client certificate is imported."
+  },
+  "haClientCertHttpsOnly": "Disponibile solo per URL HTTPS.",
+  "@haClientCertHttpsOnly": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Subtitle on the Client certificate row when the Home Assistant URL uses plain HTTP."
+  },
+  "haClientCertOptional": "Facoltativo, per i server che richiedono mTLS",
+  "@haClientCertOptional": {
+    "context": "First-time setup:Connect",
+    "description": "Subtitle on the Client certificate row during setup when an HTTPS URL is entered."
+  },
+  "haClientCertSummary": "{subject} · Scade il {date}",
+  "@haClientCertSummary": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Subtitle summarizing an active mTLS client certificate.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Living Room Tablet"
+      },
+      "date": {
+        "type": "String",
+        "example": "Dec 31, 2027"
+      }
+    }
+  },
+  "haClientCertExpiredSummary": "{subject} · Scaduto il {date}",
+  "@haClientCertExpiredSummary": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Subtitle summarizing an expired mTLS client certificate.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Living Room Tablet"
+      },
+      "date": {
+        "type": "String",
+        "example": "Jan 1, 2027"
+      }
+    }
+  },
+  "haClientCertExpiringNotice": "Il certificato client scade il {date}. Importa un certificato rinnovato prima della scadenza.",
+  "@haClientCertExpiringNotice": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Warning shown when the imported mTLS client certificate expires within 30 days.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jan 14, 2027"
+      }
+    }
+  },
+  "haClientCertExpiredNotice": "Il certificato client è scaduto il {date}. Importa un certificato rinnovato per riconnetterti.",
+  "@haClientCertExpiredNotice": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Warning shown when the imported mTLS client certificate has expired.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jan 1, 2027"
+      }
+    }
+  },
+  "haClientCertRequiredError": "Certificato client richiesto. Importa un certificato client e riprova.",
+  "@haClientCertRequiredError": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when the Home Assistant server requires an mTLS client certificate."
+  },
+  "haClientCertExpiredError": "Certificato client scaduto. Importa un certificato client rinnovato e riprova.",
+  "@haClientCertExpiredError": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when the imported mTLS client certificate has expired."
+  },
+  "haClientCertRejectedError": "Certificato client rifiutato. Verifica che sia stato emesso dall'autorità di certificazione attendibile per Home Assistant.",
+  "@haClientCertRejectedError": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when the server rejects the imported mTLS client certificate."
+  },
+  "haClientCertImportTitle": "Importa certificato client",
+  "@haClientCertImportTitle": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Dialog title for importing an mTLS client certificate."
+  },
+  "haClientCertManage": "Gestisci",
+  "@haClientCertManage": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Button label to view and manage an imported mTLS client certificate."
+  },
+  "haClientCertChange": "Cambia",
+  "@haClientCertChange": {
+    "context": "First-time setup:Connect",
+    "description": "Button label to manage or replace an imported mTLS client certificate during setup."
+  },
+  "haClientCertTabFile": "File certificato",
+  "@haClientCertTabFile": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Tab label for importing a PKCS#12 or PEM file."
+  },
+  "haClientCertTabPem": "Incolla PEM",
+  "@haClientCertTabPem": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Tab label for pasting PEM certificate and private key text."
+  },
+  "haClientCertFileLead": "Seleziona un pacchetto PKCS#12 (.p12 o .pfx) o un file PEM combinato emesso per questo dispositivo.",
+  "@haClientCertFileLead": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Instructions above the file picker in the client certificate import dialog."
+  },
+  "haClientCertPemLead": "Incolla la catena di certificati PEM e la chiave privata, ad esempio da Cloudflare Zero Trust o OpenSSL.",
+  "@haClientCertPemLead": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Instructions above the PEM fields in the client certificate import dialog."
+  },
+  "haClientCertChooseFile": "Scegli file",
+  "@haClientCertChooseFile": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Button to choose a certificate file."
+  },
+  "haClientCertNoFile": "Nessun file selezionato",
+  "@haClientCertNoFile": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Placeholder text before a certificate file is picked."
+  },
+  "haClientCertSelectFileRequired": "Seleziona prima un file di certificato.",
+  "@haClientCertSelectFileRequired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when submitting without selecting a certificate file."
+  },
+  "haClientCertPassword": "Password",
+  "@haClientCertPassword": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Password field label for a password-protected PKCS#12 or PEM file."
+  },
+  "haClientCertPasswordHint": "Lascia vuoto se non protetto da password",
+  "@haClientCertPasswordHint": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Placeholder inside the optional certificate password field."
+  },
+  "haClientCertKeyPassword": "Password della chiave privata (facoltativa)",
+  "@haClientCertKeyPassword": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Optional password field label when pasting an encrypted PEM private key."
+  },
+  "haClientCertIssuedTo": "Rilasciato a",
+  "@haClientCertIssuedTo": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Label for the certificate subject Common Name."
+  },
+  "haClientCertIssuedBy": "Rilasciato da",
+  "@haClientCertIssuedBy": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Label for the certificate issuer Common Name."
+  },
+  "haClientCertAdditionalHosts": "Host aggiuntivi (facoltativo)",
+  "@haClientCertAdditionalHosts": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Field label for extra hostnames or wildcard domains that also use the mTLS client certificate."
+  },
+  "haClientCertAdditionalHostsHelp": "Altri host dietro lo stesso proxy mTLS, come *.example.com o ma.example.com.",
+  "@haClientCertAdditionalHostsHelp": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Helper text below the Additional hosts field.",
+    "x-notes": "Preserve *.example.com and ma.example.com as examples."
+  },
+  "haClientCertAdditionalHostsInvalid": "Inserisci nomi host o domini jolly come *.example.com, separati da virgole.",
+  "@haClientCertAdditionalHostsInvalid": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error for malformed entries in Additional hosts.",
+    "x-notes": "Preserve *.example.com as an example."
+  },
+  "haClientCertRemoveTitle": "Rimuovi certificato client",
+  "@haClientCertRemoveTitle": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Confirmation dialog title before removing the mTLS client certificate."
+  },
+  "haClientCertRemoveConfirm": "Rimuovere questo certificato client? Le connessioni ai server che richiedono mTLS smetteranno di funzionare finché non verrà importato un altro certificato.",
+  "@haClientCertRemoveConfirm": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Confirmation message before removing the mTLS client certificate."
   },
   "settingHaThemeTitle": "Tema",
   "@settingHaThemeTitle": {
@@ -76538,6 +77078,36 @@
     "context": "First-time setup:Connect",
     "description": "Validation error for an address containing a query or fragment.",
     "x-notes": "Preserve the example URL exactly."
+  },
+  "setupClientCertRequired": "Certificato client richiesto",
+  "@setupClientCertRequired": {
+    "context": "First-time setup:Connect",
+    "description": "Error heading when Home Assistant requires an mTLS client certificate."
+  },
+  "setupClientCertRequiredHelp": "Questo server Home Assistant richiede un certificato client (mTLS). Importa il certificato qui sotto e riprova.",
+  "@setupClientCertRequiredHelp": {
+    "context": "First-time setup:Connect",
+    "description": "Instructions when connecting to an mTLS-protected Home Assistant without a client certificate."
+  },
+  "setupClientCertExpired": "Certificato client scaduto",
+  "@setupClientCertExpired": {
+    "context": "First-time setup:Connect",
+    "description": "Error heading when the imported mTLS client certificate has expired."
+  },
+  "setupClientCertExpiredHelp": "Il certificato client importato è scaduto. Importa un certificato rinnovato qui sotto e riprova.",
+  "@setupClientCertExpiredHelp": {
+    "context": "First-time setup:Connect",
+    "description": "Instructions when the imported mTLS client certificate is expired."
+  },
+  "setupClientCertRejected": "Certificato client rifiutato",
+  "@setupClientCertRejected": {
+    "context": "First-time setup:Connect",
+    "description": "Error heading when Home Assistant rejects the imported mTLS client certificate."
+  },
+  "setupClientCertRejectedHelp": "Il server ha rifiutato questo certificato client. Importa un certificato firmato dall'autorità attendibile in Home Assistant.",
+  "@setupClientCertRejectedHelp": {
+    "context": "First-time setup:Connect",
+    "description": "Instructions when the server rejects the imported mTLS client certificate."
   },
   "setupChooseDashboard": "Scegli una plancia",
   "@setupChooseDashboard": {

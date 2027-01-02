@@ -218,8 +218,13 @@ function alarmsPageText(english) {
 }
 
 export function haConnectionError(error) {
-  return error.startsWith('unreachable: ')
-    ? t('haUnreachable', {error: error.slice('unreachable: '.length)}) : haText(error);
+  if (error.startsWith('unreachable: ')) {
+    return t('haUnreachable', {error: error.slice('unreachable: '.length)});
+  }
+  if (error === 'client certificate required') return t('haClientCertRequiredError');
+  if (error === 'client certificate expired') return t('haClientCertExpiredError');
+  if (error === 'client certificate rejected') return t('haClientCertRejectedError');
+  return haText(error);
 }
 
 // The kiosk and remote administration share one explicit language choice.

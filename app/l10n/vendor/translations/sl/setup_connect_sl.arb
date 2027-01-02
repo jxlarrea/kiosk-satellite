@@ -24,5 +24,11 @@
   "setupUnexpectedResponse": "Nepričakovan odziv ({error})",
   "baseUrlInvalid": "Vnesite veljaven URL, npr. https://homeassistant.local:8123",
   "baseUrlPath": "Vnesite samo osnovni URL, brez poti do nadzorne plošče. Primer: https://homeassistant.local:8123",
-  "baseUrlQuery": "Vnesite samo osnovni URL. Za številko vrat ne dodajajte ničesar. Primer: https://homeassistant.local:8123"
+  "baseUrlQuery": "Vnesite samo osnovni URL. Za številko vrat ne dodajajte ničesar. Primer: https://homeassistant.local:8123",
+  "setupClientCertRequired": "Zahtevano je odjemalsko potrdilo",
+  "setupClientCertRequiredHelp": "Ta strežnik Home Assistant zahteva odjemalsko potrdilo (mTLS). Spodaj uvozite potrdilo in poskusite znova.",
+  "setupClientCertExpired": "Odjemalsko potrdilo je poteklo",
+  "setupClientCertExpiredHelp": "Uvoženo odjemalsko potrdilo je poteklo. Spodaj uvozite obnovljeno potrdilo in poskusite znova.",
+  "setupClientCertRejected": "Odjemalsko potrdilo je zavrnjeno",
+  "setupClientCertRejectedHelp": "Strežnik je zavrnil to odjemalsko potrdilo. Uvozite potrdilo, ki ga je podpisal overitelj, ki mu Home Assistant zaupa."
 }

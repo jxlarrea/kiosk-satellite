@@ -28,5 +28,6 @@
   "fleetPlugins": "Plugin",
   "fleetPluginSecrets": "Segreti dei plugin",
   "fleetNoPluginsInstalledOnThisKiosk": "Nessun plugin installato su questo kiosk",
-  "fleetKiosksOnThisProfileInstallTheseAndTakeTheir": "I kiosk con questo profilo li installano e ricevono le relative impostazioni da questo kiosk."
+  "fleetKiosksOnThisProfileInstallTheseAndTakeTheir": "I kiosk con questo profilo li installano e ricevono le relative impostazioni da questo kiosk.",
+  "fleetMtlsClientCertificate": "Certificato client mTLS"
 }

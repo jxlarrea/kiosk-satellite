@@ -8354,6 +8354,19 @@
       ]
     }
   },
+  "fleetMtlsClientCertificate": "Chứng chỉ máy khách mTLS",
+  "@fleetMtlsClientCertificate": {
+    "context": "Settings > Fleet Management > a profile > Categories, Credentials or Excluded settings",
+    "description": "Credential switch label for syncing the device mTLS client certificate across a fleet profile.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > a profile > Categories, Credentials or Excluded settings"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > a profile > Categories, Credentials or Excluded settings"
+      ]
+    }
+  },
   "fleetUpdateTheFleet": "Cập nhật đội thiết bị",
   "@fleetUpdateTheFleet": {
     "context": "Settings > Fleet Management > Updates",
@@ -19417,6 +19430,71 @@
         "type": "String",
         "description": "Release of the device's system image, such as 2026.10.4."
       }
+    }
+  },
+  "overviewMtlsExpiring": "Chứng chỉ máy khách mTLS sắp hết hạn",
+  "@overviewMtlsExpiring": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Heading shown when the mTLS client certificate will expire within 3 days.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    }
+  },
+  "overviewMtlsExpiringHelp": "Hết hạn vào {date}. Hãy nhập chứng chỉ gia hạn trước khi hết hạn.",
+  "@overviewMtlsExpiringHelp": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Detail text shown when the mTLS client certificate will expire within 3 days.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    },
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewMtlsExpired": "Chứng chỉ máy khách mTLS đã hết hạn",
+  "@overviewMtlsExpired": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Heading shown when the mTLS client certificate has already expired.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    }
+  },
+  "overviewMtlsExpiredHelp": "Đã hết hạn vào {date}. Hãy nhập chứng chỉ gia hạn để kết nối lại.",
+  "@overviewMtlsExpiredHelp": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Detail text shown when the mTLS client certificate has already expired.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    },
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewOpenTls": "Mở TLS và mTLS",
+  "@overviewOpenTls": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Button that opens the TLS and mTLS page from an mTLS certificate warning.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
     }
   },
   "overviewQuick": "Điều khiển nhanh",
@@ -30915,6 +30993,269 @@
     "context": "Settings:Device:TLS",
     "description": "Certificate validation or management error shown on the device and in remote administration."
   },
+  "tlsClientCertificateRequired": "Hãy dùng chứng chỉ máy khách, không phải chứng chỉ CA.",
+  "@tlsClientCertificateRequired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when importing a CA certificate instead of an end-entity client certificate."
+  },
+  "tlsClientAuthenticationRequired": "Chứng chỉ không cho phép xác thực máy khách.",
+  "@tlsClientAuthenticationRequired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when a certificate lacks the clientAuth Extended Key Usage."
+  },
+  "tlsClientCertificateExpired": "Chứng chỉ máy khách đã hết hạn.",
+  "@tlsClientCertificateExpired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when importing an already-expired client certificate."
+  },
+  "tlsClientCertificateNotYetValid": "Chứng chỉ máy khách chưa có hiệu lực.",
+  "@tlsClientCertificateNotYetValid": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when importing a client certificate whose notBefore date is in the future."
+  },
+  "tlsClientIssuerExpired": "Một chứng chỉ nhà phát hành trong chuỗi đã hết hạn.",
+  "@tlsClientIssuerExpired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when an intermediate CA certificate in the client bundle has expired."
+  },
+  "tlsNoPrivateKeyInFile": "Không tìm thấy khóa riêng tư trong tệp chứng chỉ.",
+  "@tlsNoPrivateKeyInFile": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when a PKCS#12 file contains no private key entry."
+  },
+  "tlsInvalidPemPrivateKey": "Khóa riêng tư PEM không hợp lệ.",
+  "@tlsInvalidPemPrivateKey": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when pasted PEM private key text is malformed."
+  },
+  "tlsPrivateKeyMissing": "Không tìm thấy khóa riêng tư.",
+  "@tlsPrivateKeyMissing": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when no private key block is present in PEM input."
+  },
+  "tlsCertificatePasswordRequired": "Tệp chứng chỉ yêu cầu mật khẩu.",
+  "@tlsCertificatePasswordRequired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when a password-protected PKCS#12 file is submitted without a password."
+  },
+  "tlsPrivateKeyPasswordRequired": "Khóa riêng tư yêu cầu mật khẩu.",
+  "@tlsPrivateKeyPasswordRequired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when an encrypted PEM private key is submitted without a password."
+  },
+  "tlsIncorrectCertificatePassword": "Mật khẩu chứng chỉ không đúng.",
+  "@tlsIncorrectCertificatePassword": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when the password for a PKCS#12 or encrypted PEM private key is wrong."
+  },
+  "tlsPkcs12ReadFailed": "Không thể đọc tệp chứng chỉ PKCS#12.",
+  "@tlsPkcs12ReadFailed": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when a certificate file is neither valid PEM nor valid PKCS#12."
+  },
+  "tlsInvalidCertificateEncoding": "Mã hóa tệp chứng chỉ không hợp lệ.",
+  "@tlsInvalidCertificateEncoding": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Validation error when base64 certificate payload decoding fails."
+  },
+  "tlsTLSAndMTLS": "TLS và mTLS",
+  "@tlsTLSAndMTLS": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Subpage title for server TLS and client mTLS certificates."
+  },
+  "tlsServerAndClientCertificatesForEncryptedConnections": "Chứng chỉ máy chủ và máy khách cho các kết nối mã hóa",
+  "@tlsServerAndClientCertificatesForEncryptedConnections": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Subpage subtitle for Device > TLS and mTLS."
+  },
+  "tlsServerCertificateHeading": "Chứng chỉ máy chủ",
+  "@tlsServerCertificateHeading": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Section heading for this kiosk's inbound HTTPS server certificate."
+  },
+  "tlsServerCertificateLead": "Được thiết bị này xuất trình cho quản trị từ xa qua HTTPS, liên lạc nội bộ và luồng camera mã hóa.",
+  "@tlsServerCertificateLead": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Introductory caption under Server Certificate."
+  },
+  "tlsClientCertificateHeading": "Chứng chỉ máy khách (mTLS)",
+  "@tlsClientCertificateHeading": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Section heading for this kiosk's outbound mutual TLS client certificate."
+  },
+  "tlsClientCertificateLead": "Được thiết bị này xuất trình khi kết nối tới các máy chủ yêu cầu TLS hai chiều.",
+  "@tlsClientCertificateLead": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Introductory caption under Client Certificate (mTLS)."
+  },
+  "tlsImportClientCertificate": "Nhập chứng chỉ máy khách",
+  "@tlsImportClientCertificate": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action title and button label to import an mTLS client certificate."
+  },
+  "tlsImportClientCertificateDesc": "Nhập chứng chỉ PKCS#12 (.p12 hoặc .pfx) hoặc PEM được cấp cho thiết bị này.",
+  "@tlsImportClientCertificateDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action description for importing an mTLS client certificate."
+  },
+  "tlsIssuedTo": "Cấp cho",
+  "@tlsIssuedTo": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Label for the client certificate subject Common Name."
+  },
+  "tlsIssuedBy": "Cấp bởi",
+  "@tlsIssuedBy": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Label for the client certificate issuer Common Name."
+  },
+  "tlsUseForHomeAssistant": "Dùng cho Home Assistant",
+  "@tlsUseForHomeAssistant": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Switch label controlling whether the mTLS client certificate is presented to the Home Assistant HTTPS host."
+  },
+  "tlsUseForHomeAssistantDesc": "Xuất trình chứng chỉ này khi kết nối tới Home Assistant qua HTTPS.",
+  "@tlsUseForHomeAssistantDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Helper text below Use for Home Assistant."
+  },
+  "tlsAdditionalHosts": "Máy chủ bổ sung",
+  "@tlsAdditionalHosts": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Label for additional hostnames or wildcard domains that receive the mTLS client certificate."
+  },
+  "tlsAdditionalHostsDesc": "Các máy chủ khác dùng mTLS, ví dụ *.example.com hoặc ma.example.com.",
+  "@tlsAdditionalHostsDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Helper text below Additional hosts.",
+    "x-notes": "Preserve *.example.com and ma.example.com as examples."
+  },
+  "tlsAdditionalHostsInvalid": "Nhập tên máy chủ hoặc tên miền đại diện như *.example.com, phân tách bằng dấu phẩy.",
+  "@tlsAdditionalHostsInvalid": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Validation error for malformed entries in Additional hosts.",
+    "x-notes": "Preserve *.example.com as an example."
+  },
+  "tlsReplaceClientCertificate": "Thay thế chứng chỉ máy khách",
+  "@tlsReplaceClientCertificate": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action title and button label to replace the mTLS client certificate."
+  },
+  "tlsReplaceClientCertificateDesc": "Nhập chứng chỉ máy khách đã gia hạn hoặc thay thế.",
+  "@tlsReplaceClientCertificateDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action description for replacing the mTLS client certificate."
+  },
+  "tlsRemoveClientCertificate": "Xóa chứng chỉ máy khách",
+  "@tlsRemoveClientCertificate": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action title and button label to remove the mTLS client certificate."
+  },
+  "tlsRemoveClientCertificateDesc": "Ngừng xuất trình chứng chỉ máy khách trên các kết nối đi.",
+  "@tlsRemoveClientCertificateDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action description for removing the mTLS client certificate."
+  },
+  "tlsRemoveClientCertificateConfirm": "Xóa chứng chỉ máy khách này? Kết nối tới các máy chủ yêu cầu mTLS sẽ ngừng hoạt động cho đến khi nhập chứng chỉ khác.",
+  "@tlsRemoveClientCertificateConfirm": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Confirmation message before removing the mTLS client certificate."
+  },
+  "tlsClientCertificateExpiringSoon": "Chứng chỉ máy khách sắp hết hạn. Hãy nhập chứng chỉ gia hạn trước khi hết hạn.",
+  "@tlsClientCertificateExpiringSoon": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Warning shown when the mTLS client certificate expires within 30 days."
+  },
+  "tlsClientCertificateExpiredWarn": "Chứng chỉ máy khách đã hết hạn. Hãy nhập chứng chỉ gia hạn để kết nối lại.",
+  "@tlsClientCertificateExpiredWarn": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Warning shown when the mTLS client certificate has expired."
+  },
+  "tlsEnableMtls": "Bật mTLS",
+  "@tlsEnableMtls": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Master switch label to enable or disable outbound mutual TLS client authentication without removing the certificate."
+  },
+  "tlsEnableMtlsDesc": "Xuất trình chứng chỉ máy khách cho các máy chủ đã cấu hình yêu cầu TLS hai chiều.",
+  "@tlsEnableMtlsDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Description for the Enable mTLS master switch."
+  },
+  "tlsCertificateAuthoritiesHeading": "Nhà cấp chứng chỉ",
+  "@tlsCertificateAuthoritiesHeading": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Section heading for trusted custom certificate authorities."
+  },
+  "tlsImportCaCertificate": "Nhập chứng chỉ CA",
+  "@tlsImportCaCertificate": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Action title and dialog title for importing a custom CA certificate."
+  },
+  "tlsImportCaCertificateDesc": "Tin cậy các máy chủ trong mạng của bạn được ký bởi nhà cấp chứng chỉ riêng.",
+  "@tlsImportCaCertificateDesc": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Description for importing a custom CA certificate."
+  },
+  "tlsCaFileLead": "Chọn tệp chứng chỉ CA định dạng PEM hoặc DER (.crt, .cer, .pem hoặc .der).",
+  "@tlsCaFileLead": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Helper text in the Certificate file tab when importing a CA certificate.",
+    "x-notes": "Keep file extensions .crt, .cer, .pem and .der unchanged."
+  },
+  "tlsCaPemLead": "Dán một hoặc nhiều chứng chỉ CA định dạng PEM.",
+  "@tlsCaPemLead": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Helper text in the Paste PEM tab when importing a CA certificate."
+  },
+  "tlsCaCertificatePem": "Chứng chỉ CA (PEM)",
+  "@tlsCaCertificatePem": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Field label for pasting PEM CA certificate text."
+  },
+  "tlsRemoveCaCertificate": "Xóa chứng chỉ CA",
+  "@tlsRemoveCaCertificate": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Confirmation dialog title when removing a trusted CA certificate."
+  },
+  "tlsRemoveCaCertificateConfirm": "Xóa chứng chỉ CA này? Các máy chủ được ký bởi nhà cấp chứng chỉ này sẽ không còn được tin cậy.",
+  "@tlsRemoveCaCertificateConfirm": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Confirmation message before removing a trusted CA certificate."
+  },
+  "tlsCaCertificateExpiredWarn": "Chứng chỉ CA đã hết hạn. Hãy nhập chứng chỉ CA đã gia hạn.",
+  "@tlsCaCertificateExpiredWarn": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Warning shown when an imported CA certificate has expired."
+  },
+  "tlsCaExpiredPrefix": "Đã hết hạn",
+  "@tlsCaExpiredPrefix": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Prefix before the expiration date of an already-expired CA certificate."
+  },
+  "tlsCaManagedInAndroid": "Được quản lý trong cài đặt bảo mật Android",
+  "@tlsCaManagedInAndroid": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Label shown on user CA certificates installed through Android Settings when Kiosk Satellite is not Device Owner."
+  },
+  "tlsCaCertificateRequired": "Hãy dùng chứng chỉ CA, không phải chứng chỉ máy chủ hoặc máy khách.",
+  "@tlsCaCertificateRequired": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Validation error when importing an end-entity server or client certificate instead of a CA certificate."
+  },
+  "tlsCaCertificateExpired": "Chứng chỉ CA đã hết hạn.",
+  "@tlsCaCertificateExpired": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Validation error when importing an already-expired CA certificate."
+  },
+  "tlsCaCertificateNotYetValid": "Chứng chỉ CA chưa có hiệu lực.",
+  "@tlsCaCertificateNotYetValid": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Validation error when importing a CA certificate whose notBefore date is in the future."
+  },
+  "tlsCaRemoveInAndroidSettings": "Hãy xóa chứng chỉ CA này trong cài đặt bảo mật Android.",
+  "@tlsCaRemoveInAndroidSettings": {
+    "context": "Settings:Device:TLS and mTLS",
+    "description": "Error shown if removal is requested for an Android Settings CA on a non-Device-Owner device."
+  },
   "deviceHelperPage": "Trình trợ giúp cập nhật tùy chọn",
   "@deviceHelperPage": {
     "context": "Settings:Device:Optional update helper",
@@ -37975,6 +38316,205 @@
         "Home Assistant Setup"
       ]
     }
+  },
+  "haClientCert": "Chứng chỉ máy khách",
+  "@haClientCert": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Row label and dialog title for the Home Assistant mTLS client certificate.",
+    "x-locations": {
+      "device": [
+        "Settings > Home Assistant Setup",
+        "First-time setup > Connect"
+      ],
+      "remoteAdmin": [
+        "Home Assistant Setup",
+        "First-time setup > Connect"
+      ]
+    }
+  },
+  "haClientCertNone": "Không có",
+  "@haClientCertNone": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Shown when no mTLS client certificate is imported."
+  },
+  "haClientCertHttpsOnly": "Chỉ khả dụng cho các URL HTTPS.",
+  "@haClientCertHttpsOnly": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Subtitle on the Client certificate row when the Home Assistant URL uses plain HTTP."
+  },
+  "haClientCertOptional": "Tùy chọn, dành cho máy chủ yêu cầu mTLS",
+  "@haClientCertOptional": {
+    "context": "First-time setup:Connect",
+    "description": "Subtitle on the Client certificate row during setup when an HTTPS URL is entered."
+  },
+  "haClientCertSummary": "{subject} · Hết hạn {date}",
+  "@haClientCertSummary": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Subtitle summarizing an active mTLS client certificate.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Living Room Tablet"
+      },
+      "date": {
+        "type": "String",
+        "example": "Dec 31, 2027"
+      }
+    }
+  },
+  "haClientCertExpiredSummary": "{subject} · Đã hết hạn {date}",
+  "@haClientCertExpiredSummary": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Subtitle summarizing an expired mTLS client certificate.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Living Room Tablet"
+      },
+      "date": {
+        "type": "String",
+        "example": "Jan 1, 2027"
+      }
+    }
+  },
+  "haClientCertExpiringNotice": "Chứng chỉ máy khách sẽ hết hạn vào {date}. Hãy nhập chứng chỉ gia hạn trước khi hết hạn.",
+  "@haClientCertExpiringNotice": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Warning shown when the imported mTLS client certificate expires within 30 days.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jan 14, 2027"
+      }
+    }
+  },
+  "haClientCertExpiredNotice": "Chứng chỉ máy khách đã hết hạn vào {date}. Hãy nhập chứng chỉ gia hạn để kết nối lại.",
+  "@haClientCertExpiredNotice": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Warning shown when the imported mTLS client certificate has expired.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jan 1, 2027"
+      }
+    }
+  },
+  "haClientCertRequiredError": "Yêu cầu chứng chỉ máy khách. Hãy nhập chứng chỉ máy khách và thử lại.",
+  "@haClientCertRequiredError": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when the Home Assistant server requires an mTLS client certificate."
+  },
+  "haClientCertExpiredError": "Chứng chỉ máy khách đã hết hạn. Hãy nhập chứng chỉ máy khách mới gia hạn và thử lại.",
+  "@haClientCertExpiredError": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when the imported mTLS client certificate has expired."
+  },
+  "haClientCertRejectedError": "Chứng chỉ máy khách bị từ chối. Hãy kiểm tra xem chứng chỉ có được cấp bởi tổ chức chứng thực mà Home Assistant tin cậy hay không.",
+  "@haClientCertRejectedError": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when the server rejects the imported mTLS client certificate."
+  },
+  "haClientCertImportTitle": "Nhập chứng chỉ máy khách",
+  "@haClientCertImportTitle": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Dialog title for importing an mTLS client certificate."
+  },
+  "haClientCertManage": "Quản lý",
+  "@haClientCertManage": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Button label to view and manage an imported mTLS client certificate."
+  },
+  "haClientCertChange": "Thay đổi",
+  "@haClientCertChange": {
+    "context": "First-time setup:Connect",
+    "description": "Button label to manage or replace an imported mTLS client certificate during setup."
+  },
+  "haClientCertTabFile": "Tệp chứng chỉ",
+  "@haClientCertTabFile": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Tab label for importing a PKCS#12 or PEM file."
+  },
+  "haClientCertTabPem": "Dán PEM",
+  "@haClientCertTabPem": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Tab label for pasting PEM certificate and private key text."
+  },
+  "haClientCertFileLead": "Chọn gói PKCS#12 (.p12 hoặc .pfx) hoặc tệp PEM kết hợp được cấp cho thiết bị này.",
+  "@haClientCertFileLead": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Instructions above the file picker in the client certificate import dialog."
+  },
+  "haClientCertPemLead": "Dán chuỗi chứng chỉ PEM và khóa riêng tư, chẳng hạn từ Cloudflare Zero Trust hoặc OpenSSL.",
+  "@haClientCertPemLead": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Instructions above the PEM fields in the client certificate import dialog."
+  },
+  "haClientCertChooseFile": "Chọn tệp",
+  "@haClientCertChooseFile": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Button to choose a certificate file."
+  },
+  "haClientCertNoFile": "Chưa chọn tệp",
+  "@haClientCertNoFile": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Placeholder text before a certificate file is picked."
+  },
+  "haClientCertSelectFileRequired": "Hãy chọn tệp chứng chỉ trước.",
+  "@haClientCertSelectFileRequired": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error when submitting without selecting a certificate file."
+  },
+  "haClientCertPassword": "Mật khẩu",
+  "@haClientCertPassword": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Password field label for a password-protected PKCS#12 or PEM file."
+  },
+  "haClientCertPasswordHint": "Để trống nếu không đặt mật khẩu",
+  "@haClientCertPasswordHint": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Placeholder inside the optional certificate password field."
+  },
+  "haClientCertKeyPassword": "Mật khẩu khóa riêng tư (tùy chọn)",
+  "@haClientCertKeyPassword": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Optional password field label when pasting an encrypted PEM private key."
+  },
+  "haClientCertIssuedTo": "Cấp cho",
+  "@haClientCertIssuedTo": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Label for the certificate subject Common Name."
+  },
+  "haClientCertIssuedBy": "Cấp bởi",
+  "@haClientCertIssuedBy": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Label for the certificate issuer Common Name."
+  },
+  "haClientCertAdditionalHosts": "Máy chủ bổ sung (tùy chọn)",
+  "@haClientCertAdditionalHosts": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Field label for extra hostnames or wildcard domains that also use the mTLS client certificate."
+  },
+  "haClientCertAdditionalHostsHelp": "Các máy chủ khác sau cùng proxy mTLS, chẳng hạn *.example.com hoặc ma.example.com.",
+  "@haClientCertAdditionalHostsHelp": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Helper text below the Additional hosts field.",
+    "x-notes": "Preserve *.example.com and ma.example.com as examples."
+  },
+  "haClientCertAdditionalHostsInvalid": "Nhập tên máy chủ hoặc tên miền đại diện như *.example.com, phân tách bằng dấu phẩy.",
+  "@haClientCertAdditionalHostsInvalid": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Validation error for malformed entries in Additional hosts.",
+    "x-notes": "Preserve *.example.com as an example."
+  },
+  "haClientCertRemoveTitle": "Xóa chứng chỉ máy khách",
+  "@haClientCertRemoveTitle": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Confirmation dialog title before removing the mTLS client certificate."
+  },
+  "haClientCertRemoveConfirm": "Xóa chứng chỉ máy khách này? Kết nối tới các máy chủ yêu cầu mTLS sẽ ngừng hoạt động cho đến khi bạn nhập chứng chỉ khác.",
+  "@haClientCertRemoveConfirm": {
+    "context": "Settings:Home Assistant Setup",
+    "description": "Confirmation message before removing the mTLS client certificate."
   },
   "settingHaThemeTitle": "Giao diện",
   "@settingHaThemeTitle": {
@@ -76538,6 +77078,36 @@
     "context": "First-time setup:Connect",
     "description": "Validation error for an address containing a query or fragment.",
     "x-notes": "Preserve the example URL exactly."
+  },
+  "setupClientCertRequired": "Yêu cầu chứng chỉ máy khách",
+  "@setupClientCertRequired": {
+    "context": "First-time setup:Connect",
+    "description": "Error heading when Home Assistant requires an mTLS client certificate."
+  },
+  "setupClientCertRequiredHelp": "Máy chủ Home Assistant này yêu cầu chứng chỉ máy khách (mTLS). Hãy nhập chứng chỉ bên dưới rồi thử lại.",
+  "@setupClientCertRequiredHelp": {
+    "context": "First-time setup:Connect",
+    "description": "Instructions when connecting to an mTLS-protected Home Assistant without a client certificate."
+  },
+  "setupClientCertExpired": "Chứng chỉ máy khách đã hết hạn",
+  "@setupClientCertExpired": {
+    "context": "First-time setup:Connect",
+    "description": "Error heading when the imported mTLS client certificate has expired."
+  },
+  "setupClientCertExpiredHelp": "Chứng chỉ máy khách đã nhập đã hết hạn. Hãy nhập chứng chỉ mới gia hạn bên dưới rồi thử lại.",
+  "@setupClientCertExpiredHelp": {
+    "context": "First-time setup:Connect",
+    "description": "Instructions when the imported mTLS client certificate is expired."
+  },
+  "setupClientCertRejected": "Chứng chỉ máy khách bị từ chối",
+  "@setupClientCertRejected": {
+    "context": "First-time setup:Connect",
+    "description": "Error heading when Home Assistant rejects the imported mTLS client certificate."
+  },
+  "setupClientCertRejectedHelp": "Máy chủ đã từ chối chứng chỉ máy khách này. Hãy nhập chứng chỉ được ký bởi tổ chức cấp phát mà Home Assistant tin cậy.",
+  "@setupClientCertRejectedHelp": {
+    "context": "First-time setup:Connect",
+    "description": "Instructions when the server rejects the imported mTLS client certificate."
   },
   "setupChooseDashboard": "Chọn bảng điều khiển",
   "@setupChooseDashboard": {

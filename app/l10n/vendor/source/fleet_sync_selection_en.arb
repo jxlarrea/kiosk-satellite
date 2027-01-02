@@ -388,5 +388,18 @@
         "Fleet Management > a profile > Categories, Credentials or Excluded settings"
       ]
     }
+  },
+  "fleetMtlsClientCertificate": "mTLS client certificate",
+  "@fleetMtlsClientCertificate": {
+    "context": "Settings > Fleet Management > a profile > Categories, Credentials or Excluded settings",
+    "description": "Credential switch label for syncing the device mTLS client certificate across a fleet profile.",
+    "x-locations": {
+      "device": [
+        "Settings > Fleet Management > a profile > Categories, Credentials or Excluded settings"
+      ],
+      "remoteAdmin": [
+        "Fleet Management > a profile > Categories, Credentials or Excluded settings"
+      ]
+    }
   }
 }

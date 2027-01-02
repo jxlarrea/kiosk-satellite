@@ -25,5 +25,10 @@
   "overviewSystemUpdate": "Systeemupdate beschikbaar",
   "overviewSystemImageUpdateHelp": "Versie {version} van de systeemimage staat klaar om te installeren. Het apparaat start daarvoor twee keer opnieuw op.",
   "overviewPluginUpdate": "Update voor {name} beschikbaar",
-  "overviewPluginUpdateHelp": "Versie {version} staat klaar om te controleren en te installeren."
+  "overviewPluginUpdateHelp": "Versie {version} staat klaar om te controleren en te installeren.",
+  "overviewMtlsExpiring": "mTLS-clientcertificaat verloopt binnenkort",
+  "overviewMtlsExpiringHelp": "Verloopt op {date}. Importeer een vernieuwd certificaat voordat het verloopt.",
+  "overviewMtlsExpired": "mTLS-clientcertificaat verlopen",
+  "overviewMtlsExpiredHelp": "Verlopen op {date}. Importeer een vernieuwd certificaat om opnieuw verbinding te maken.",
+  "overviewOpenTls": "TLS en mTLS openen"
 }

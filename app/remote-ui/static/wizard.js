@@ -6,6 +6,7 @@ import { applyHeadless, isHeadless } from './headless.js';
 import { adbHint, permissionSpecs } from './permissions.js';
 import { askImportOptions } from './pickers.js';
 import { dashboardPicker, loadDashboards } from './dashboard_picker.js';
+import { createHaClientCertSection } from './ha_client_cert.js';
 
 export function wizFail(title, hint) {
   const err = new Error(title);
@@ -40,6 +41,18 @@ export function showImportPending(language) {
 }
 
 export function wizConnectFail(error) {
+  if (error === 'client certificate required') {
+    return wizFail(t('setupClientCertRequired'),
+      t('setupClientCertRequiredHelp'));
+  }
+  if (error === 'client certificate expired') {
+    return wizFail(t('setupClientCertExpired'),
+      t('setupClientCertExpiredHelp'));
+  }
+  if (error === 'client certificate rejected') {
+    return wizFail(t('setupClientCertRejected'),
+      t('setupClientCertRejectedHelp'));
+  }
   if (error.includes('invalid token')) {
     return wizFail(t('setupInvalidToken'),
       t('setupInvalidTokenHelp'));
@@ -652,6 +665,14 @@ export function wizardSteps() {
       help.style.marginTop = '8px';
       help.textContent = t('setupTokenHelp');
       card.appendChild(help);
+      const certSection = createHaClientCertSection({
+        isSetup: true,
+        getUrl: () => urlField.value,
+      });
+      if (wizard.forceShowClientCert) certSection.revealForError();
+      urlField.addEventListener('input', () => certSection.updateUrl());
+      wizard._certSection = certSection;
+      b.appendChild(certSection.el);
     },
     next: async () => {
       const url = $('#wzUrl').value.trim(), token = $('#wzToken').value.trim();
@@ -669,7 +690,13 @@ export function wizardSteps() {
           t('baseUrlPath'));
       }
       const check = await (await api('/api/commands/haCheckConnection', { method: 'POST', body: '{}' })).json();
-      if (!check.ok) throw wizConnectFail(check.error || '');
+      if (!check.ok) {
+        if (String(check.error || '').startsWith('client certificate ')) {
+          wizard.forceShowClientCert = true;
+          wizard._certSection?.revealForError();
+        }
+        throw wizConnectFail(check.error || '');
+      }
       wizard.base = url.replace(/\/$/, '');
       const personsPromise = wizardLoadHaPersons();
       if (isHeadless()) {

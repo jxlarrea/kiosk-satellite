@@ -58,6 +58,7 @@ const fleetTextMessageIds = <String, String>{
   "the key, unless synced as a credential": "fleetTheKeyUnlessSyncedAsACredential",
   "name, remote administration, renderer workarounds, scale": "fleetNameRemoteAdministrationRendererWorkaroundsScale",
   "Home Assistant token": "fleetHomeAssistantToken",
+  "mTLS client certificate": "fleetMtlsClientCertificate",
   "Music Assistant token": "fleetMusicAssistantToken",
   "Immich API key": "fleetImmichApiKey",
   "OpenAI API key": "fleetOpenAiApiKey",

@@ -65,7 +65,7 @@ subpage_hints = {
     "Kiosk Satellite Service": "Status, what keeps it running, required permissions",
     "Remote Administration": "Manage this kiosk from a browser on your network",
     "Battery Saver Mode": "Release locks and pause background work to save battery",
-    "TLS": "Connection encryption and certificates",
+    "TLS and mTLS": "Server and client certificates for encrypted connections",
     "Updates": "Where the app looks for new releases",
     "Shizuku": "Connection, Android permissions and setup",
     "Kiosk Satellite Analytics": "Share anonymized information to help improve Kiosk Satellite",
@@ -164,7 +164,7 @@ try:
             "Kiosk Satellite Service",
             "Remote Administration",
             "Battery Saver Mode",
-            "TLS",
+            "TLS and mTLS",
         ], f"Unexpected subpage order: {order}"
 
         page.locator('#device-pages [data-subpage-entry="Battery Saver Mode"]').click()

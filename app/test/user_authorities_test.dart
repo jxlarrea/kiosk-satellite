@@ -4,6 +4,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kiosk_satellite/core/certificate_log.dart';
+import 'package:kiosk_satellite/core/command_registry.dart';
+import 'package:kiosk_satellite/core/event_bus.dart';
+import 'package:kiosk_satellite/core/events.dart';
 import 'package:kiosk_satellite/core/logging.dart';
 import 'package:kiosk_satellite/core/user_authorities.dart';
 
@@ -178,13 +181,73 @@ void main() {
         'info app: certificate for ha.lan is not trusted by the device, '
             'accepted because it is the Home Assistant host',
         'warn app: certificate for nas.lan is not trusted by the device, '
-            'refused. Install its certificate authority in Android security '
-            'settings and restart the app, or turn on Ignore SSL errors',
+            'refused. Import its certificate authority under Device > TLS '
+            'and mTLS, or turn on Ignore SSL errors',
         'warn dashboard: certificate for ha.lan is not trusted by the device '
             '(subject ha.lan, issued by Home CA, SSL_UNTRUSTED), refused. '
-            'Install its certificate authority in Android security settings '
-            'and restart the app, or turn on Ignore SSL errors',
+            'Import its certificate authority under Device > TLS and mTLS, '
+            'or turn on Ignore SSL errors',
       ]);
+    },
+  );
+
+  test(
+    'importCaCertificate and removeCaCertificate hot-reload activeUserAuthoritiesContext without restart',
+    () async {
+      var stored = <Map<String, Object?>>[];
+      answer((call) {
+        switch (call.method) {
+          case 'userAuthorities':
+            return {'deviceOwner': true, 'authorities': stored};
+          case 'importCaCertificate':
+            stored = [
+              {
+                'fingerprint': 'ca-fp-1',
+                'subject': 'CN=Kiosk Satellite Test CA',
+                'displayName': 'Kiosk Satellite Test CA',
+                'issuer': 'Kiosk Satellite Test CA',
+                'notAfter': DateTime.utc(2126, 6, 15, 12).millisecondsSinceEpoch,
+                'expires': '2126-06-15T12:00:00.000Z',
+                'expired': false,
+                'pem': _ca,
+                'source': 'system',
+                'removable': true,
+              },
+            ];
+            return {'deviceOwner': true, 'authorities': stored};
+          case 'removeCaCertificate':
+            stored = [];
+            return {'deviceOwner': true, 'authorities': stored};
+        }
+        return null;
+      });
+
+      final bus = EventBus();
+      final commands = CommandRegistry(log);
+      var updatedCount = 0;
+      registerUserAuthorityCommands(
+        commands: commands,
+        bus: bus,
+        onAuthoritiesUpdated: () => updatedCount++,
+        channel: channel,
+      );
+
+      await trustUserAuthorities(channel: channel);
+      expect(await handshake(activeUserAuthoritiesContext!), isFalse);
+
+      final imp = await commands.execute('importCaCertificate', {
+        'certificate': _ca,
+      });
+      expect(imp.ok, isTrue);
+      expect(updatedCount, 1);
+      expect(await handshake(activeUserAuthoritiesContext!), isTrue);
+
+      final rem = await commands.execute('removeCaCertificate', {
+        'fingerprint': 'ca-fp-1',
+      });
+      expect(rem.ok, isTrue);
+      expect(updatedCount, 2);
+      expect(await handshake(activeUserAuthoritiesContext!), isFalse);
     },
   );
 }

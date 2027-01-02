@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -137,6 +138,7 @@ class HaConnectionHub {
       channel = IOWebSocketChannel.connect(
         Uri.parse('$ws/api/websocket'),
         connectTimeout: deadline,
+        customClient: HttpClient(),
       );
       unawaited(channel.ready.catchError((Object _) {}));
       final activeChannel = channel;

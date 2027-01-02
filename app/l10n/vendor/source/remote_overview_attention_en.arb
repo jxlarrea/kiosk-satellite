@@ -339,5 +339,70 @@
         "description": "Release of the device's system image, such as 2026.10.4."
       }
     }
+  },
+  "overviewMtlsExpiring": "mTLS client certificate expiring soon",
+  "@overviewMtlsExpiring": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Heading shown when the mTLS client certificate will expire within 3 days.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    }
+  },
+  "overviewMtlsExpiringHelp": "Expires {date}. Import a renewed certificate before it expires.",
+  "@overviewMtlsExpiringHelp": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Detail text shown when the mTLS client certificate will expire within 3 days.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    },
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewMtlsExpired": "mTLS client certificate expired",
+  "@overviewMtlsExpired": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Heading shown when the mTLS client certificate has already expired.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    }
+  },
+  "overviewMtlsExpiredHelp": "Expired {date}. Import a renewed certificate to reconnect.",
+  "@overviewMtlsExpiredHelp": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Detail text shown when the mTLS client certificate has already expired.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    },
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewOpenTls": "Open TLS and mTLS",
+  "@overviewOpenTls": {
+    "context": "Remote admin > Overview > Needs attention",
+    "description": "Button that opens the TLS and mTLS page from an mTLS certificate warning.",
+    "x-locations": {
+      "device": [],
+      "remoteAdmin": [
+        "Overview > Needs attention"
+      ]
+    }
   }
 }

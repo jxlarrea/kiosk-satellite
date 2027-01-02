@@ -172,7 +172,7 @@ export const SUBPAGE_ICONS = {
     + '<path d="M10 20a2 2 0 0 0 4 0"/><path d="M3.5 8.5a8.5 8.5 0 0 1 2-4M20.5 8.5a8.5 8.5 0 0 0-2-4"/>'),
   // Device.
   'Kiosk Satellite Service': svg('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),
-  'TLS': svg('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>'),
+  'TLS and mTLS': svg('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/>'),
   'Remote Administration': svg('<rect x="3" y="4" width="18" height="12" rx="2"/>'
     + '<path d="M8 20h8m-4-4v4"/>'),
   'Battery Saver Mode': svg('<rect x="6" y="4" width="12" height="18" rx="2"/>'

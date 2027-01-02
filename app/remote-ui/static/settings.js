@@ -424,6 +424,8 @@ async function flushSettingsUpdates() {
     if (!shapeChanged && setting.key === 'ha.custom_pages') continue;
     // So does the URL Filter (url_filter.js).
     if (!shapeChanged && setting.key === 'browser.url_filter') continue;
+    // The TLS and mTLS panel updates its own rows in place (tls.js).
+    if (!shapeChanged && ['ha.mtls_enabled', 'ha.mtls_use_for_ha', 'ha.mtls_hosts'].includes(setting.key)) continue;
     // Only the choices of a dropdown moved (a provider's model list came
     // in): its row refreshes them in place rather than the page rebuilding
     // under whatever is being typed elsewhere on it.
@@ -758,7 +760,7 @@ async function renderSettings({ cached = false } = {}) {
     if (tabId === 'tab-homeassistant') continue; // custom render below
     if (tabId === 'tab-voicesatellite') continue; // custom render below
     const helperPage = tabId === 'device-settings' && helperStatus?.nativeSilent === false;
-    const tabOpts = tabId === 'device-settings' ? { ...opts, handBuilt: ['Shizuku'], extra: ['TLS', ...(helperPage ? ['Optional update helper'] : []), ...(opts?.extra || []).filter((page) => page !== 'WebView' || !isHeadless())] } : opts;
+    const tabOpts = tabId === 'device-settings' ? { ...opts, handBuilt: ['Shizuku'], extra: ['TLS and mTLS', ...(helperPage ? ['Optional update helper'] : []), ...(opts?.extra || []).filter((page) => page !== 'WebView' || !isHeadless())] } : opts;
     const tabCats = cats.filter((c) => byCat[c]);
     renderedTabs.set(tabId, { cats: tabCats, opts: tabOpts });
     const panels = render(document.getElementById(tabId), tabCats, tabOpts);
@@ -766,7 +768,7 @@ async function renderSettings({ cached = false } = {}) {
       renderShizukuPage(panels.get('Shizuku'));
       const afterAdmin = document.querySelector('#device-pages [data-subpage-entry="Battery Saver Mode"]')
         || document.querySelector('#device-pages [data-subpage-entry="Remote Administration"]');
-      const tlsEntry = document.querySelector('#device-pages [data-subpage-entry="TLS"]');
+      const tlsEntry = document.querySelector('#device-pages [data-subpage-entry="TLS and mTLS"]');
       if (afterAdmin && tlsEntry) afterAdmin.closest('.card').after(tlsEntry.closest('.card'));
 
       // Kiosk Satellite Analytics closes the Device page, after the grants,
@@ -2019,7 +2021,7 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
   // the Voice timers group under them.
   await renderTimersPage();
 
-  const tlsPanel = document.querySelector('#tab-device .subpage[data-subpage="TLS"]');
+  const tlsPanel = document.querySelector('#tab-device .subpage[data-subpage="TLS and mTLS"]');
   if (tlsPanel) renderTlsSettings(tlsPanel);
 
   // Mirror of the device's Access card, under the Remote Administration
@@ -2282,6 +2284,10 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
     vbtn.textContent = haText('Validate');
     vrow.appendChild(vbtn);
     connCard.appendChild(vrow);
+    const mtlsJumpRow = subpageEntry('device', 'TLS and mTLS');
+    delete mtlsJumpRow.dataset.subpageEntry;
+    mtlsJumpRow.classList.add('hidden');
+    connCard.appendChild(mtlsJumpRow);
     // Secure context proxy, below Validate — hand-built here exactly like
     // the device's connection card: the switch derives its enabled state
     // from the URL scheme (https needs no proxy, so it sits disabled and
@@ -2362,8 +2368,15 @@ kioskText('Lockdown Mode makes the dashboard non-interactive, arms every ' +
       vbtn.disabled = true; vbtn.textContent = haText('Checking\u2026');
       const out = await (await api('/api/commands/haCheckConnection', { method: 'POST', body: '{}' })).json().catch(() => ({}));
       vbtn.disabled = false; vbtn.textContent = haText('Validate');
-      if (out.ok) { state.dashboardsCache = null; loadDashboards(); await loadSettings(); await loadVsPermissions(); loadViewJump(); }
-      else vdesc.textContent = out.error ? haConnectionError(out.error) : haText('Could not connect.');
+      if (out.ok) {
+        mtlsJumpRow.classList.add('hidden');
+        state.dashboardsCache = null; loadDashboards(); await loadSettings(); await loadVsPermissions(); loadViewJump();
+      } else {
+        vdesc.textContent = out.error ? haConnectionError(out.error) : haText('Could not connect.');
+        mtlsJumpRow.classList.toggle('hidden', !(out.error === 'client certificate required'
+          || out.error === 'client certificate expired'
+          || out.error === 'client certificate rejected'));
+      }
     });
 
     if (!state.haConnected) {

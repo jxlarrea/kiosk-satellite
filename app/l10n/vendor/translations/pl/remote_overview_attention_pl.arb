@@ -25,5 +25,10 @@
   "overviewSystemUpdate": "Dostępna aktualizacja systemu",
   "overviewPluginUpdate": "Dostępna aktualizacja: {name}",
   "overviewPluginUpdateHelp": "Wersja {version} czeka na przejrzenie i instalację.",
-  "overviewSystemImageUpdateHelp": "Wersja {version} obrazu systemu jest gotowa do instalacji. Podczas instalacji urządzenie uruchomi się ponownie dwa razy."
+  "overviewSystemImageUpdateHelp": "Wersja {version} obrazu systemu jest gotowa do instalacji. Podczas instalacji urządzenie uruchomi się ponownie dwa razy.",
+  "overviewMtlsExpiring": "Certyfikat klienta mTLS wkrótce wygaśnie",
+  "overviewMtlsExpiringHelp": "Wygasa {date}. Zaimportuj odnowiony certyfikat przed wygaśnięciem.",
+  "overviewMtlsExpired": "Certyfikat klienta mTLS wygasł",
+  "overviewMtlsExpiredHelp": "Wygasł {date}. Zaimportuj odnowiony certyfikat, aby połączyć się ponownie.",
+  "overviewOpenTls": "Otwórz TLS i mTLS"
 }

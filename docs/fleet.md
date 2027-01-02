@@ -47,6 +47,7 @@ A profile consists of:
 | Switch | Default | Off Behavior | On Behavior |
 | --- | --- | --- | --- |
 | Home Assistant token | Off | Kiosk keeps its own (stays as its local user). | Token syncs across fleet. |
+| mTLS client certificate | Off | Kiosk keeps its own client certificate. | Leader's client certificate syncs across fleet. |
 | Music Assistant token | On | Kiosk keeps its own. | Token syncs across fleet. |
 | Immich API key | On | Kiosk keeps its own. | Token syncs across fleet. |
 | OpenAI API key | Off | Kiosk keeps its own. | Key syncs across fleet, and each follower validates it on its own. |
@@ -269,6 +270,6 @@ Enable **Use HTTPS** under **Device > Remote Administration** on each kiosk you 
 
 Fleet and intercom connections accept the device's self-signed certificate automatically. There is no certificate pairing or trust list to maintain. These connections encrypt traffic without verifying the peer certificate. Existing fleet tokens and intercom keys still control access. Home Assistant connections and external downloads keep their existing certificate checks.
 
-Renewing, replacing or importing a certificate does not require updating other kiosks. TLS preferences and private keys stay on each device. Fleet synchronization never copies them.
+Renewing, replacing or importing a server certificate does not require updating other kiosks. Server TLS preferences and server private keys stay on each device. Outbound mTLS client certificates stay local unless a profile turns on **mTLS client certificate** under Credentials.
 
-See [TLS encryption](tls.md) for independent admin, camera and intercom settings.
+See [TLS and mTLS](tls.md) for independent admin, camera, intercom and outbound mTLS settings.

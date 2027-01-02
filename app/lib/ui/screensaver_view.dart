@@ -4593,6 +4593,12 @@ setInterval(function () {
             widget.container.settings,
             challenge,
           ),
+      onReceivedClientCertRequest: (controller, challenge) async =>
+          webViewClientCert(
+            'screensaver',
+            widget.container.settings,
+            challenge,
+          ),
       // The user's pasted JavaScript for external pages, after every load
       // (issue #224). Only the website mode has a page of theirs to run it
       // on; the bundled screensaver is ours.

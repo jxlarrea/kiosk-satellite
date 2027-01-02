@@ -74,8 +74,32 @@ class CertificateLog {
     } else {
       log.warn(
         tag,
-        '$what, refused. Install its certificate authority in Android '
-        'security settings and restart the app, or turn on Ignore SSL errors',
+        '$what, refused. Import its certificate authority under Device > TLS '
+        'and mTLS, or turn on Ignore SSL errors',
+      );
+    }
+  }
+
+  /// Logs once per client, host and verdict when presenting or withholding an
+  /// mTLS client certificate.
+  static void clientCertificate({
+    required String client,
+    required String host,
+    required bool presented,
+    String? subject,
+  }) {
+    final log = _log;
+    if (log == null || !_seen.add('mtls|$client|$host|$presented|$subject')) {
+      return;
+    }
+    if (presented) {
+      final who = subject != null && subject.isNotEmpty ? ' ($subject)' : '';
+      log.info(tag, '$client: presenting client certificate$who to $host');
+    } else {
+      log.info(
+        tag,
+        '$client: client certificate requested by $host, ignored because host '
+        'is not configured for mTLS',
       );
     }
   }

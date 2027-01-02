@@ -25,5 +25,10 @@
   "overviewSystemUpdate": "Rendszerfrissítés érhető el",
   "overviewPluginUpdate": "{name} frissítés érhető el",
   "overviewPluginUpdateHelp": "A(z) {version} verzió áttekintésre és telepítésre kész.",
-  "overviewSystemImageUpdateHelp": "A rendszerkép {version} verziója telepítésre kész. Az eszköz a telepítéshez kétszer újraindul."
+  "overviewSystemImageUpdateHelp": "A rendszerkép {version} verziója telepítésre kész. Az eszköz a telepítéshez kétszer újraindul.",
+  "overviewMtlsExpiring": "Az mTLS-ügyféltanúsítvány hamarosan lejár",
+  "overviewMtlsExpiringHelp": "Lejár: {date}. Importálj megújított tanúsítványt a lejárat előtt.",
+  "overviewMtlsExpired": "Az mTLS-ügyféltanúsítvány lejárt",
+  "overviewMtlsExpiredHelp": "Lejárt: {date}. Az újracsatlakozáshoz importálj megújított tanúsítványt.",
+  "overviewOpenTls": "TLS és mTLS megnyitása"
 }

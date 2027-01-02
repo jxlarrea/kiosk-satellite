@@ -2656,8 +2656,13 @@ class _KioskScreenState extends State<KioskScreen>
   /// while nothing has loaded yet, or when the rebuild asked for it;
   /// otherwise the page that was showing.
   String _rebuildUrl() {
+    final current = c.browser.currentUrl;
     final fromStart =
-        _rebuildFromStart || _webViewEpoch == 0 || c.browser.currentUrl.isEmpty;
+        _rebuildFromStart ||
+        _webViewEpoch == 0 ||
+        current.isEmpty ||
+        current == 'about:blank' ||
+        current.startsWith('chrome-error://');
     _rebuildFromStart = false;
     // Only the first build of a WebView opens a page. The builds after it
     // keep the WebView and the page it is on.
@@ -2809,6 +2814,8 @@ class _KioskScreenState extends State<KioskScreen>
     ),
     onReceivedServerTrustAuthRequest: (controller, challenge) async =>
         webViewServerTrust('dashboard', c.settings, challenge),
+    onReceivedClientCertRequest: (controller, challenge) async =>
+        webViewClientCert('dashboard', c.settings, challenge),
     // A dashboard button can open another Android app by navigating to
     // app://<package> (issue #44): the clock app to set an alarm, a music
     // app, whatever is installed. ks://<action> reaches the kiosk's own
@@ -3896,6 +3903,12 @@ class _OverlayWebViewState extends State<_OverlayWebView> {
         // the owner on their own network.
         onReceivedServerTrustAuthRequest: (controller, challenge) async =>
             webViewServerTrust(
+              'page overlay',
+              widget.container.settings,
+              challenge,
+            ),
+        onReceivedClientCertRequest: (controller, challenge) async =>
+            webViewClientCert(
               'page overlay',
               widget.container.settings,
               challenge,

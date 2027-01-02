@@ -20,6 +20,7 @@ import '../text_snapshot.dart';
 import '../theme.dart';
 import '../toast.dart';
 import '../voice_match_enroll_overlay.dart' show personColor;
+import '../webview_server_trust.dart';
 import 'art_aurora.dart';
 import 'art_hal.dart';
 import 'art_ink_blobs.dart';
@@ -1327,6 +1328,10 @@ class _AssistOverlayState extends State<AssistOverlay>
                   transparentBackground: true,
                   supportZoom: false,
                 ),
+                onReceivedServerTrustAuthRequest: (controller, challenge) async =>
+                    webViewServerTrust('assist', c.settings, challenge),
+                onReceivedClientCertRequest: (controller, challenge) async =>
+                    webViewClientCert('assist', c.settings, challenge),
                 // A renderer that ends leaves an empty frame rather than
                 // taking the app down with it.
                 onRenderProcessGone: (_, _) {},

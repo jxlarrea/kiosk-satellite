@@ -25,5 +25,10 @@
   "overviewSystemUpdate": "Mise à jour du système disponible",
   "overviewSystemImageUpdateHelp": "La version {version} de l'image système est prête à être installée. L'appareil redémarre deux fois pour l'installer.",
   "overviewPluginUpdate": "Mise à jour de {name} disponible",
-  "overviewPluginUpdateHelp": "La version {version} est prête à être vérifiée et installée."
+  "overviewPluginUpdateHelp": "La version {version} est prête à être vérifiée et installée.",
+  "overviewMtlsExpiring": "Le certificat client mTLS expire bientôt",
+  "overviewMtlsExpiringHelp": "Expire le {date}. Importez un certificat renouvelé avant son expiration.",
+  "overviewMtlsExpired": "Le certificat client mTLS a expiré",
+  "overviewMtlsExpiredHelp": "Expiré le {date}. Importez un certificat renouvelé pour vous reconnecter.",
+  "overviewOpenTls": "Ouvrir TLS et mTLS"
 }

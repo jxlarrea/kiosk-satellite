@@ -4,6 +4,7 @@ import '../managers/settings/definitions.dart' as defs;
 import '../managers/settings/settings_manager.dart';
 import 'app_identity.dart';
 import 'certificate_log.dart';
+import 'user_authorities.dart';
 
 /// Most Home Assistant installs on a LAN run self-signed certificates, so
 /// the app must not fail TLS verification against its own configured
@@ -37,6 +38,46 @@ class HaHttpOverrides extends HttpOverrides {
     client.userAgent = AppIdentity.userAgent;
     client.badCertificateCallback = (cert, host, port) =>
         allowBadCertificate(host, cert);
+    // Callers with an explicit SecurityContext (GitHub update checks, kiosk
+    // peer sockets, HTTPS listeners) keep their own context untouched. Default
+    // clients resolve mTLS dynamically per target host at connect time so
+    // long-lived singletons (WebSocket._httpClient, ResizedImage, icons) pick
+    // up imported or rotated client certificates without restarting the app
+    // and never present the certificate to unrelated hosts.
+    if (context == null) {
+      client.connectionFactory = (uri, proxyHost, proxyPort) {
+        final isSecure = uri.isScheme('https') || uri.isScheme('wss');
+        // dart:io WebSocket.connect rewrites portless wss://host/path into
+        // Uri(scheme: 'https', host: host, port: 0), where hasPort is true
+        // and port is 0. Fall back to the scheme's default port when port <= 0.
+        final port = (uri.hasPort && uri.port > 0)
+            ? uri.port
+            : (isSecure
+                  ? HttpClient.defaultHttpsPort
+                  : HttpClient.defaultHttpPort);
+        if (!isSecure || proxyHost != null) {
+          final targetPort = (proxyPort != null && proxyPort > 0)
+              ? proxyPort
+              : port;
+          return Socket.startConnect(proxyHost ?? uri.host, targetPort);
+        }
+        final mtlsContext = _settings.clientTls.contextForHost(uri.host);
+        if (mtlsContext != null) {
+          CertificateLog.clientCertificate(
+            client: 'app',
+            host: uri.host,
+            presented: true,
+            subject: _settings.clientTls.subject,
+          );
+        }
+        return SecureSocket.startConnect(
+          uri.host,
+          port,
+          context: mtlsContext ?? activeUserAuthoritiesContext,
+          onBadCertificate: (cert) => allowBadCertificate(uri.host, cert),
+        );
+      };
+    }
     return client;
   }
 

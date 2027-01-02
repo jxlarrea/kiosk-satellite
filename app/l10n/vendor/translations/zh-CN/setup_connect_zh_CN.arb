@@ -24,5 +24,11 @@
   "baseUrlInvalid": "请输入有效的地址，例如 https://homeassistant.local:8123",
   "baseUrlPath": "仅输入基础地址，不含仪表盘路径。例如：https://homeassistant.local:8123",
   "baseUrlQuery": "仅输入基础地址，端口后不要添加其他内容。例如：https://homeassistant.local:8123",
-  "setupTokenHelp": "请在 Home Assistant 个人资料的“安全”选项卡中创建。建议使用管理员令牌以获得完整功能。"
+  "setupTokenHelp": "请在 Home Assistant 个人资料的“安全”选项卡中创建。建议使用管理员令牌以获得完整功能。",
+  "setupClientCertRequired": "需要客户端证书",
+  "setupClientCertRequiredHelp": "此 Home Assistant 服务器要求提供客户端证书 (mTLS)。请在下方导入证书后重试。",
+  "setupClientCertExpired": "客户端证书已过期",
+  "setupClientCertExpiredHelp": "导入的客户端证书已过期。请在下方导入续期后的证书并重试。",
+  "setupClientCertRejected": "客户端证书被拒绝",
+  "setupClientCertRejectedHelp": "服务器拒绝了此客户端证书。请导入由 Home Assistant 信任的证书颁发机构签发的证书。"
 }

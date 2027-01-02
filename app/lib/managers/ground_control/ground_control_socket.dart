@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -14,6 +15,7 @@ Future<WebSocketChannel> openGroundControlSocket(
   final socket = IOWebSocketChannel.connect(
     uri,
     pingInterval: groundControlPingInterval,
+    customClient: HttpClient(),
   );
   try {
     await socket.ready.timeout(timeout);

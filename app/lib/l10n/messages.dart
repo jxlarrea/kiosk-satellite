@@ -553,10 +553,17 @@ String settingsPageText(
   _ => english,
 };
 
-String haConnectionError(BuildContext context, String error) =>
-    error.startsWith('unreachable: ')
-    ? l10n(context).haUnreachable(error.substring('unreachable: '.length))
-    : haText(context, error);
+String haConnectionError(BuildContext context, String error) {
+  if (error.startsWith('unreachable: ')) {
+    return l10n(context).haUnreachable(error.substring('unreachable: '.length));
+  }
+  return switch (error) {
+    'client certificate required' => l10n(context).haClientCertRequiredError,
+    'client certificate expired' => l10n(context).haClientCertExpiredError,
+    'client certificate rejected' => l10n(context).haClientCertRejectedError,
+    _ => haText(context, error),
+  };
+}
 
 String localizeCameraOption(BuildContext context, String english) {
   final normalized = switch (english) {

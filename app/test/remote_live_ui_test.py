@@ -478,10 +478,12 @@ with sync_playwright() as playwright:
     entries = page.locator('#device-pages [data-subpage-entry]').evaluate_all(
         '(nodes) => nodes.map(node => node.dataset.subpageEntry)')
     after_remote = entries.index('Remote Administration') + 1
-    assert entries[after_remote:after_remote + 2] == ['Battery Saver Mode', 'TLS'], entries
-    page.locator('#device-pages [data-subpage-entry="TLS"]').click()
-    expect(page).to_have_url(base + '/#device/tls')
-    tls = page.locator('#tab-device .subpage[data-subpage="TLS"]')
+    assert entries[after_remote:after_remote + 2] == ['Battery Saver Mode', 'TLS and mTLS'], entries
+    page.locator('#device-pages [data-subpage-entry="TLS and mTLS"]').click()
+    expect(page).to_have_url(base + '/#device/tls-and-mtls')
+    tls = page.locator('#tab-device .subpage[data-subpage="TLS and mTLS"]')
+    expect(tls).to_contain_text('Server Certificate')
+    expect(tls).to_contain_text('Client Certificate (mTLS)')
     fingerprint = hashlib.sha256(ssl.PEM_cert_to_DER_cert(Path('test/fixtures/tls/cert.pem').read_text())).hexdigest()
     expect(tls.locator('.copy-box .copy-value')).to_have_text(fingerprint)
     assert '[object Object]' not in tls.inner_text()

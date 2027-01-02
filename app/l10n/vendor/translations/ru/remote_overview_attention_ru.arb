@@ -25,5 +25,10 @@
   "overviewSystemUpdate": "Доступно обновление системы",
   "overviewSystemImageUpdateHelp": "Версия {version} образа системы готова к установке. Для этого устройство дважды перезагрузится.",
   "overviewPluginUpdate": "Доступно обновление {name}",
-  "overviewPluginUpdateHelp": "Версия {version} готова к просмотру и установке."
+  "overviewPluginUpdateHelp": "Версия {version} готова к просмотру и установке.",
+  "overviewMtlsExpiring": "Срок действия клиентского сертификата mTLS скоро истекает",
+  "overviewMtlsExpiringHelp": "Истекает {date}. Импортируйте обновлённый сертификат до истечения срока.",
+  "overviewMtlsExpired": "Срок действия клиентского сертификата mTLS истёк",
+  "overviewMtlsExpiredHelp": "Истёк {date}. Импортируйте обновлённый сертификат для повторного подключения.",
+  "overviewOpenTls": "Открыть TLS и mTLS"
 }

@@ -28,5 +28,6 @@
   "fleetPlugins": "Bővítmények",
   "fleetPluginSecrets": "Bővítménytitkok",
   "fleetNoPluginsInstalledOnThisKiosk": "Nincs telepített bővítmény ezen a kioszkon",
-  "fleetKiosksOnThisProfileInstallTheseAndTakeTheir": "Az ezen a profilon lévő kioszkok telepítik ezeket, és erről a kioszkról veszik át a beállításaikat."
+  "fleetKiosksOnThisProfileInstallTheseAndTakeTheir": "Az ezen a profilon lévő kioszkok telepítik ezeket, és erről a kioszkról veszik át a beállításaikat.",
+  "fleetMtlsClientCertificate": "mTLS kliens tanúsítvány"
 }

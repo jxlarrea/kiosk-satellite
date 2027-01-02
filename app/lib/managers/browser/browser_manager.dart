@@ -33,6 +33,7 @@ import '../kiosk/kiosk_link.dart';
 import '../sendspin/music_assistant_api.dart';
 import '../settings/definitions.dart' as defs;
 import '../settings/settings_manager.dart';
+import '../../ui/webview_server_trust.dart';
 import 'package:kiosk_satellite/core/lifecycle.dart';
 
 /// One line of the page's JavaScript console.
@@ -856,7 +857,11 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
             // A custom page reloads its edited files too, not the copies
             // Home Assistant's service worker kept.
             if (isCustomPage(_currentUrl)) await _dropCustomPageCopies();
-            if (_currentUrl.isEmpty && pageStartUrl.isNotEmpty) {
+            if ((_currentUrl.isEmpty ||
+                    _currentUrl == 'about:blank' ||
+                    _currentUrl.startsWith('chrome-error://')) &&
+                pageStartUrl.isNotEmpty &&
+                pageStartUrl != 'about:blank') {
               await loadUrl(pageStartUrl);
             } else {
               await _controller?.reload();
@@ -1472,6 +1477,10 @@ class BrowserManager extends Manager with WidgetsBindingObserver {
         javaScriptEnabled: true,
         domStorageEnabled: true,
       ),
+      onReceivedServerTrustAuthRequest: (controller, challenge) async =>
+          webViewServerTrust('page storage', _settings, challenge),
+      onReceivedClientCertRequest: (controller, challenge) async =>
+          webViewClientCert('page storage', _settings, challenge),
       onLoadStop: (controller, _) {
         if (!loaded.isCompleted) loaded.complete(controller);
       },

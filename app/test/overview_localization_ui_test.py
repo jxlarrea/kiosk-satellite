@@ -211,6 +211,58 @@ try:
         expect(tile('ha')).to_contain_text(msg('overviewWatchingMany', count=7))
         expect(tile('service')).to_contain_text(msg('overviewRunningMany', count=2))
         assert len([c for c in commands if c[0] == 'evalJs']) == 1
+
+        # Verify mTLS Needs attention warnings: hidden >3 days, shown within 3 days, shown when expired, hidden when ha.mtls_enabled is false.
+        import datetime
+        now_utc = datetime.datetime.now(datetime.timezone.utc)
+        settings.append(dict(key='ha.mtls_enabled', value=True))
+        page.evaluate("async s=>(await import('/static/core.js')).cacheSettings(s)", copy.deepcopy(settings))
+
+        # >3 days out -> no mTLS attention item
+        status['haClientCertificate'] = dict(configured=True, enabled=True, expires=(now_utc + datetime.timedelta(days=5)).isoformat())
+        page.evaluate("async()=>await(await import('/static/overview.js')).refreshHealth()")
+        expect(root.locator('#attentionCard [data-key="mtls-expiring"]')).to_have_count(0)
+        expect(root.locator('#attentionCard [data-key="mtls-expired"]')).to_have_count(0)
+
+        # Within 3 days (24 hours) -> mtls-expiring warning localized and navigates to TLS and mTLS
+        status['haClientCertificate'] = dict(configured=True, enabled=True, expires=(now_utc + datetime.timedelta(hours=24)).isoformat())
+        page.evaluate("async()=>await(await import('/static/overview.js')).refreshHealth()")
+        expiring_row = root.locator('#attentionCard [data-key="mtls-expiring"]')
+        expect(expiring_row.locator('.name')).to_have_text(label('mTLS client certificate expiring soon'))
+        expect(expiring_row.get_by_role('button', name=label('Open TLS and mTLS'), exact=True)).to_have_count(1)
+        language('en')
+        expect(expiring_row.locator('.name')).to_have_text('mTLS client certificate expiring soon')
+        expect(expiring_row.locator('.desc')).to_contain_text('Import a renewed certificate before it expires.')
+        language('es')
+        expect(expiring_row.locator('.name')).to_have_text(label('mTLS client certificate expiring soon'))
+
+        # Already expired -> mtls-expired warning localized
+        status['haClientCertificate'] = dict(configured=True, enabled=True, expires=(now_utc - datetime.timedelta(hours=2)).isoformat())
+        page.evaluate("async()=>await(await import('/static/overview.js')).refreshHealth()")
+        expect(root.locator('#attentionCard [data-key="mtls-expiring"]')).to_have_count(0)
+        expired_row = root.locator('#attentionCard [data-key="mtls-expired"]')
+        expect(expired_row.locator('.name')).to_have_text(label('mTLS client certificate expired'))
+        language('en')
+        expect(expired_row.locator('.name')).to_have_text('mTLS client certificate expired')
+        expect(expired_row.locator('.desc')).to_contain_text('Import a renewed certificate to reconnect.')
+        language('es')
+
+        # Turning ha.mtls_enabled off hides the warning immediately without issuing extra commands.
+        for s in settings:
+            if s['key'] == 'ha.mtls_enabled':
+                s['value'] = False
+        before_mtls_off = len(commands)
+        page.evaluate("async s=>(await import('/static/core.js')).cacheSettings(s)", copy.deepcopy(settings))
+        expect(root.locator('#attentionCard [data-key="mtls-expired"]')).to_have_count(0)
+        assert len(commands) == before_mtls_off
+
+        # Re-enable so mobile viewport check also verifies the warning card layout on 390px screens!
+        for s in settings:
+            if s['key'] == 'ha.mtls_enabled':
+                s['value'] = True
+        page.evaluate("async s=>(await import('/static/core.js')).cacheSettings(s)", copy.deepcopy(settings))
+        expect(root.locator('#attentionCard [data-key="mtls-expired"]')).to_have_count(1)
+
         page.set_viewport_size(dict(width=390, height=1000))
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors, errors

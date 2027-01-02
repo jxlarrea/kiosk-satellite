@@ -192,7 +192,7 @@ List<Widget> _sectionedCards(
             _SubpageEntryTile(
               container: container,
               category: 'Device',
-              subpage: 'TLS',
+              subpage: 'TLS and mTLS',
             ),
           );
         }
@@ -3178,6 +3178,33 @@ class _CategoryContentState extends State<_CategoryContent> {
               onTap: _haValidating ? null : () => _validateHa(container),
             ),
           ),
+          if (!_haValidating &&
+              (_haError == 'client certificate required' ||
+                  _haError == 'client certificate expired' ||
+                  _haError == 'client certificate rejected'))
+            ListTile(
+              leading: const Icon(Icons.lock_outline),
+              title: Text(deviceText(context, 'TLS and mTLS')),
+              subtitle: Text(
+                deviceText(
+                  context,
+                  'Server and client certificates for encrypted connections',
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SubpageSettingsScreen(
+                      container: container,
+                      category: 'Device',
+                      subpage: 'TLS and mTLS',
+                    ),
+                  ),
+                );
+                if (mounted) await _validateHa(container);
+              },
+            ),
           // Hand-built (and mirrored in the remote UI's connection card):
           // the row's enabled state derives from the URL scheme. https
           // needs no proxy, so the switch sits disabled and off; a plain
@@ -4433,7 +4460,7 @@ class _CategoryContentState extends State<_CategoryContent> {
       ];
     }
 
-    if (widget.category == 'Device' && subpage == 'TLS') {
+    if (widget.category == 'Device' && subpage == 'TLS and mTLS') {
       return [TlsSettingsPanel(container: container)];
     }
 

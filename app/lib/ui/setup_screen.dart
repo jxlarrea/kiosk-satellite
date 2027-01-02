@@ -21,6 +21,7 @@ import '../managers/settings/definitions.dart' as defs;
 import '../managers/users/user_model.dart';
 import '../managers/wake_word/system_permissions.dart';
 import 'dashboard_view_picker.dart' show DashboardCatalog, DashboardPicker;
+import 'ha_client_cert_dialogs.dart';
 import 'import_options_dialog.dart';
 import 'kiosk_screen.dart';
 import 'kit.dart'
@@ -112,20 +113,30 @@ class _SetupScreenState extends State<SetupScreen> {
 
   /// Translates connection check verdicts into actionable messages.
   void _connectFail(String error) {
-    if (error.contains('invalid token')) {
+    final strings = l10n(context);
+    if (error == 'client certificate required') {
+      _forceShowClientCert = true;
+      _fail(strings.setupClientCertRequired, strings.setupClientCertRequiredHelp);
+    } else if (error == 'client certificate expired') {
+      _forceShowClientCert = true;
+      _fail(strings.setupClientCertExpired, strings.setupClientCertExpiredHelp);
+    } else if (error == 'client certificate rejected') {
+      _forceShowClientCert = true;
+      _fail(strings.setupClientCertRejected, strings.setupClientCertRejectedHelp);
+    } else if (error.contains('invalid token')) {
       _fail(
-        l10n(context).setupInvalidToken,
-        l10n(context).setupInvalidTokenHelp,
+        strings.setupInvalidToken,
+        strings.setupInvalidTokenHelp,
       );
     } else if (error.startsWith('unreachable')) {
-      _fail(l10n(context).setupUnreachable, l10n(context).setupUnreachableHelp);
+      _fail(strings.setupUnreachable, strings.setupUnreachableHelp);
     } else if (error.startsWith('HTTP')) {
       _fail(
-        l10n(context).setupUnexpectedResponse(error),
-        l10n(context).setupUnexpectedResponseHelp,
+        strings.setupUnexpectedResponse(error),
+        strings.setupUnexpectedResponseHelp,
       );
     } else {
-      _fail(l10n(context).setupCannotConnect, error);
+      _fail(strings.setupCannotConnect, error);
     }
   }
 
@@ -138,6 +149,7 @@ class _SetupScreenState extends State<SetupScreen> {
   // Step 2: Home Assistant connection.
   final _haUrl = TextEditingController();
   final _haToken = TextEditingController();
+  bool _forceShowClientCert = false;
 
   /// Camera permission, then the QR scanner to populate the token field.
   Future<void> _scanToken() async {
@@ -1082,6 +1094,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   controller: _haUrl,
                   keyboardType: TextInputType.url,
                   autocorrect: false,
+                  onChanged: (_) => setState(() {}),
                   decoration: const InputDecoration(
                     hintText: 'https://homeassistant.local:8123',
                   ),
@@ -1108,6 +1121,17 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
               ),
             ),
+            if (_forceShowClientCert ||
+                c.settings.clientTls.configured ||
+                _haUrl.text.trim().toLowerCase().startsWith('https://')) ...[
+              const Divider(height: 1, indent: 16, endIndent: 16),
+              HaClientCertTile(
+                container: c,
+                isSetup: true,
+                urlOverride: _haUrl.text,
+                onChanged: () => setState(() {}),
+              ),
+            ],
           ]),
         ]);
       case 2:

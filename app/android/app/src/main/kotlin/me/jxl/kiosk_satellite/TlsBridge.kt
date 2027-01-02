@@ -8,6 +8,8 @@ import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.AtomicFile
+import android.webkit.WebView
+import com.pichillilorenzo.flutter_inappwebview_android.Util
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -23,25 +25,60 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import org.json.JSONObject
 
-/** Keeps the exportable server key encrypted under a device Keystore key. */
+/** Keeps the exportable server and client keys encrypted under a device Keystore key. */
 class TlsBridge(context: Context, messenger: BinaryMessenger) {
+    private val appContext = context.applicationContext
     private val file = AtomicFile(File(context.noBackupFilesDir, "tls-identity"))
+    private val clientFile = AtomicFile(File(context.noBackupFilesDir, "ha-client-tls"))
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "ks-tls").apply { isDaemon = true } }
     private val main = Handler(Looper.getMainLooper())
 
     /** Why [load] moved an unreadable identity aside, reported with the next reply. */
     private var setAside: String? = null
+    private var clientSetAside: String? = null
+    private var lastSyncedClientHosts: String? = null
 
     init {
+        UserCaStore.init(appContext)
         MethodChannel(messenger, "kiosk_satellite/tls").setMethodCallHandler { call, result ->
             worker.execute {
                 if (call.method == "userAuthorities") {
                     val reply: Map<String, Any?> = try {
-                        mapOf("authorities" to userAuthorities())
+                        UserCaStore.statusPayload(appContext)
                     } catch (e: Exception) {
                         mapOf("authorities" to emptyList<Any>(), "error" to (e.message ?: e.javaClass.simpleName))
                     }
                     main.post { result.success(reply) }
+                    return@execute
+                }
+                if (call.method == "importCaCertificate" || call.method == "removeCaCertificate") {
+                    try {
+                        val payload = if (call.method == "importCaCertificate") {
+                            val certs = UserCaStore.parseCertificates(
+                                pemText = call.argument<String>("certificate"),
+                                base64Bytes = call.argument<String>("certificateBase64"),
+                                requireUnexpired = call.argument<Boolean>("allowExpired") != true,
+                            )
+                            UserCaStore.importCertificates(appContext, certs)
+                        } else {
+                            UserCaStore.removeCertificate(
+                                appContext,
+                                call.argument<String>("fingerprint").orEmpty(),
+                            )
+                        }
+                        main.post { result.success(payload) }
+                    } catch (e: Exception) {
+                        main.post { result.error("tls", e.message ?: e.javaClass.simpleName, null) }
+                    }
+                    return@execute
+                }
+                if (call.method == "loadClient" ||
+                    call.method == "importClient" ||
+                    call.method == "removeClient" ||
+                    call.method == "syncClientHosts" ||
+                    call.method == "probeClientAuth"
+                ) {
+                    handleClientCall(call, result)
                     return@execute
                 }
                 try {
@@ -140,6 +177,130 @@ class TlsBridge(context: Context, messenger: BinaryMessenger) {
         val stream = file.startWrite()
         try { stream.write(bytes); file.finishWrite(stream) }
         catch (e: Exception) { file.failWrite(stream); throw e }
+    }
+
+    private fun handleClientCall(
+        call: io.flutter.plugin.common.MethodCall,
+        result: MethodChannel.Result,
+    ) {
+        try {
+            when (call.method) {
+                "syncClientHosts" -> {
+                    val haHost = call.argument<String>("haHost").orEmpty()
+                    val extra = (call.argument<List<*>>("extraHosts") ?: emptyList<Any?>())
+                        .mapNotNull { it as? String }
+                    val ignoreSsl = call.argument<Boolean>("ignoreSslErrors") == true
+                    HlsPlaylistGuard.setClientHosts(haHost, extra, ignoreSsl)
+                    val hostKey = "${haHost.trim().lowercase()}|${extra.joinToString(",") { it.trim().lowercase() }}"
+                    if (lastSyncedClientHosts != null && lastSyncedClientHosts != hostKey) {
+                        main.post {
+                            runCatching { WebView.clearClientCertPreferences(null) }
+                        }
+                    }
+                    lastSyncedClientHosts = hostKey
+                    main.post { result.success(mapOf("ok" to true)) }
+                }
+                "loadClient" -> {
+                    val material = loadClient()
+                    publishClientMaterial(material, clearWebViewCache = false)
+                    val base = material?.toMap() ?: mapOf("configured" to false)
+                    val map = clientSetAside?.let { base + ("unreadable" to it) } ?: base
+                    clientSetAside = null
+                    main.post { result.success(map) }
+                }
+                "importClient" -> {
+                    val password = call.argument<String>("password")
+                    val allowExpired = call.argument<Boolean>("allowExpired") == true
+                    val pkcs12Base64 = call.argument<String>("pkcs12")?.takeIf { it.isNotBlank() }
+                    val material = if (pkcs12Base64 != null) {
+                        val raw = try {
+                            Base64.decode(pkcs12Base64, Base64.DEFAULT)
+                        } catch (_: IllegalArgumentException) {
+                            error("Invalid certificate file encoding.")
+                        }
+                        ClientTlsMaterial.parseFile(raw, password)
+                    } else {
+                        ClientTlsMaterial.parsePem(
+                            call.argument<String>("certificate").orEmpty(),
+                            call.argument<String>("privateKey").orEmpty(),
+                            password,
+                        )
+                    }
+                    material.validate(requireUnexpired = !allowExpired)
+                    saveClient(material, requireUnexpired = !allowExpired)
+                    publishClientMaterial(material, clearWebViewCache = true)
+                    main.post { result.success(material.toMap()) }
+                }
+                "removeClient" -> {
+                    clientFile.delete()
+                    publishClientMaterial(null, clearWebViewCache = true)
+                    main.post { result.success(mapOf("configured" to false)) }
+                }
+                "probeClientAuth" -> {
+                    val host = call.argument<String>("host")?.trim().orEmpty()
+                    val port = call.argument<Int>("port") ?: 443
+                    val presentCert = call.argument<Boolean>("presentCert") ?: true
+                    if (host.isEmpty() || port !in 1..65535) {
+                        main.post { result.success(mapOf("clientCertRequested" to false, "rejected" to false)) }
+                    } else {
+                        val material = if (presentCert) runCatching { loadClient() }.getOrNull() else null
+                        val outcome = ClientTlsMaterial.probeServerClientAuth(host, port, material)
+                        main.post { result.success(outcome) }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            main.post { result.error("tls", e.message ?: e.javaClass.simpleName, null) }
+        }
+    }
+
+    private fun publishClientMaterial(material: ClientTlsMaterial?, clearWebViewCache: Boolean) {
+        Util.setInMemoryClientCertificate(
+            material?.key,
+            material?.certificates?.toTypedArray(),
+        )
+        HlsPlaylistGuard.setClientMaterial(material)
+        if (clearWebViewCache) {
+            main.post {
+                runCatching { WebView.clearClientCertPreferences(null) }
+            }
+        }
+    }
+
+    private fun loadClient(): ClientTlsMaterial? {
+        if (!clientFile.baseFile.exists() && !File(clientFile.baseFile.path + ".bak").exists()) {
+            return null
+        }
+        val opened = TlsIdentityCipher.open(clientFile.readFully(), existingKey())
+        val json = when (opened) {
+            is TlsIdentityCipher.Opened.Json -> JSONObject(opened.text)
+            is TlsIdentityCipher.Opened.Unreadable -> {
+                val aside = File(clientFile.baseFile.path + ".unreadable")
+                aside.delete()
+                check(clientFile.baseFile.renameTo(aside)) {
+                    "Could not move the unreadable client TLS identity aside."
+                }
+                clientSetAside = opened.reason
+                return null
+            }
+        }
+        return ClientTlsMaterial.parsePem(
+            json.getString("certificate"),
+            json.getString("privateKey"),
+        ).also { it.validate(requireUnexpired = false) }
+    }
+
+    private fun saveClient(material: ClientTlsMaterial, requireUnexpired: Boolean) {
+        material.validate(requireUnexpired = requireUnexpired)
+        val bytes = TlsIdentityCipher.seal(JSONObject(material.toMap()).toString(), storageKey())
+        val stream = clientFile.startWrite()
+        try {
+            stream.write(bytes)
+            clientFile.finishWrite(stream)
+        } catch (e: Exception) {
+            clientFile.failWrite(stream)
+            throw e
+        }
     }
 }
 

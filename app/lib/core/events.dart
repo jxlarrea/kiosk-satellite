@@ -1934,6 +1934,16 @@ class TlsIdentityChanged extends AppEvent {
   const TlsIdentityChanged();
 }
 
+/// The Home Assistant mTLS client certificate was imported, replaced or removed.
+class HaClientIdentityChanged extends AppEvent {
+  const HaClientIdentityChanged();
+}
+
+/// A trusted CA certificate was imported or removed on this kiosk.
+class UserAuthoritiesChanged extends AppEvent {
+  const UserAuthoritiesChanged();
+}
+
 /// The active user or their resolved role changed on this kiosk.
 class ActiveUserChanged extends AppEvent {
   const ActiveUserChanged({

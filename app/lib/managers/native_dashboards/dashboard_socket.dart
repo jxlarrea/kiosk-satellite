@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/io.dart';
@@ -35,6 +36,7 @@ class DashboardHaSocket {
              // closes the connection within two pings: about 20 seconds.
              pingInterval: const Duration(seconds: 10),
              connectTimeout: const Duration(seconds: 10),
+             customClient: HttpClient(),
            ));
 
   final String Function() baseUrl;

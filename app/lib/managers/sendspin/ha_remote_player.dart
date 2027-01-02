@@ -223,6 +223,7 @@ class HaRemotePlayer implements RemotePlayer {
     try {
       final socket = await WebSocket.connect(
         '$wsBase/api/websocket',
+        customClient: HttpClient(),
       ).timeout(const Duration(seconds: 15));
       if (_stopped) {
         await socket.close();

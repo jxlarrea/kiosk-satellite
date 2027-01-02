@@ -24,5 +24,11 @@
   "baseUrlInvalid": "Introduce una URL válida, por ejemplo https://homeassistant.local:8123",
   "baseUrlPath": "Introduce solo la URL base, sin la ruta de un panel de control. Ejemplo: https://homeassistant.local:8123",
   "baseUrlQuery": "Introduce solo la URL base, sin nada después del puerto. Ejemplo: https://homeassistant.local:8123",
-  "setupTokenHelp": "Créalo en Home Assistant desde la pestaña Seguridad de tu perfil. Se recomienda un token de administrador para disponer de todas las funciones."
+  "setupTokenHelp": "Créalo en Home Assistant desde la pestaña Seguridad de tu perfil. Se recomienda un token de administrador para disponer de todas las funciones.",
+  "setupClientCertRequired": "Se requiere certificado de cliente",
+  "setupClientCertRequiredHelp": "Este servidor de Home Assistant requiere un certificado de cliente (mTLS). Importa tu certificado abajo y vuelve a intentarlo.",
+  "setupClientCertExpired": "Certificado de cliente caducado",
+  "setupClientCertExpiredHelp": "El certificado de cliente importado ha caducado. Importa abajo un certificado renovado y vuelve a intentarlo.",
+  "setupClientCertRejected": "Certificado de cliente rechazado",
+  "setupClientCertRejectedHelp": "El servidor rechazó este certificado de cliente. Importa un certificado firmado por la autoridad en la que confía Home Assistant."
 }

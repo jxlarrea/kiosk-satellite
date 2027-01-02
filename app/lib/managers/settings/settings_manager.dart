@@ -8,8 +8,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/command_registry.dart';
 import '../../core/events.dart';
+import '../../core/ha_client_identity.dart';
 import '../../core/headless.dart';
 import '../../core/tls_identity.dart';
+import '../../core/user_authorities.dart';
 import '../../core/manager.dart';
 import '../battery_saver/battery_saver_state.dart';
 import '../device_camera/camera_resolutions.dart';
@@ -48,7 +50,14 @@ class SettingsManager extends Manager {
   String get name => 'settings';
 
   late SharedPreferences _prefs;
+  bool _initialized = false;
+  bool get isInitialized => _initialized;
+
+  /// Whether [def] has an explicit value persisted in SharedPreferences.
+  bool hasStoredValue(SettingDef<Object> def) =>
+      _initialized && _prefs.containsKey(_prefix + def.key);
   late final tls = TlsIdentity(this);
+  late final clientTls = HaClientIdentity(this);
 
   /// Live renderer names, supplied by the plugin runtime without persisting HTML.
   Map<String, String> Function() pluginScreensavers = () => const {};
@@ -417,8 +426,15 @@ class SettingsManager extends Manager {
   @override
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
+    _initialized = true;
     firstRun = _storedNothing();
     await _migrate();
+    clientTls.registerCommands();
+    registerUserAuthorityCommands(
+      commands: commands,
+      bus: bus,
+      onAuthoritiesUpdated: clientTls.rebuildSecurityContext,
+    );
 
     commands
       ..register(
@@ -1863,5 +1879,10 @@ class SettingsManager extends Manager {
         ),
       );
     }
+  }
+
+  @override
+  Future<void> dispose() async {
+    clientTls.dispose();
   }
 }

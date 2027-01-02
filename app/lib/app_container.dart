@@ -1379,6 +1379,9 @@ class AppContainer {
 
   Future<void> init() async {
     await settings.init();
+    // Load any imported Home Assistant mTLS client certificate immediately
+    // after settings are initialized, before managers open HA sockets.
+    await settings.clientTls.load();
     // Dates and numbers follow the app's language, not Android's. First on
     // the bus, so a language change lands before any listener formats.
     applyAppDateLanguage(settings.get(uiLanguage));

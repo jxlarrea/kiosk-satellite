@@ -29,3 +29,31 @@ ServerTrustAuthResponse webViewServerTrust(
         : ServerTrustAuthResponseAction.CANCEL,
   );
 }
+
+/// The WebViews' answer to a TLS client-certificate request (mTLS): present
+/// the stored client certificate chain only when the host matches the
+/// configured Home Assistant host or an explicit entry in `ha.mtls_hosts`.
+/// Unrelated hosts receive IGNORE so optional-mTLS external pages continue
+/// loading without leaking the certificate or poisoning Chromium's cache.
+ClientCertResponse webViewClientCert(
+  String client,
+  SettingsManager settings,
+  ClientCertChallenge challenge,
+) {
+  final host = challenge.protectionSpace.host;
+  final present = settings.clientTls.allowsHost(host);
+  CertificateLog.clientCertificate(
+    client: client,
+    host: host,
+    presented: present,
+    subject: settings.clientTls.subject,
+  );
+  if (present) {
+    return ClientCertResponse(
+      action: ClientCertResponseAction.PROCEED,
+      certificatePath: '',
+      keyStoreType: 'KS_MEMORY',
+    );
+  }
+  return ClientCertResponse(action: ClientCertResponseAction.IGNORE);
+}

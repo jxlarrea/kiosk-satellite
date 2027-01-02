@@ -28,5 +28,6 @@
   "fleetPlugins": "插件",
   "fleetPluginSecrets": "插件密钥",
   "fleetNoPluginsInstalledOnThisKiosk": "此 Kiosk 设备未安装插件",
-  "fleetKiosksOnThisProfileInstallTheseAndTakeTheir": "使用此方案的 Kiosk 设备会安装这些插件，并沿用此设备上的插件设置。"
+  "fleetKiosksOnThisProfileInstallTheseAndTakeTheir": "使用此方案的 Kiosk 设备会安装这些插件，并沿用此设备上的插件设置。",
+  "fleetMtlsClientCertificate": "mTLS 客户端证书"
 }

@@ -28,5 +28,6 @@
   "fleetPlugins": "Плагины",
   "fleetPluginSecrets": "Секреты плагинов",
   "fleetNoPluginsInstalledOnThisKiosk": "На этом киоске нет плагинов",
-  "fleetKiosksOnThisProfileInstallTheseAndTakeTheir": "Киоски с этим профилем устанавливают их и берут их настройки с этого киоска."
+  "fleetKiosksOnThisProfileInstallTheseAndTakeTheir": "Киоски с этим профилем устанавливают их и берут их настройки с этого киоска.",
+  "fleetMtlsClientCertificate": "Клиентский сертификат mTLS"
 }

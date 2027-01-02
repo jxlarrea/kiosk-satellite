@@ -110,11 +110,43 @@ public class Util {
     return callback.result;
   }
 
+  public interface ServerCertTrustVerifier {
+    boolean isTrusted(@NonNull android.webkit.WebView view, @NonNull android.net.http.SslError sslError);
+  }
+
   @Nullable
-  public static PrivateKeyAndCertificates loadPrivateKeyAndCertificate(@NonNull InAppWebViewFlutterPlugin plugin,
+  public static volatile ServerCertTrustVerifier serverCertTrustVerifier;
+
+  private static final java.util.WeakHashMap<android.webkit.WebView, Boolean> trackedWebViews =
+      new java.util.WeakHashMap<>();
+
+  public static synchronized void trackWebView(@Nullable android.webkit.WebView view) {
+    if (view != null) {
+      trackedWebViews.put(view, Boolean.TRUE);
+    }
+  }
+
+  public static synchronized void clearTrackedWebViewSslPreferences() {
+    for (android.webkit.WebView view : trackedWebViews.keySet()) {
+      if (view != null) {
+        try {
+          view.clearSslPreferences();
+        } catch (Throwable ignored) {}
+      }
+    }
+  }
+
+  @Nullable
+  public static PrivateKeyAndCertificates loadPrivateKeyAndCertificate(@Nullable InAppWebViewFlutterPlugin plugin,
                                                                        @NonNull String certificatePath, 
                                                                        @Nullable String certificatePassword,
                                                                        @NonNull String keyStoreType) {
+    if ("KS_MEMORY".equals(keyStoreType)) {
+      return inMemoryClientCertificate;
+    }
+    if (plugin == null) {
+      return null;
+    }
     PrivateKeyAndCertificates privateKeyAndCertificates = null;
     InputStream certificateFileStream = null;
 
@@ -130,15 +162,36 @@ public class Util {
       keyStore.load(certificateFileStream, (certificatePassword != null ? certificatePassword : "").toCharArray());
 
       Enumeration<String> aliases = keyStore.aliases();
-      String alias = aliases.nextElement();
+      String alias = null;
+      while (aliases.hasMoreElements()) {
+        String candidate = aliases.nextElement();
+        if (keyStore.isKeyEntry(candidate)) {
+          alias = candidate;
+          break;
+        }
+      }
+      if (alias == null) {
+        aliases = keyStore.aliases();
+        if (aliases.hasMoreElements()) alias = aliases.nextElement();
+      }
 
-      Key key = keyStore.getKey(alias, (certificatePassword != null ? certificatePassword : "").toCharArray());
-      if (key instanceof PrivateKey) {
-        PrivateKey privateKey = (PrivateKey)key;
-        Certificate cert = keyStore.getCertificate(alias);
-        X509Certificate[] certificates = new X509Certificate[1];
-        certificates[0] = (X509Certificate)cert;
-        privateKeyAndCertificates = new PrivateKeyAndCertificates(privateKey, certificates);
+      if (alias != null) {
+        Key key = keyStore.getKey(alias, (certificatePassword != null ? certificatePassword : "").toCharArray());
+        if (key instanceof PrivateKey) {
+          PrivateKey privateKey = (PrivateKey)key;
+          Certificate[] chain = keyStore.getCertificateChain(alias);
+          X509Certificate[] certificates;
+          if (chain != null && chain.length > 0) {
+            certificates = new X509Certificate[chain.length];
+            for (int i = 0; i < chain.length; i++) {
+              certificates[i] = (X509Certificate) chain[i];
+            }
+          } else {
+            Certificate cert = keyStore.getCertificate(alias);
+            certificates = new X509Certificate[]{(X509Certificate) cert};
+          }
+          privateKeyAndCertificates = new PrivateKeyAndCertificates(privateKey, certificates);
+        }
       }
       certificateFileStream.close();
     } catch (Exception e) {
@@ -164,6 +217,18 @@ public class Util {
     public PrivateKeyAndCertificates(PrivateKey privateKey, X509Certificate[] certificates) {
       this.privateKey = privateKey;
       this.certificates = certificates;
+    }
+  }
+
+  @Nullable
+  private static volatile PrivateKeyAndCertificates inMemoryClientCertificate;
+
+  public static void setInMemoryClientCertificate(@Nullable PrivateKey privateKey,
+                                                  @Nullable X509Certificate[] certificates) {
+    if (privateKey != null && certificates != null && certificates.length > 0) {
+      inMemoryClientCertificate = new PrivateKeyAndCertificates(privateKey, certificates);
+    } else {
+      inMemoryClientCertificate = null;
     }
   }
 

@@ -21,6 +21,8 @@ def serve(route):
     elif path == '/api/commands/importTlsCertificate':
         route.fulfill(json={'ok': False, 'error':
             'PlatformException(tls, Certificate and private key do not match., null, null)'})
+    elif path == '/api/commands/haClientCertificate':
+        route.fulfill(json={'ok': True, 'data': {'configured': False}})
     elif path.startswith('/api/commands/'):
         route.fulfill(json={'ok': True, 'data': info})
     else:
@@ -55,11 +57,13 @@ with sync_playwright() as playwright:
             }''', {'locale': locale, 'theme': theme})
             panel = page.locator('#tls-test')
             expect(panel).to_contain_text(catalog['tlsCertificateType'])
-            expect(panel).to_contain_text(catalog['tlsCertificateManagement'])
+            expect(panel).to_contain_text(catalog['tlsServerCertificateHeading'])
+            expect(panel).to_contain_text(catalog['tlsClientCertificateHeading'])
+            expect(panel).to_contain_text(catalog['tlsEnableMtls'])
             expected_date = page.evaluate('''locale => new Date('2027-09-23T12:00:00Z')
                 .toLocaleDateString(locale, {year: 'numeric', month: 'short', day: 'numeric'})''', locale)
             expect(panel).to_contain_text(expected_date)
-            panel.get_by_role('button', name=catalog['commonImport'], exact=True).click()
+            panel.get_by_role('button', name=catalog['commonImport'], exact=True).first.click()
             expect(page.locator('.modal-title')).to_have_text(catalog['tlsImportCertificate'])
             fields = page.locator('.tls-import textarea')
             fields.nth(0).fill('invalid certificate fixture')

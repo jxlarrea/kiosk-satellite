@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:web_socket_channel/io.dart';
@@ -182,6 +183,7 @@ Future<RealtimeSocket> connectRealtimeSocket(
     headers: headers,
     pingInterval: const Duration(seconds: 20),
     connectTimeout: const Duration(seconds: 10),
+    customClient: HttpClient(),
   );
   await channel.ready;
   return _ChannelSocket(channel);

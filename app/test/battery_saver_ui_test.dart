@@ -74,13 +74,13 @@ void main() {
   }
 
   testWidgets(
-    'Battery Saver Mode sits after Remote Administration and before TLS on Settings > Device',
+    'Battery Saver Mode sits after Remote Administration and before TLS and mTLS on Settings > Device',
     (tester) async {
       await openDeviceSettings(tester);
 
       final remoteTile = find.widgetWithText(ListTile, 'Remote Administration');
       final saverTile = find.widgetWithText(ListTile, 'Battery Saver Mode');
-      final tlsTile = find.widgetWithText(ListTile, 'TLS');
+      final tlsTile = find.widgetWithText(ListTile, 'TLS and mTLS');
 
       expect(remoteTile, findsOneWidget);
       expect(saverTile, findsOneWidget);

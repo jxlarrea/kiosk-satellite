@@ -675,6 +675,9 @@ class FleetSyncManager extends Manager {
 
   // ── Init ───────────────────────────────────────────────────────────
 
+  static const _fleetHaClientCertTransportKey = '__fleet.ha_client_cert';
+  bool _applyingClientCert = false;
+
   @override
   Future<void> init() async {
     _subs.add(
@@ -687,6 +690,7 @@ class FleetSyncManager extends Manager {
     _register();
 
     _subs.add(bus.on<SettingChanged>().listen(_onSettingChanged));
+    _subs.add(bus.on<HaClientIdentityChanged>().listen(_onClientCertChanged));
     _subs.add(
       bus.on<GroundControlServiceChanged>().listen(_onGroundControlService),
     );
@@ -1057,6 +1061,23 @@ class FleetSyncManager extends Manager {
         syncedKeys.contains(e.key) &&
         _settings.get(defs.fleetAppliedRevision).isNotEmpty) {
       unawaited(_settings.set(defs.fleetAppliedRevision, ''));
+      if (gcSyncConnected) {
+        _scheduleFollowerGcSync(delay: const Duration(seconds: 1));
+      }
+    }
+  }
+
+  void _onClientCertChanged(HaClientIdentityChanged _) {
+    if (leading) {
+      _bump?.cancel();
+      _bump = Timer(const Duration(seconds: 2), _scheduleTick);
+    }
+    if (following &&
+        !_applyingClientCert &&
+        syncedKeys.contains(defs.fleetHaClientCert) &&
+        _settings.get(defs.fleetAppliedRevision).isNotEmpty) {
+      unawaited(_settings.set(defs.fleetAppliedRevision, ''));
+      _publish();
       if (gcSyncConnected) {
         _scheduleFollowerGcSync(delay: const Duration(seconds: 1));
       }
@@ -1991,6 +2012,9 @@ class FleetSyncManager extends Manager {
         continue;
       }
       out[def.key] = _fleetValue(def.key, _settings.get(def));
+    }
+    if (profile.credentials.contains(defs.fleetHaClientCert)) {
+      out[_fleetHaClientCertTransportKey] = _settings.clientTls.exportForFleet();
     }
     return out;
   }
@@ -3526,6 +3550,20 @@ class FleetSyncManager extends Manager {
     if (sentPlugins is List && plugins != null) {
       await _applyPlugins(sentPlugins);
     }
+    final sentClientCert = raw.containsKey(_fleetHaClientCertTransportKey);
+    var clientCertApplied = false;
+    if (sentClientCert) {
+      _applyingClientCert = true;
+      try {
+        clientCertApplied = await _settings.clientTls.applyFromFleet(
+          raw[_fleetHaClientCertTransportKey],
+        );
+      } catch (e) {
+        log.warn(name, 'could not apply fleet client certificate: $e');
+      } finally {
+        _applyingClientCert = false;
+      }
+    }
     // Settings this kiosk pins, such as the screensaver on one without a
     // screen, stay out of both the import and the synced keys.
     final wanted = acceptable(raw.cast<String, Object?>())
@@ -3546,14 +3584,19 @@ class FleetSyncManager extends Manager {
       if (_sameValue(_settings.get(def), value)) continue;
       changes[e.key] = value;
     }
-    final applied = changes.isEmpty
+    var applied = changes.isEmpty
         ? 0
         : await _settings.import(changes, source: 'fleet');
+    if (clientCertApplied) applied++;
     // A push this kiosk could not take whole leaves it without a revision,
     // so the leader pushes again.
     final whole = await _applyDashboards(p);
     final revision = whole ? '${p['revision'] ?? ''}' : '';
-    await _settings.set(defs.fleetSyncedKeys, jsonEncode(wanted.keys.toList()));
+    final syncedKeyList = [
+      ...wanted.keys,
+      if (sentClientCert) defs.fleetHaClientCert,
+    ];
+    await _settings.set(defs.fleetSyncedKeys, jsonEncode(syncedKeyList));
     await _settings.set(defs.fleetAppliedRevision, revision);
     await _settings.set(
       defs.fleetLastSyncAt,
@@ -3561,7 +3604,7 @@ class FleetSyncManager extends Manager {
     );
     log.info(
       name,
-      'synced ${wanted.length} settings from ${leader?['name']} '
+      'synced ${syncedKeyList.length} settings from ${leader?['name']} '
       '($applied changed)',
     );
     _publish();
@@ -3569,8 +3612,8 @@ class FleetSyncManager extends Manager {
       null,
       {
         'applied': applied,
-        'received': wanted.length,
-        'skipped': raw.length - wanted.length,
+        'received': syncedKeyList.length,
+        'skipped': raw.length - syncedKeyList.length,
         'appliedRevision': revision,
         'pluginErrors': pluginErrors,
       },
@@ -3857,6 +3900,10 @@ class FleetSyncManager extends Manager {
     final credentials = <String>{};
     var dashboard = false;
     for (final key in synced) {
+      if (key == defs.fleetHaClientCert) {
+        credentials.add(key);
+        continue;
+      }
       final def = _settings.defByKey(key);
       if (def == null) continue;
       if (defs.fleetCredentialKeys.contains(key)) credentials.add(key);
@@ -4216,6 +4263,7 @@ class FleetSyncManager extends Manager {
           def.linksTo == null &&
           !_pluginScreensaverSetting(def.key, _settings.get(def)))
         def.key: _fleetValue(def.key, _settings.get(def)),
+    _fleetHaClientCertTransportKey: _settings.clientTls.exportForFleet(),
   };
 
   List<Map<String, Object?>> _rosterDevices() {

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/io.dart';
@@ -37,6 +38,7 @@ class HaCameraSignaling {
              // minute, not by the next camera's offer timing out.
              pingInterval: const Duration(seconds: 20),
              connectTimeout: const Duration(seconds: 10),
+             customClient: HttpClient(),
            ));
 
   final String Function() baseUrl;

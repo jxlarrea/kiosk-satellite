@@ -25,5 +25,10 @@
   "overviewSystemUpdate": "有可用的系统更新",
   "overviewSystemImageUpdateHelp": "系统镜像 {version} 版已可安装。安装时设备会重启两次。",
   "overviewPluginUpdate": "{name} 有可用更新",
-  "overviewPluginUpdateHelp": "{version} 版已可查看并安装。"
+  "overviewPluginUpdateHelp": "{version} 版已可查看并安装。",
+  "overviewMtlsExpiring": "mTLS 客户端证书即将过期",
+  "overviewMtlsExpiringHelp": "将于 {date} 过期。请在过期前导入续期后的证书。",
+  "overviewMtlsExpired": "mTLS 客户端证书已过期",
+  "overviewMtlsExpiredHelp": "已于 {date} 过期。请导入续期后的证书以重新连接。",
+  "overviewOpenTls": "打开 TLS 与 mTLS"
 }

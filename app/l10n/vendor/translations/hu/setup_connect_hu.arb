@@ -24,5 +24,11 @@
   "setupUnexpectedResponse": "Váratlan válasz ({error})",
   "baseUrlInvalid": "Adj meg egy érvényes URL-t, például https://homeassistant.local:8123",
   "baseUrlPath": "Csak az alap URL-t add meg, vezérlőpult-útvonal nélkül. Példa: https://homeassistant.local:8123",
-  "baseUrlQuery": "Csak az alap URL-t add meg, a port után semmivel. Példa: https://homeassistant.local:8123"
+  "baseUrlQuery": "Csak az alap URL-t add meg, a port után semmivel. Példa: https://homeassistant.local:8123",
+  "setupClientCertRequired": "Ügyféltanúsítvány szükséges",
+  "setupClientCertRequiredHelp": "Ez a Home Assistant szerver ügyféltanúsítványt (mTLS) igényel. Importáld alább a tanúsítványt, majd próbáld újra.",
+  "setupClientCertExpired": "Az ügyféltanúsítvány lejárt",
+  "setupClientCertExpiredHelp": "Az importált ügyféltanúsítvány lejárt. Importálj alább egy megújított tanúsítványt, majd próbáld újra.",
+  "setupClientCertRejected": "Az ügyféltanúsítvány elutasítva",
+  "setupClientCertRejectedHelp": "A szerver elutasította ezt az ügyféltanúsítványt. Importálj olyan tanúsítványt, amelyet a Home Assistant által megbízhatónak tartott hitelesítésszolgáltató írt alá."
 }

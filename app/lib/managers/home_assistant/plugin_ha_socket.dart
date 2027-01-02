@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:web_socket_channel/io.dart';
@@ -34,6 +35,7 @@ class HaPluginSocket {
              uri,
              pingInterval: const Duration(seconds: 20),
              connectTimeout: const Duration(seconds: 10),
+             customClient: HttpClient(),
            ));
 
   /// Home Assistant's origin and the kiosk's long-lived token, read on

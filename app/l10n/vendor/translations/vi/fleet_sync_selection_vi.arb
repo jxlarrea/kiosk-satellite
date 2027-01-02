@@ -28,5 +28,6 @@
   "fleetPlugins": "Plugin",
   "fleetPluginSecrets": "Khóa bí mật của plugin",
   "fleetNoPluginsInstalledOnThisKiosk": "Chưa cài đặt plugin nào trên kiosk này",
-  "fleetKiosksOnThisProfileInstallTheseAndTakeTheir": "Các kiosk thuộc hồ sơ này sẽ cài đặt các mục này và lấy cài đặt từ kiosk này."
+  "fleetKiosksOnThisProfileInstallTheseAndTakeTheir": "Các kiosk thuộc hồ sơ này sẽ cài đặt các mục này và lấy cài đặt từ kiosk này.",
+  "fleetMtlsClientCertificate": "Chứng chỉ máy khách mTLS"
 }

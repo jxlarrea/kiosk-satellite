@@ -901,8 +901,10 @@ void main() {
       }
       // The credentials and the dashboard are choices, not per device.
       for (final key in defs.fleetCredentialKeys) {
-        // Plugin secrets are the plugins' own, not a setting.
-        if (key == defs.fleetPluginSecrets) continue;
+        // Plugin secrets and the HA client certificate live outside settings.
+        if (key == defs.fleetPluginSecrets || key == defs.fleetHaClientCert) {
+          continue;
+        }
         expect(settings.defByKey(key)!.perDevice, isFalse, reason: key);
       }
       expect(settings.defByKey('browser.start_url')!.perDevice, isFalse);
@@ -974,7 +976,7 @@ void main() {
             'categories': [],
             'credentials': ['ha.token', 'bogus'],
           })!.describe(),
-          'Categories: 0 of 25. Credentials: 1 of 12. Excluded: 56.',
+          'Categories: 0 of 25. Credentials: 1 of 13. Excluded: 56.',
         );
         expect(
           withCreds['browser.start_url'],

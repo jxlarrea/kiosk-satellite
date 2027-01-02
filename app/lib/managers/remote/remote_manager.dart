@@ -1604,6 +1604,9 @@ class RemoteManager extends Manager {
             key == 'audio.mic_channel')
           'audio',
       },
+      TlsIdentityChanged() => const <String>{},
+      HaClientIdentityChanged() => {'ha', 'settings'},
+      UserAuthoritiesChanged() => {'ha', 'settings'},
       RemoteStatusChanged(:final topic) => {topic},
       ShizukuStateChanged() => {'shizuku', 'service', 'plugins'},
       LocationChanged() => {'location'},

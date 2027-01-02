@@ -207,14 +207,41 @@ class HomeAssistantManager extends Manager {
       }
     });
     bus.on<SettingChanged>().listen((e) {
-      if (e.key == defs.haUrl.key || e.key == defs.haToken.key) {
+      final isMtlsKey =
+          e.key == defs.haMtlsEnabled.key ||
+          e.key == defs.haMtlsUseForHa.key ||
+          e.key == defs.haMtlsHosts.key;
+      if (e.key == defs.haUrl.key ||
+          e.key == defs.haToken.key ||
+          isMtlsKey) {
         _pluginEntities.restart();
-        unawaited(_hub.reset());
-        connectionOk.value = false;
-        // Another server may speak another language.
-        _language = null;
-        _stateTranslations.clear();
-        _stateLabels.clear();
+        unawaited(_hub.reset(force: isMtlsKey));
+        if (isMtlsKey) {
+          bus.publish(const WebViewRebuildRequested());
+          if (configured) {
+            unawaited(validateConnection());
+          }
+        } else {
+          connectionOk.value = false;
+          // Another server may speak another language.
+          _language = null;
+          _stateTranslations.clear();
+          _stateLabels.clear();
+        }
+      }
+    });
+    bus.on<HaClientIdentityChanged>().listen((_) {
+      _pluginEntities.restart();
+      unawaited(_hub.reset(force: true));
+      bus.publish(const WebViewRebuildRequested());
+      if (configured) {
+        unawaited(validateConnection());
+      }
+    });
+    bus.on<UserAuthoritiesChanged>().listen((_) {
+      bus.publish(const WebViewRebuildRequested());
+      if (configured) {
+        unawaited(validateConnection());
       }
     });
     commands
@@ -1753,11 +1780,65 @@ class HomeAssistantManager extends Manager {
           )
           .timeout(const Duration(seconds: 10));
       if (response.statusCode == 401) return 'invalid token';
+      if (response.statusCode == 496 ||
+          (response.statusCode == 400 &&
+              response.body.contains('No required SSL certificate was sent'))) {
+        return 'client certificate required';
+      }
+      if (response.statusCode == 495 ||
+          (response.statusCode == 400 &&
+              response.body.contains('The SSL certificate error'))) {
+        return _settings.clientTls.isExpired
+            ? 'client certificate expired'
+            : 'client certificate rejected';
+      }
       if (response.statusCode != 200) return 'HTTP ${response.statusCode}';
       return null;
     } catch (e) {
+      final classified = _classifyClientCertificateError(e);
+      if (classified != null) return classified;
+      final uri = Uri.tryParse(baseUrl);
+      if (uri != null && uri.scheme == 'https') {
+        final probed = await _settings.clientTls.probeServerClientAuth(uri);
+        if (probed != null) return probed;
+      }
       return 'unreachable: $e';
     }
+  }
+
+  String? _classifyClientCertificateError(Object error) {
+    final upper = '$error'.toUpperCase();
+    final haHost = Uri.tryParse(baseUrl)?.host ?? '';
+    final hasCert =
+        _settings.clientTls.configured &&
+        _settings.clientTls.allowsHost(haHost);
+    final expired = _settings.clientTls.isExpired;
+    if (upper.contains('CERTIFICATE_REQUIRED')) {
+      if (!hasCert) return 'client certificate required';
+      return expired
+          ? 'client certificate expired'
+          : 'client certificate rejected';
+    }
+    if (upper.contains('ALERT_CERTIFICATE_EXPIRED')) {
+      return 'client certificate expired';
+    }
+    if (upper.contains('ALERT_BAD_CERTIFICATE') ||
+        upper.contains('ALERT_UNKNOWN_CA') ||
+        upper.contains('ALERT_CERTIFICATE_REVOKED') ||
+        upper.contains('ALERT_CERTIFICATE_UNKNOWN')) {
+      if (!hasCert) return 'client certificate required';
+      return expired
+          ? 'client certificate expired'
+          : 'client certificate rejected';
+    }
+    if (hasCert &&
+        upper.contains('HANDSHAKE') &&
+        (expired || upper.contains('ALERT_HANDSHAKE_FAILURE'))) {
+      return expired
+          ? 'client certificate expired'
+          : 'client certificate rejected';
+    }
+    return null;
   }
 
   /// A live subscription to a handful of entities, for the At a Glance row.

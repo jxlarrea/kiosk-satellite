@@ -25,7 +25,7 @@ void main() {
     for (final def in [remoteTls, cameraRtspTls, intercomTls]) {
       expect(def.perDevice, true);
     }
-    expect(allSettings.where((d) => d.subpage == 'TLS'), isEmpty);
+    expect(allSettings.where((d) => d.subpage == 'TLS and mTLS'), isEmpty);
   });
 
   for (final initial in [false, true]) {
@@ -168,7 +168,7 @@ void main() {
               home: SubpageSettingsScreen(
                 container: container,
                 category: 'Device',
-                subpage: 'TLS',
+                subpage: 'TLS and mTLS',
               ),
             ),
           );
@@ -179,7 +179,8 @@ void main() {
           expect(find.text('Use HTTPS'), findsNothing);
           expect(find.text('Encrypt stream'), findsNothing);
           expect(find.text('Certificate'), findsNothing);
-          expect(find.text(strings.tlsCertificateManagement), findsOneWidget);
+          expect(find.text(strings.tlsCertificateManagement), findsNothing);
+          expect(find.text(strings.tlsServerCertificateHeading), findsOneWidget);
           expect(
             find.text('HTTPS and encrypted RTSP share this certificate.'),
             findsNothing,

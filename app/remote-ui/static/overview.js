@@ -1,7 +1,7 @@
 import { isHeadless } from './headless.js';
 import { overviewLabel, overviewMessageBox as messageBox, overviewModalShell as modalShell } from './overview_labels.js';
 import { fleetStatusText } from './fleet-messages.js';
-import { overviewText, overviewStatus, cameraError, deviceText, deviceOperationError, fleetText, intercomText, mediaText, mediaError, navigationText, t, voiceText } from './localization.js';
+import { overviewText, overviewStatus, cameraError, deviceText, deviceOperationError, fleetText, intercomText, mediaText, mediaError, messageLanguage, navigationText, t, voiceText } from './localization.js';
 import { watchUpdates } from './live.js';
 import { $, api, cmd, state } from './core.js';
 import { attachSystemUpdateInstall, attachUpdateInstall, refreshUpdateBadge, systemUpdateBusy } from './device.js';
@@ -370,6 +370,42 @@ function openButton(btn, label, tab) {
   overviewLabel(btn, label);
   btn.onclick = () => showTab(tab);
 }
+const MTLS_EXPIRING_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+function mtlsEnabled() {
+  const s = settingVal('ha.mtls_enabled');
+  return typeof s === 'boolean' ? s : health.mtls?.enabled === true;
+}
+function mtlsExpiryState(mtls) {
+  if (!mtls || !mtls.configured) return null;
+  const expiresMs = Date.parse(mtls.expires || '');
+  if (Number.isFinite(expiresMs)) {
+    const remainingMs = expiresMs - Date.now();
+    if (remainingMs <= 0) return 'expired';
+    if (remainingMs <= MTLS_EXPIRING_WINDOW_MS) return 'expiring';
+    return null;
+  }
+  if (mtls.expired) return 'expired';
+  if (mtls.expiringSoon) return 'expiring';
+  return null;
+}
+function formatMtlsExpiry(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString(messageLanguage(), {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+function openMtlsButton(btn) {
+  overviewLabel(btn, 'Open TLS and mTLS');
+  btn.onclick = () => {
+    showTab('device/TLS and mTLS');
+    requestAnimationFrame(() => document.querySelector('#tab-device [data-anchor="x:mtls_client_cert"]')?.scrollIntoView({ block: 'start' }));
+  };
+}
 
 /* ---- Health ----
    One cache slot per status source. Each source has its own topic and
@@ -377,13 +413,17 @@ function openButton(btn, label, tab) {
    results) that one source, and the tiles and the attention list are
    painted whole from the cache. A settings change repaints from the
    cache without a single command. */
-const health = { ha: null, wake: null, voice: null, companion: null, esp: null, media: null, svc: null,
+const health = { ha: null, mtls: null, wake: null, voice: null, companion: null, esp: null, media: null, svc: null,
   upd: null, sys: null, perms: null, guard: null, buttons: null, fleet: null, tiles: null, plugins: null };
 const SOURCES = {
   ha: { topics: ['ha'], read: async () => {
     // A native start dashboard says how it connects, in place of the
     // dashboard WebView's update filter it does not have.
-    [health.ha, health.native] = await Promise.all([ask('haStatus'), ask('nativeDashboardStatus')]);
+    [health.ha, health.native, health.mtls] = await Promise.all([
+      ask('haStatus'),
+      ask('nativeDashboardStatus'),
+      ask('haClientCertificate'),
+    ]);
   } },
   // Wake word pushes arrive as their own message (ks-wakeword below).
   wake: { topics: [], read: async () => { health.wake = await ask('getWakeWordState'); } },
@@ -455,6 +495,11 @@ document.addEventListener('ks-settings', (e) => {
   paintHealth({ filter: (e.detail || []).includes('browser.ws_filter') });
   paintSnapshotTile();
   paintBatterySaverTile();
+});
+document.addEventListener('ks-client-cert', (e) => {
+  if (e.detail && typeof e.detail === 'object') health.mtls = e.detail;
+  SOURCES.ha.readAt = 0;
+  if (onOverview()) paintHealth({ filter: false });
 });
 
 let haStatusRevision = 0;
@@ -667,6 +712,31 @@ function paintHealth({ filter = true } = {}) {
       },
     });
   }
+  let mtlsStateNow = null;
+  if (mtlsEnabled()) {
+    mtlsStateNow = mtlsExpiryState(health.mtls);
+    const expDate = formatMtlsExpiry(health.mtls?.expires);
+    if (mtlsStateNow === 'expired') {
+      items.push({
+        key: 'mtls-expired',
+        name: overviewText('mTLS client certificate expired'),
+        desc: expDate
+          ? t('overviewMtlsExpiredHelp', { date: expDate })
+          : deviceText('Client certificate expired. Import a renewed certificate to reconnect.'),
+        action: openMtlsButton,
+      });
+    } else if (mtlsStateNow === 'expiring') {
+      items.push({
+        key: 'mtls-expiring',
+        name: overviewText('mTLS client certificate expiring soon'),
+        desc: expDate
+          ? t('overviewMtlsExpiringHelp', { date: expDate })
+          : deviceText('Client certificate expires soon. Import a renewed certificate before it expires.'),
+        action: openMtlsButton,
+      });
+    }
+  }
+  lastMtlsExpiryState = mtlsStateNow;
   if (ha && !ha.configured) {
     items.push({
       key: 'ha-setup',
@@ -1171,10 +1241,12 @@ $('#tileCheckUpdate').addEventListener('click', async () => {
 });
 
 /* ---- Lifecycle ---- */
+let lastMtlsExpiryState = null;
 setInterval(() => {
   if (!onOverview()) return;
   if (live) loadScreenshot();
-
+  const nextMtlsState = mtlsEnabled() ? mtlsExpiryState(health.mtls) : null;
+  if (nextMtlsState !== lastMtlsExpiryState) paintHealth({ filter: false });
 }, TICK_MS);
 setInterval(() => { if (onOverview() && !live) paintTaken(); }, 1000);
 

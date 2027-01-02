@@ -448,6 +448,12 @@ public class InAppWebViewClient extends WebViewClient {
 
   @Override
   public void onReceivedSslError(final WebView view, final SslErrorHandler handler, final SslError sslError) {
+    Util.trackWebView(view);
+    Util.ServerCertTrustVerifier trustVerifier = Util.serverCertTrustVerifier;
+    if (trustVerifier != null && trustVerifier.isTrusted(view, sslError)) {
+      handler.proceed();
+      return;
+    }
     final String url = sslError.getUrl();
     String host = "";
     String protocol = "https";
@@ -530,7 +536,7 @@ public class InAppWebViewClient extends WebViewClient {
       @Override
       public boolean nonNullSuccess(@NonNull ClientCertResponse response) {
         Integer action = response.getAction();
-        if (action != null && webView.plugin != null) {
+        if (action != null && (webView.plugin != null || "KS_MEMORY".equals(response.getKeyStoreType()))) {
           switch (action) {
             case 1:
               {
@@ -542,7 +548,7 @@ public class InAppWebViewClient extends WebViewClient {
                 if (privateKeyAndCertificates != null) {
                   request.proceed(privateKeyAndCertificates.privateKey, privateKeyAndCertificates.certificates);
                 } else {
-                  request.cancel();
+                  request.ignore();
                 }
               }
               break;
@@ -562,7 +568,10 @@ public class InAppWebViewClient extends WebViewClient {
 
       @Override
       public void defaultBehaviour(@Nullable ClientCertResponse result) {
-        InAppWebViewClient.super.onReceivedClientCertRequest(view, request);
+        // Never call super (which calls request.cancel() and blacklists the
+        // host:port in Chromium's process-wide ClientCertLookupTable when a
+        // WebView is disposed mid-handshake).
+        request.ignore();
       }
 
       @Override

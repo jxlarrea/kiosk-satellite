@@ -394,7 +394,7 @@ const Map<String, String> subpageHints = {
   'Remote Administration': 'Manage this kiosk from a browser on your network',
   'Battery Saver Mode':
       'Release locks and pause background work to save battery',
-  'TLS': 'Connection encryption and certificates',
+  'TLS and mTLS': 'Server and client certificates for encrypted connections',
   'Updates': 'Where the app looks for new releases',
   'Shizuku': 'Connection, Android permissions and setup',
   'Optional update helper': 'Silent update status, ADB setup and instructions',
@@ -445,6 +445,64 @@ String normalizeBaseUrl(String value) {
 /// [SettingDef.normalizer] adapter for [normalizeBaseUrl].
 Object normalizeBaseUrlSetting(Object value) =>
     value is String ? normalizeBaseUrl(value) : value;
+
+final _mtlsHostToken = RegExp(
+  r'^(\*\.[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+|'
+  r'[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*|'
+  r'\[?[0-9a-f:]+\]?)$',
+);
+
+String _cleanMtlsHostToken(String raw) {
+  var item = raw.trim().toLowerCase();
+  if (item.isEmpty) return '';
+  if (item.startsWith('http://') || item.startsWith('https://')) {
+    final uri = Uri.tryParse(item);
+    if (uri != null && uri.host.isNotEmpty) return uri.host.toLowerCase();
+  }
+  if (!item.startsWith('[') && item.contains(':')) {
+    final parts = item.split(':');
+    if (parts.length == 2 && int.tryParse(parts[1]) != null) {
+      item = parts[0];
+    }
+  }
+  if (item.startsWith('[') && item.endsWith(']')) {
+    item = item.substring(1, item.length - 1);
+  }
+  return item;
+}
+
+/// Parses comma- or whitespace-separated mTLS hostnames or wildcard patterns
+/// (e.g. `*.example.com, ma.example.com`).
+List<String> parseMtlsHosts(String raw) {
+  final seen = <String>{};
+  final out = <String>[];
+  for (final token in raw.split(RegExp(r'[,\s]+'))) {
+    final clean = _cleanMtlsHostToken(token);
+    if (clean.isNotEmpty && seen.add(clean)) out.add(clean);
+  }
+  return out;
+}
+
+String? validateMtlsHosts(Object? value) {
+  if (value is! String || value.trim().isEmpty) return null;
+  for (final token in value.split(RegExp(r'[,\s]+'))) {
+    if (token.trim().isEmpty) continue;
+    final clean = _cleanMtlsHostToken(token);
+    if (clean.isEmpty ||
+        clean == '*' ||
+        clean == '*.' ||
+        (clean.contains('*') && !clean.startsWith('*.')) ||
+        (clean.startsWith('*.') && clean.substring(2).contains('*')) ||
+        !_mtlsHostToken.hasMatch(clean)) {
+      return 'Enter hostnames or wildcard domains such as *.example.com, '
+          'separated by commas.';
+    }
+  }
+  return null;
+}
+
+Object normalizeMtlsHostsSetting(Object value) =>
+    value is String ? parseMtlsHosts(value).join(', ') : value;
 
 /// A custom update repository: the folder that holds `releases.json` and
 /// the release APKs, on any web server the kiosk can reach. Unlike a Home
@@ -10413,6 +10471,50 @@ const haToken = SettingDef<String>(
   secret: true,
 );
 
+// Hidden: edited on Settings > Device > TLS and mTLS (both device and remote
+// admin). Master switch to enable or disable outbound mTLS without removing
+// the stored client certificate.
+const haMtlsEnabled = SettingDef<bool>(
+  key: 'ha.mtls_enabled',
+  type: SettingType.boolean,
+  defaultValue: false,
+  title: 'Enable mTLS',
+  description:
+      'Present the client certificate to configured hosts that request mutual TLS.',
+  category: 'Home Assistant',
+  hidden: true,
+);
+
+// Hidden: edited on Settings > Device > TLS and mTLS (both device and remote
+// admin). Controls whether the Home Assistant HTTPS host automatically
+// receives the device's mTLS client certificate.
+const haMtlsUseForHa = SettingDef<bool>(
+  key: 'ha.mtls_use_for_ha',
+  type: SettingType.boolean,
+  defaultValue: true,
+  title: 'Use for Home Assistant',
+  description:
+      'Present this certificate when connecting to Home Assistant over HTTPS.',
+  category: 'Home Assistant',
+  hidden: true,
+);
+
+// Hidden: edited on Settings > Device > TLS and mTLS (both device and remote
+// admin). Additional hostnames or wildcard domains (such as *.example.com or
+// ma.example.com) behind mTLS that receive the client certificate.
+const haMtlsHosts = SettingDef<String>(
+  key: 'ha.mtls_hosts',
+  type: SettingType.string,
+  defaultValue: '',
+  title: 'Additional hosts',
+  description:
+      'Other hosts behind mTLS, such as *.example.com or ma.example.com.',
+  category: 'Home Assistant',
+  hidden: true,
+  validator: validateMtlsHosts,
+  normalizer: normalizeMtlsHostsSetting,
+);
+
 /// Sign the dashboard in with the long-lived access token the app already
 /// holds: the token is seeded as the frontend's session (localStorage
 /// `hassTokens`, see ha_session_script.dart) at document start, so a fresh
@@ -15741,6 +15843,7 @@ String fleetCategoryOf(SettingDef<Object> def) =>
 /// password and the ESPHome key never do.
 const fleetCredentials = <(String, String)>[
   ('ha.token', 'Home Assistant token'),
+  (fleetHaClientCert, 'mTLS client certificate'),
   ('sendspin.ma_token', 'Music Assistant token'),
   ('users.ha_tokens', 'User Home Assistant tokens'),
   ('users.ma_tokens', 'User Music Assistant tokens'),
@@ -15754,12 +15857,18 @@ const fleetCredentials = <(String, String)>[
   (fleetPluginSecrets, 'Plugin secrets'),
 ];
 
+/// Not a setting: the Home Assistant mTLS client certificate stored in native
+/// Keystore-encrypted storage. Off by default so per-device certificates stay
+/// local unless the profile opts in to sharing one fleet certificate.
+const fleetHaClientCert = 'ha.client_cert';
+
 /// Not a setting: the secret fields of the plugins a profile syncs. Off,
 /// a follower keeps its own values for them.
 const fleetPluginSecrets = 'plugins.secrets';
 
 const fleetCredentialKeys = {
   'ha.token',
+  fleetHaClientCert,
   'sendspin.ma_token',
   'users.ha_tokens',
   'users.ma_tokens',
@@ -18630,6 +18739,9 @@ const List<SettingDef<Object>> allSettings = [
   timersTtsVoice,
   haUrl,
   haToken,
+  haMtlsEnabled,
+  haMtlsUseForHa,
+  haMtlsHosts,
   haAutoLogin,
   haCustomPages,
   haCustomPagesSocket,

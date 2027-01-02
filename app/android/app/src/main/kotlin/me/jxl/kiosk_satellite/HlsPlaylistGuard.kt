@@ -8,12 +8,17 @@ import android.webkit.WebResourceResponse
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 import java.net.HttpURLConnection
+import java.net.InetAddress
+import java.net.Socket
 import java.net.URL
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import javax.net.ssl.HostnameVerifier
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLSocketFactory
 
 /**
  * Answers Home Assistant's HLS playlist requests for its service worker,
@@ -76,6 +81,124 @@ object HlsPlaylistGuard {
 
     @Volatile
     private var installed = false
+
+    private class ClientTlsConfig(
+        val material: ClientTlsMaterial?,
+        val haHost: String,
+        val extraHosts: List<String>,
+        val ignoreSslErrors: Boolean,
+    ) {
+        val strictFactory: SSLSocketFactory? = material?.sslContext(trustAllServerCerts = false)?.socketFactory
+        val permissiveFactory: SSLSocketFactory? = material?.sslContext(trustAllServerCerts = true)?.socketFactory
+    }
+
+    @Volatile
+    private var clientTls = ClientTlsConfig(null, "", emptyList(), false)
+
+    @Volatile
+    private var defaultHttpsInstalled = false
+    private val systemDefaultSslFactory: SSLSocketFactory = HttpsURLConnection.getDefaultSSLSocketFactory()
+    private val systemDefaultHostnameVerifier: HostnameVerifier = HttpsURLConnection.getDefaultHostnameVerifier()
+
+    private val hostScopedSslFactory = object : SSLSocketFactory() {
+        override fun getDefaultCipherSuites(): Array<String> = systemDefaultSslFactory.defaultCipherSuites
+        override fun getSupportedCipherSuites(): Array<String> = systemDefaultSslFactory.supportedCipherSuites
+
+        private fun delegateFor(host: String?): SSLSocketFactory {
+            val cfg = clientTls
+            val h = host?.trim()?.lowercase().orEmpty()
+            if (cfg.material != null && allowsClientCert(h)) {
+                val trustServer = cfg.ignoreSslErrors || (cfg.haHost.isNotEmpty() && h == cfg.haHost)
+                val chosen = if (trustServer) cfg.permissiveFactory else cfg.strictFactory
+                if (chosen != null) return chosen
+            }
+            return UserCaStore.sslSocketFactoryOrDefault(systemDefaultSslFactory)
+        }
+
+        override fun createSocket(s: Socket?, host: String?, port: Int, autoClose: Boolean): Socket =
+            delegateFor(host).createSocket(s, host, port, autoClose)
+
+        override fun createSocket(host: String?, port: Int): Socket =
+            delegateFor(host).createSocket(host, port)
+
+        override fun createSocket(
+            host: String?,
+            port: Int,
+            localHost: InetAddress?,
+            localPort: Int,
+        ): Socket = delegateFor(host).createSocket(host, port, localHost, localPort)
+
+        override fun createSocket(host: InetAddress?, port: Int): Socket =
+            delegateFor(host?.hostName).createSocket(host, port)
+
+        override fun createSocket(
+            address: InetAddress?,
+            port: Int,
+            localAddress: InetAddress?,
+            localPort: Int,
+        ): Socket = delegateFor(address?.hostName).createSocket(address, port, localAddress, localPort)
+    }
+
+    private val hostScopedHostnameVerifier = HostnameVerifier { hostname, session ->
+        val cfg = clientTls
+        val h = hostname?.trim()?.lowercase().orEmpty()
+        if (cfg.material != null && allowsClientCert(h)) {
+            val trustServer = cfg.ignoreSslErrors || (cfg.haHost.isNotEmpty() && h == cfg.haHost)
+            if (trustServer) return@HostnameVerifier true
+        }
+        systemDefaultHostnameVerifier.verify(hostname, session)
+    }
+
+    private fun ensureDefaultHttpsInstalled() {
+        if (defaultHttpsInstalled) return
+        synchronized(this) {
+            if (defaultHttpsInstalled) return
+            HttpsURLConnection.setDefaultSSLSocketFactory(hostScopedSslFactory)
+            HttpsURLConnection.setDefaultHostnameVerifier(hostScopedHostnameVerifier)
+            defaultHttpsInstalled = true
+        }
+    }
+
+    fun installDefaultHttps() = ensureDefaultHttpsInstalled()
+
+    fun onTrustStoreChanged() {
+        ensureDefaultHttpsInstalled()
+        val prev = clientTls
+        if (prev.material != null) {
+            clientTls = ClientTlsConfig(prev.material, prev.haHost, prev.extraHosts, prev.ignoreSslErrors)
+        }
+    }
+
+    fun setClientMaterial(material: ClientTlsMaterial?) {
+        ensureDefaultHttpsInstalled()
+        val prev = clientTls
+        clientTls = ClientTlsConfig(material, prev.haHost, prev.extraHosts, prev.ignoreSslErrors)
+    }
+
+    fun setClientHosts(haHost: String, extraHosts: List<String>, ignoreSslErrors: Boolean) {
+        ensureDefaultHttpsInstalled()
+        val prev = clientTls
+        clientTls = ClientTlsConfig(prev.material, haHost.trim().lowercase(), extraHosts.map { it.trim().lowercase() }.filter { it.isNotEmpty() }, ignoreSslErrors)
+    }
+
+    internal fun matchesHost(host: String, pattern: String): Boolean {
+        val h = host.trim().lowercase()
+        val p = pattern.trim().lowercase()
+        if (h.isEmpty() || p.isEmpty()) return false
+        if (p.startsWith("*.")) {
+            val suffix = p.substring(1) // ".example.com"
+            return h.length > suffix.length && h.endsWith(suffix)
+        }
+        return h == p
+    }
+
+    internal fun allowsClientCert(host: String): Boolean {
+        val cfg = clientTls
+        val h = host.trim().lowercase()
+        if (h.isEmpty() || cfg.material == null) return false
+        if (cfg.haHost.isNotEmpty() && h == cfg.haHost) return true
+        return cfg.extraHosts.any { matchesHost(h, it) }
+    }
 
     fun install() {
         if (installed) return
@@ -165,6 +288,20 @@ object HlsPlaylistGuard {
             URL(url).openConnection() as HttpURLConnection
         } catch (_: Exception) {
             return null
+        }
+        if (conn is HttpsURLConnection) {
+            val cfg = clientTls
+            val host = conn.url?.host?.lowercase().orEmpty()
+            if (cfg.material != null && allowsClientCert(host)) {
+                val trustServer = cfg.ignoreSslErrors || (cfg.haHost.isNotEmpty() && host == cfg.haHost)
+                val factory = if (trustServer) cfg.permissiveFactory else cfg.strictFactory
+                if (factory != null) {
+                    conn.sslSocketFactory = factory
+                    if (trustServer) {
+                        conn.hostnameVerifier = HostnameVerifier { _, _ -> true }
+                    }
+                }
+            }
         }
         try {
             conn.connectTimeout = connectTimeoutMs

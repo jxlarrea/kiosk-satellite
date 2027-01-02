@@ -25,5 +25,10 @@
   "overviewSystemUpdate": "Na voljo je posodobitev sistema",
   "overviewPluginUpdate": "Na voljo je posodobitev vtičnika {name}",
   "overviewPluginUpdateHelp": "Različica {version} je pripravljena za pregled in namestitev.",
-  "overviewSystemImageUpdateHelp": "Različica {version} sistemske slike je pripravljena za namestitev. Naprava se med namestitvijo dvakrat znova zažene."
+  "overviewSystemImageUpdateHelp": "Različica {version} sistemske slike je pripravljena za namestitev. Naprava se med namestitvijo dvakrat znova zažene.",
+  "overviewMtlsExpiring": "Odjemalsko potrdilo mTLS bo kmalu poteklo",
+  "overviewMtlsExpiringHelp": "Poteče {date}. Pred iztekom uvozite obnovljeno potrdilo.",
+  "overviewMtlsExpired": "Odjemalsko potrdilo mTLS je poteklo",
+  "overviewMtlsExpiredHelp": "Poteklo {date}. Za ponovno povezavo uvozite obnovljeno potrdilo.",
+  "overviewOpenTls": "Odpri TLS in mTLS"
 }

@@ -124,9 +124,27 @@ const List<SettingsSearchEntry> handBuiltSearchEntries = [
   ),
   SettingsSearchEntry(
     category: 'Device',
-    title: 'TLS',
-    description: 'Connection encryption and certificates',
-    subpage: 'TLS',
+    title: 'TLS and mTLS',
+    description: 'Server and client certificates for encrypted connections',
+    subpage: 'TLS and mTLS',
+  ),
+  SettingsSearchEntry(
+    category: 'Device',
+    title: 'Client Certificate (mTLS)',
+    description:
+        'Presented by this device when connecting to servers that require '
+        'mutual TLS.',
+    subpage: 'TLS and mTLS',
+    anchorId: 'x:mtls_client_cert',
+  ),
+  SettingsSearchEntry(
+    category: 'Device',
+    title: 'Certificate Authorities',
+    description:
+        'Trust servers on your network signed by your own certificate '
+        'authority.',
+    subpage: 'TLS and mTLS',
+    anchorId: 'x:ca_certificates',
   ),
   SettingsSearchEntry(
     category: "Plugins",

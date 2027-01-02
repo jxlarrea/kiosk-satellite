@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -66,6 +67,7 @@ class HaSocket {
       Uri.parse('$ws/api/websocket'),
       pingInterval: const Duration(seconds: 20),
       connectTimeout: const Duration(seconds: 10),
+      customClient: HttpClient(),
     );
     // A connect that fails otherwise surfaces as an uncaught error.
     await channel.ready;

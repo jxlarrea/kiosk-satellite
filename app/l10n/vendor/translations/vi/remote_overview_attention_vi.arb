@@ -25,5 +25,10 @@
   "overviewSystemUpdate": "Có bản cập nhật hệ thống mới",
   "overviewPluginUpdate": "Có bản cập nhật cho {name}",
   "overviewPluginUpdateHelp": "Phiên bản {version} đã sẵn sàng để xem xét và cài đặt.",
-  "overviewSystemImageUpdateHelp": "Phiên bản {version} của bản dựng hệ thống đã sẵn sàng cài đặt. Thiết bị sẽ khởi động lại hai lần để cài đặt."
+  "overviewSystemImageUpdateHelp": "Phiên bản {version} của bản dựng hệ thống đã sẵn sàng cài đặt. Thiết bị sẽ khởi động lại hai lần để cài đặt.",
+  "overviewMtlsExpiring": "Chứng chỉ máy khách mTLS sắp hết hạn",
+  "overviewMtlsExpiringHelp": "Hết hạn vào {date}. Hãy nhập chứng chỉ gia hạn trước khi hết hạn.",
+  "overviewMtlsExpired": "Chứng chỉ máy khách mTLS đã hết hạn",
+  "overviewMtlsExpiredHelp": "Đã hết hạn vào {date}. Hãy nhập chứng chỉ gia hạn để kết nối lại.",
+  "overviewOpenTls": "Mở TLS và mTLS"
 }

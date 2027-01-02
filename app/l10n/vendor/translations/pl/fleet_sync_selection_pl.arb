@@ -28,5 +28,6 @@
   "fleetPlugins": "Wtyczki",
   "fleetPluginSecrets": "Sekrety wtyczek",
   "fleetNoPluginsInstalledOnThisKiosk": "Na tym kiosku nie ma zainstalowanych wtyczek",
-  "fleetKiosksOnThisProfileInstallTheseAndTakeTheir": "Kioski z tym profilem instalują te wtyczki i przejmują ich ustawienia z tego kiosku."
+  "fleetKiosksOnThisProfileInstallTheseAndTakeTheir": "Kioski z tym profilem instalują te wtyczki i przejmują ich ustawienia z tego kiosku.",
+  "fleetMtlsClientCertificate": "Certyfikat klienta mTLS"
 }

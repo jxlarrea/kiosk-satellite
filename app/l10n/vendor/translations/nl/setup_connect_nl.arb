@@ -24,5 +24,11 @@
   "baseUrlInvalid": "Voer een geldige URL in, bijvoorbeeld https://homeassistant.local:8123",
   "baseUrlPath": "Voer alleen de basis-URL in, zonder dashboardpad. Voorbeeld: https://homeassistant.local:8123",
   "baseUrlQuery": "Voer alleen de basis-URL in, zonder iets achter de poort. Voorbeeld: https://homeassistant.local:8123",
-  "setupTokenHelp": "Maak er een aan in Home Assistant op het tabblad Beveiliging van je profiel. Een beheerderstoken wordt aanbevolen voor volledige functionaliteit."
+  "setupTokenHelp": "Maak er een aan in Home Assistant op het tabblad Beveiliging van je profiel. Een beheerderstoken wordt aanbevolen voor volledige functionaliteit.",
+  "setupClientCertRequired": "Clientcertificaat vereist",
+  "setupClientCertRequiredHelp": "Deze Home Assistant-server vereist een clientcertificaat (mTLS). Importeer hieronder je certificaat en probeer het opnieuw.",
+  "setupClientCertExpired": "Clientcertificaat verlopen",
+  "setupClientCertExpiredHelp": "Het geïmporteerde clientcertificaat is verlopen. Importeer hieronder een vernieuwd certificaat en probeer het opnieuw.",
+  "setupClientCertRejected": "Clientcertificaat geweigerd",
+  "setupClientCertRejectedHelp": "De server heeft dit clientcertificaat geweigerd. Importeer een certificaat dat is ondertekend door de certificeringsinstantie die Home Assistant vertrouwt."
 }

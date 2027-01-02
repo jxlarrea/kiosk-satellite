@@ -2028,7 +2028,7 @@
 .ep-field .dp-field-text { color: var(--text); }
 .ep-field:disabled { opacity: .45; cursor: default; }
 /* A field inside an editor dialog spans the dialog. */
-.modal-form .ep-field, .camera-editor .ep-field { width: 100%; }
+.modal-form .dp-field, .modal-form .ep-field, .camera-editor .ep-field { width: 100%; }
 .ep-pick { display: flex; align-items: center; gap: 4px; padding: 4px 0; min-width: 0; }
 .ep-pick + .ep-pick, .ep-pick + .dp-add-row { border-top: 1px solid var(--divider); }
 .ep-pick .dp-sub .dp-mono { font-size: 11.5px; }

@@ -24,5 +24,11 @@
   "baseUrlInvalid": "Nhập URL hợp lệ, ví dụ https://homeassistant.local:8123",
   "baseUrlPath": "Chỉ nhập URL cơ sở, không kèm đường dẫn bảng điều khiển. Ví dụ: https://homeassistant.local:8123",
   "baseUrlQuery": "Chỉ nhập URL cơ sở, không kèm nội dung nào sau cổng. Ví dụ: https://homeassistant.local:8123",
-  "setupTokenHelp": "Tạo mã trong Home Assistant tại thẻ Bảo mật của hồ sơ. Khuyến nghị dùng mã của quản trị viên để có đầy đủ tính năng."
+  "setupTokenHelp": "Tạo mã trong Home Assistant tại thẻ Bảo mật của hồ sơ. Khuyến nghị dùng mã của quản trị viên để có đầy đủ tính năng.",
+  "setupClientCertRequired": "Yêu cầu chứng chỉ máy khách",
+  "setupClientCertRequiredHelp": "Máy chủ Home Assistant này yêu cầu chứng chỉ máy khách (mTLS). Hãy nhập chứng chỉ bên dưới rồi thử lại.",
+  "setupClientCertExpired": "Chứng chỉ máy khách đã hết hạn",
+  "setupClientCertExpiredHelp": "Chứng chỉ máy khách đã nhập đã hết hạn. Hãy nhập chứng chỉ mới gia hạn bên dưới rồi thử lại.",
+  "setupClientCertRejected": "Chứng chỉ máy khách bị từ chối",
+  "setupClientCertRejectedHelp": "Máy chủ đã từ chối chứng chỉ máy khách này. Hãy nhập chứng chỉ được ký bởi tổ chức cấp phát mà Home Assistant tin cậy."
 }
