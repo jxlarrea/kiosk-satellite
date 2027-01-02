@@ -70,3 +70,25 @@ Int16List pcm16Samples(Uint8List bytes, int start, int end) {
   }
   return samples;
 }
+
+/// How loud [wav] (from [pcm16Wav]) is along its length, as [bars] values
+/// from 0 to 1 where 1 is its loudest stretch. Quiet stretches are lifted so
+/// speech stays visible next to a loud sound.
+List<double> pcm16Outline(Uint8List wav, int bars) {
+  final samples = wav.length > 44 ? ByteData.sublistView(wav, 44) : ByteData(0);
+  final count = samples.lengthInBytes ~/ 2;
+  final rms = [
+    for (var bar = 0; bar < bars; bar++)
+      () {
+        final from = count * bar ~/ bars, to = count * (bar + 1) ~/ bars;
+        var sum = 0.0;
+        for (var i = from; i < to; i++) {
+          final v = samples.getInt16(i * 2, Endian.little);
+          sum += v * v;
+        }
+        return to > from ? math.sqrt(sum / (to - from)) : 0.0;
+      }(),
+  ];
+  final loudest = rms.fold(0.0, math.max);
+  return [for (final v in rms) loudest > 0 ? math.sqrt(v / loudest) : 0.0];
+}

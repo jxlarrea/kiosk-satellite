@@ -39599,5 +39599,149 @@
     "translation": "75f1daa204cd62d72379adda37685b144aaa821cc515191c04697cbe5c3d0b3e",
     "author": "Xavier Larrea",
     "ownerAuthored": true
+  },
+  "voiceProgramOff": {
+    "source": "177af2ede912e697fc0d29a0e8089b91d4a3534772862579011187c81184bc25",
+    "translation": "e5f9a65bc50a4d8d3e5d63ad3382f7b3e3d41c63b0d5de48a2aa46c2aa8cc4cc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramNotCorrectText": {
+    "source": "549ea7d55ea01762e42aeb333576ec8c479ebd790afb314fd86cfc3107230d38",
+    "translation": "6a31b8aa7b1b4bd90e7fe77abf1d246e3fa787718503af1445fbc673463de402",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramSubmitMissesText": {
+    "source": "f61856fdb7464fb0babd441a7cf73cc58942dc5ba10164c710dacc343caccd78",
+    "translation": "fb9334f754c0358db14d8e44cad5c59bf07a0c672142238c4f6b7ca8cf6c892b",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramAgreeTitle": {
+    "source": "60c2cb77a2f5887bc007318b8aea81fe98e979c836170fab341e6c5221f19caf",
+    "translation": "3c7e12ab9428664522caced867eda53f4e2c8b3a90633df5e93c46dbb3467a68",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramFalseTitle": {
+    "source": "edecb5c86365c261a30d716e8cb3b1e39e5d54f63c5c5f8f086a6bbc933a9146",
+    "translation": "94f329ba5b04b09287181294690200095004b20ee70bd85df8253ce1e25f4286",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramAccept": {
+    "source": "fa10291a90b7a59785adc3ebfd515afab82648de3fd5236d2e93d7c531e7820c",
+    "translation": "4b8c0f7af18bd46acca51486f64ec2ed6139deb62ddaa0533d0bc9650ac92487",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramListen": {
+    "source": "0980f0972e43917daa3c036be758a4e5c775e7370b832887ce8a9be819244317",
+    "translation": "cb01c2ad8e0882b82993da8ea30076292e9f14e70bbccfcb932587342e47ddb3",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramSubmitTitle": {
+    "source": "21e62928667a01da53d26c3006f01e9f57f2ec1b9d141220ab19709761594921",
+    "translation": "3b5fdb119870d2221a77f5748f51d0e22915c391c7e7b990970bbaac9e391832",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramSubmit": {
+    "source": "ee7aea8707c96519cc1597580b53ccc56a67e33d80b11f8727a461ee0809afbe",
+    "translation": "08a85f4ab4bab9cac9adb34251164b48c783698f43a1978166000d48015fa2ca",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramTitle": {
+    "source": "bdb6d11745d1025df4411ae4cac2e701451e073cce40edc3f51cfb94629c2b59",
+    "translation": "10852cb26b29fa2c32499244ab7a703fafe0c9d88623bf6bb195fc3c13eb2fa7",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramAgreeIntro": {
+    "source": "7e4e537a825b7e72f6cd62e68db84c76dddf28b13d44a5d4505cb8012e98f2f2",
+    "translation": "c74b0db242a67124928ef759cd8c51f1d9d516011c26793f00133ddf53e88e83",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramSubmitMisses": {
+    "source": "4c0fa82da49e3702528784d8e434f16350b1aca007c2906e79d7f306562143e9",
+    "translation": "5fdcf0b4013f2cf3914f5b22c8d06ac5363804fcb34d78ca94c683656bf618b5",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramLeaveNote": {
+    "source": "172c4d6ae6da840a6741d8ce9da48c3b8f77dee4751bbdeaa0bd14980792f2e4",
+    "translation": "1283a61333be3dcf2adbee64f7739fe096e8147daad6f5b5248a0047332b84ae",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramNotCorrect": {
+    "source": "7219f8c6a2d395f29e2f1611b3f3ac2a07a220f0a3de2adb099259e4682bf791",
+    "translation": "25075a84629ea4e0326609a00d664f85e41bab5ef62390ff99eca035dceda496",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramNearMiss": {
+    "source": "157497f4eda0bd0b04b317213de3ebb2765f7429b889e893aca47d968b06ad41",
+    "translation": "447fc5f9e09bd874c78479bcfab59631663b35a6c16b9dbff34af806bf1d5d57",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramJoin": {
+    "source": "e9f27dae9c8620aa63717616299381fce7f12b26a91928e4af963461c8ee216a",
+    "translation": "451755e3831fa39eeec844bf3c3a3b3cf5fa48c0b64d5ed8217d71d5b0e8461d",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramSubmitFalse": {
+    "source": "45669009d53e4e5470aa64143b2434a3982fd0eed01a86bdca92b90220f91ae2",
+    "translation": "92100b8459980152bd323bc5ad4c3041c750158788f6355c6c45d767a27d0205",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramSentText": {
+    "source": "0f72f8b8e8cf0f27b1bc60485d80cc5f68c89077c5e7fba7872baca2d3b85238",
+    "translation": "c08adf96d4fe4e96b8400652727057434794ed4783c4852a4dcdc4ddccfaa23f",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramMissText": {
+    "source": "f07aa1e3ad6d619c63e5eb61505b1dc22f87642dc3755d486a5d08fb5382480e",
+    "translation": "389dbd388c07103322ca92358410b0f4a32c061e1d195c6a23ce8dab7ddaeb0a",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramHowTo": {
+    "source": "3594a5cfdc5a600c219a0f0e3948a0810c93d0c249f71776412d3d8ae0d699b5",
+    "translation": "a7979836faa673242a55d8ed54c9f0dcd3ab3dda66afaa555a54a739a940deb9",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramActivation": {
+    "source": "f47d2de93db8f525eb948f19a39f94454069c0847bc4bff70092e1c239c80f72",
+    "translation": "250bf9d56316ae76bb8aa2d25c73c2323e01812968f8f337b38e46e1377a7bb2",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramJoined": {
+    "source": "9abf97fe0c45ad62699d9844af95b2a14a77270d0c7064529921a3f39018edc0",
+    "translation": "4ac953404a4e7c459d507f7d27d905405fad43b508ca9b700590e8a7b1b0eaa1",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramFalseText": {
+    "source": "8f15064c23753e2c9242a609751962fa32a6df519ce9e3641a990acd08a93c1f",
+    "translation": "dd30ca00395b925de1767425a018a5d3e4faae1bdb5611215b60438977134330",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
+  },
+  "voiceProgramPitch": {
+    "source": "2f6362ba7623f960a6f9633070dc8f83557e77f7d957c8ba34b8cae7f02f3e97",
+    "translation": "f60ed82ca1a284415d7d7a6fd250b6f7fa3634b0dc5c3970ef8f3fb4897d0bbc",
+    "author": "Xavier Larrea",
+    "ownerAuthored": true
   }
 }

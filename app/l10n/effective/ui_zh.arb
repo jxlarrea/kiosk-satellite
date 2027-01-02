@@ -74578,6 +74578,323 @@
       ]
     }
   },
+  "voiceProgramTitle": "KS-Wake 改进计划",
+  "@voiceProgramTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "The name of the program. Keep KS-Wake unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramPitch": "提交误唤醒和疑似唤醒的录音，帮助改进 KS-Wake。提交是匿名的，只会发送您手动选择的唤醒词录音。仅适用于 KS-Wake 唤醒词。",
+  "@voiceProgramPitch": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramJoin": "加入",
+  "@voiceProgramJoin": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramJoined": "已加入",
+  "@voiceProgramJoined": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramHowTo": "感谢您的参与。点按 KS-Wake 录音旁的 {icon} 即可提交。",
+  "@voiceProgramHowTo": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "{icon} is where the picture of the submit button goes. Keep it in the sentence.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    },
+    "placeholders": {
+      "icon": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceProgramFalseTitle": "误唤醒",
+  "@voiceProgramFalseTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramFalseText": "信息亭已触发，但没有人说唤醒词。",
+  "@voiceProgramFalseText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramMissText": "有人说了唤醒词，但信息亭没有触发。",
+  "@voiceProgramMissText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramOff": "感谢您的参与。请在下方启用唤醒词诊断，以录制触发和疑似唤醒。之后即可在此页面提交。",
+  "@voiceProgramOff": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramAgreeTitle": "加入 KS-Wake 改进计划",
+  "@voiceProgramAgreeTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "The name of the program. Keep KS-Wake unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramAgreeIntro": "您提交的录音会发送给 Kiosk Satellite 的作者。加入前，请先了解录音的用途。",
+  "@voiceProgramAgreeIntro": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept to join the program. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSentText": "仅发送您提交的录音。每段录音长 3 秒，包含麦克风听到的所有声音，包括人声。同时发送唤醒词、评分、麦克风设置、设备型号、应用版本和您的语言。",
+  "@voiceProgramSentText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept to join the program. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramLeaveNote": "加入后会启用唤醒词诊断。您可以随时退出。已提交的录音会保留。",
+  "@voiceProgramLeaveNote": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept to join the program. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramAccept": "接受并加入",
+  "@voiceProgramAccept": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmitTitle": "提交这段录音？",
+  "@voiceProgramSubmitTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmitFalse": "请提交误唤醒",
+  "@voiceProgramSubmitFalse": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmitMisses": "也请提交疑似唤醒",
+  "@voiceProgramSubmitMisses": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmitMissesText": "有人说了唤醒词，但信息亭没有触发。这类录音同样有帮助。",
+  "@voiceProgramSubmitMissesText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramNotCorrect": "请勿提交正确的唤醒",
+  "@voiceProgramNotCorrect": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramNotCorrectText": "有人说了唤醒词，信息亭也正常触发。",
+  "@voiceProgramNotCorrectText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramListen": "请先听一遍录音。仅在录音中能听到的所有人都同意时才提交。",
+  "@voiceProgramListen": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmit": "提交",
+  "@voiceProgramSubmit": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramActivation": "触发",
+  "@voiceProgramActivation": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramNearMiss": "疑似唤醒",
+  "@voiceProgramNearMiss": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
   "voiceSubmitAction": "提交以改进 KS-Wake",
   "@voiceSubmitAction": {
     "context": "Settings > Voice Satellite > Wake word diagnostics",
@@ -74617,62 +74934,10 @@
       ]
     }
   },
-  "voiceSubmitHint": "提交误唤醒和未识别的唤醒词，帮助改进 KS-Wake。",
-  "@voiceSubmitHint": {
-    "context": "Settings > Voice Satellite > Wake word diagnostics",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake word diagnostics"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake word diagnostics"
-      ]
-    }
-  },
-  "voiceSubmitTermsTitle": "帮助改进 KS-Wake",
-  "@voiceSubmitTermsTitle": {
-    "context": "Settings > Voice Satellite > Wake word diagnostics",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake word diagnostics"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake word diagnostics"
-      ]
-    }
-  },
-  "voiceSubmitTermsIntro": "您的录音会发送给 Kiosk Satellite 的作者。首次提交前，请先了解录音的用途。",
-  "@voiceSubmitTermsIntro": {
-    "context": "Settings > Voice Satellite > Wake word diagnostics",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake word diagnostics"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake word diagnostics"
-      ]
-    }
-  },
   "voiceSubmitSentTitle": "发送的内容",
   "@voiceSubmitSentTitle": {
     "context": "Settings > Voice Satellite > Wake word diagnostics",
     "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake word diagnostics"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake word diagnostics"
-      ]
-    }
-  },
-  "voiceSubmitSentText": "3 秒录音，包含麦克风听到的所有声音，包括人声。同时发送唤醒词、评分、麦克风设置、设备型号、应用版本和您的语言。",
-  "@voiceSubmitSentText": {
-    "context": "Settings > Voice Satellite > Wake word diagnostics",
-    "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
     "x-locations": {
       "device": [
         "Settings > Voice Satellite > Wake word diagnostics"
@@ -74751,32 +75016,6 @@
   "@voiceSubmitOwnershipText": {
     "context": "Settings > Voice Satellite > Wake word diagnostics",
     "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake word diagnostics"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake word diagnostics"
-      ]
-    }
-  },
-  "voiceSubmitListen": "请先听一遍每段录音。仅在录音中能听到的所有人都同意时才提交。",
-  "@voiceSubmitListen": {
-    "context": "Settings > Voice Satellite > Wake word diagnostics",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake word diagnostics"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake word diagnostics"
-      ]
-    }
-  },
-  "voiceSubmitAccept": "接受并提交",
-  "@voiceSubmitAccept": {
-    "context": "Settings > Voice Satellite > Wake word diagnostics",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
     "x-locations": {
       "device": [
         "Settings > Voice Satellite > Wake word diagnostics"

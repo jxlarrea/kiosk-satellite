@@ -1,8 +1,11 @@
 """Verify submitting wake word diagnostics recordings in the remote admin."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import base64
 import json
+import math
 import os
+import struct
 from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
@@ -24,7 +27,13 @@ def entry(id, **extra):
                 threshold=0.65, durationMs=3000, peakDb=-8.1, rmsDb=-31.2, clipped=0, canSubmit=True, **extra)
 
 
-log = {'enabled': True, 'termsAccepted': False, 'activations': [entry('a1'), entry('a2')],
+def clip():
+    # Quiet, with a loud second where the word is.
+    pcm = b''.join(struct.pack('<h', int((12000 if 24000 < i < 40000 else 300) * math.sin(i / 7))) for i in range(48000))
+    return base64.b64encode(bytes(44) + pcm).decode()
+
+
+log = {'enabled': True, 'inProgram': False, 'activations': [entry('a1', word=[.5, .83]), entry('a2')],
        'nearMisses': [{**entry('n1', nearMiss=True), 'engine': 'vsWakeWord', 'canSubmit': False}]}
 sent = []
 failure = None
@@ -40,12 +49,18 @@ def api(route):
         sent.append(body)
         if failure:
             return route.fulfill(json={'ok': False, 'error': failure})
-        log['termsAccepted'] = True
         for a in log['activations']:
             if a['id'] == body['id']:
                 a['submitted'] = True
         return route.fulfill(json={'ok': True})
-    data = {'getWakeWordActivations': log, 'haStatus': {'connected': True}, 'listPlugins': [], 'listFiles': [],
+    if name == 'setWakeWordProgram':
+        log['inProgram'] = body['joined']
+        if body['joined']:
+            # The device turns its diagnostics on. Leaving keeps them on.
+            log['enabled'] = True
+            settings[1]['value'] = True
+        return route.fulfill(json={'ok': True})
+    data = {'getWakeWordActivations': log, 'getWakeWordActivationAudio': {'mimeType': 'audio/wav', 'base64': clip()}, 'haStatus': {'connected': True}, 'listPlugins': [], 'listFiles': [],
             'getAudioDevices': {'inputs': [], 'outputs': []}}.get(name, {})
     route.fulfill(json={'ok': True, 'data': data})
 
@@ -88,21 +103,77 @@ try:
         }""")
         rows = page.locator('#wakeActivations .camera-list-row')
         expect(rows).to_have_count(3)
+        program = page.locator('.ks-program')
+        modal = page.locator('.modal-card')
         submit = page.get_by_role('button', name='Submit to improve KS-Wake', exact=True)
+        SIZES = {'wide': (1200, 900), 'show5': (960, 480), 'phone': (390, 844)}
+
+        def shots(name):
+            # Nothing may run out of the banner or the page at any size.
+            for size, (w, h) in SIZES.items():
+                page.set_viewport_size({'width': w, 'height': h})
+                if SHOTS:
+                    page.wait_for_timeout(500)
+                over = page.evaluate("""() => [...document.querySelectorAll('.ks-program .copy, .ks-program .copy *')]
+                  .filter((e) => { const r = e.getBoundingClientRect(), b = e.closest('.ks-program').getBoundingClientRect();
+                    return r.width && (r.right > b.right + 1 || r.bottom > b.bottom + 1); }).map((e) => e.className || e.tagName)""")
+                assert not over, (name, size, over)
+                if SHOTS:
+                    page.screenshot(path=f'{SHOTS}/remote-{name}-{size}.png')
+            page.set_viewport_size({'width': 1200, 'height': 900})
+
+        def refresh():
+            page.evaluate('remount()')
+
+        diagnostics = page.locator('[data-key="wake_word.diagnostics"] input[type=checkbox]')
+
+        def push():
+            page.evaluate("""async (s) => (await import('/static/settings.js'))
+              .applySettingsUpdate({ settings: [s] })""", dict(settings[1]))
+
+        # Outside the program there is a Join button and nothing to submit.
+        expect(program).to_contain_text('Available for KS-Wake wake words only')
+        expect(submit).to_have_count(0)
+        shots('join')
+        program.get_by_role('button', name='Join').click()
+        expect(modal).to_contain_text('remain the property of the author of Kiosk Satellite')
+        shots('terms')
+        modal.get_by_role('button', name='Cancel').click()
+        expect(modal).to_have_count(0)
+        assert log['inProgram'] is False
+
+        # Diagnostics are off by default. Joining turns them on.
+        log['enabled'] = settings[1]['value'] = False
+        push()
+        refresh()
+        expect(diagnostics).not_to_be_checked()
+        expect(rows).to_have_count(0)
+        program.get_by_role('button', name='Join').click()
+        modal.get_by_role('button', name='Accept and join').click()
+        for _ in range(50):
+            if log['inProgram']:
+                break
+            page.wait_for_timeout(50)
+        assert log['inProgram'] is True
+        # The device says so over the live connection, which this test stubs.
+        push()
+        refresh()
+        expect(diagnostics).to_be_checked()
+        expect(rows).to_have_count(3)
+        expect(program).to_contain_text('Thank you for taking part. Press')
+        expect(program.get_by_role('button', name='Leave')).to_be_visible()
         expect(submit).to_have_count(2)
         expect(page.get_by_role('button', name='Only KS-Wake recordings can be submitted.', exact=True)).to_be_disabled()
-        if SHOTS:
-            page.screenshot(path=f'{SHOTS}/remote-list.png')
+        shots('joined')
 
-        # The first one asks. Cancel sends nothing and asks again next time.
+        # The instructions show every time. Cancel sends nothing.
         submit.first.click()
-        modal = page.locator('.modal-card')
-        expect(modal).to_contain_text('remain the property of the author of Kiosk Satellite')
-        if SHOTS:
-            page.screenshot(path=f'{SHOTS}/remote-terms.png')
-            page.set_viewport_size({'width': 390, 'height': 760})
-            page.screenshot(path=f'{SHOTS}/remote-terms-phone.png')
-            page.set_viewport_size({'width': 1200, 'height': 900})
+        expect(modal).to_contain_text('Do not submit correct detections')
+        expect(modal).not_to_contain_text('remain the property')
+        expect(modal.locator('.clip > svg rect')).to_have_count(16)
+        loud = modal.locator('.clip > svg .word').evaluate_all('(r) => r.map((e) => +e.getAttribute("height"))')
+        assert loud and min(loud) > 20, loud
+        shots('instructions')
         modal.get_by_role('button', name='Cancel').click()
         expect(modal).to_have_count(0)
         assert sent == [], sent
@@ -110,27 +181,50 @@ try:
         # A failure says why and leaves the button ready.
         failure = 'unreachable'
         submit.first.click()
-        modal.get_by_role('button', name='Accept and submit').click()
+        modal.get_by_role('button', name='Submit', exact=True).click()
         expect(page.locator('.toast')).to_contain_text('Check the internet connection and try again.')
-        assert sent == [{'id': 'a1', 'acceptTerms': True}], sent
+        assert sent == [{'id': 'a1'}], sent
         expect(submit).to_have_count(2)
 
-        # Accepted already: straight out, and it shows as submitted.
         failure = None
         submit.first.click()
+        modal.get_by_role('button', name='Submit', exact=True).click()
         expect(page.locator('.toast')).to_contain_text('Recording submitted')
-        expect(modal).to_have_count(0)
         done = page.get_by_role('button', name='Submitted', exact=True)
         expect(done).to_be_disabled()
-        if SHOTS:
-            page.screenshot(path=f'{SHOTS}/remote-done.png')
 
         # Still so after the page is opened again.
-        page.evaluate('remount()')
+        refresh()
         expect(done).to_have_count(1)
         submit.first.click()
+        modal.get_by_role('button', name='Submit', exact=True).click()
         expect(done).to_have_count(2)
         assert sent[-1]['id'] == 'a2', sent
+
+        # With diagnostics off the program stays and says what to do.
+        log['enabled'] = False
+        refresh()
+        expect(program).to_contain_text('Turn on wake word diagnostics below')
+        expect(rows).to_have_count(0)
+        shots('off')
+        log['enabled'] = True
+        refresh()
+        program.get_by_role('button', name='Leave').click()
+        for _ in range(50):
+            if not log['inProgram']:
+                break
+            page.wait_for_timeout(50)
+        assert log['inProgram'] is False
+        refresh()
+        expect(submit).to_have_count(0)
+        expect(done).to_have_count(0)
+        page.evaluate("document.documentElement.dataset.theme = 'dark'")
+        log['inProgram'] = True
+        refresh()
+        submit_dark = page.get_by_role('button', name='Submitted', exact=True)
+        expect(submit_dark).to_have_count(2)
+        if SHOTS:
+            page.screenshot(path=f'{SHOTS}/remote-dark.png')
         assert not errors, errors
         browser.close()
 finally:

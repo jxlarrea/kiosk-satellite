@@ -25,7 +25,8 @@ enum WakeSubmitFailure {
 }
 
 /// Sends one wake word diagnostics recording to the author of Kiosk
-/// Satellite, when someone presses Submit on it, to improve KS-Wake.
+/// Satellite, when someone in the KS-Wake Improvement Program presses Submit
+/// on it.
 ///
 /// A submission is anonymous. [report] is everything that leaves the kiosk
 /// and docs/microphone.md lists it: change one and change the other. No
@@ -42,9 +43,17 @@ class WakeSubmitter {
   static const defaultEndpoint =
       'https://submissions.kiosksatellite.com/v1/submissions';
 
-  /// The version of the terms the submit dialog shows. Raise it when they
-  /// change in a way people have to accept again.
-  static const termsVersion = 1;
+  /// The version of the terms someone accepts to join the program. Raise it
+  /// when they change in a way people have to accept again.
+  static const termsVersion = 2;
+
+  /// The internal setting with the version of the terms someone accepted on
+  /// this kiosk. Empty after leaving the program.
+  static const termsKey = 'wake_submission_terms';
+
+  /// Whether [terms], the value of [termsKey], puts a kiosk in the program.
+  static bool joined(String terms) =>
+      (int.tryParse(terms) ?? 0) >= termsVersion;
 
   final String endpoint;
   final http.Client Function() clientFactory;

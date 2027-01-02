@@ -69,6 +69,14 @@ class WakeActivation {
   bool get canSubmit =>
       engine == WakeWordEngineType.ksWake.label && score != null;
 
+  /// Where KS-Wake placed the word, as parts of the clip's length.
+  (double, double)? get wordInClip => switch (context?['detection']) {
+    {'word_start_ms': final num start, 'word_end_ms': final num end}
+        when durationMs > 0 =>
+      (start / durationMs, end / durationMs),
+    _ => null,
+  };
+
   /// Clip length and levels, in dBFS.
   final int durationMs;
   final double peakDb;

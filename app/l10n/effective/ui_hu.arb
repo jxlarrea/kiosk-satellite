@@ -74578,6 +74578,323 @@
       ]
     }
   },
+  "voiceProgramTitle": "KS-Wake fejlesztési program",
+  "@voiceProgramTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "The name of the program. Keep KS-Wake unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramPitch": "Segíts a KS-Wake fejlesztésében téves aktiválások és közeli találatok felvételeinek beküldésével. A beküldés névtelen, és csak azokat az ébresztőszó-felvételeket küldi el, amelyeket te magad választasz ki. Csak KS-Wake ébresztőszavakhoz érhető el.",
+  "@voiceProgramPitch": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramJoin": "Csatlakozás",
+  "@voiceProgramJoin": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramJoined": "Részt veszel",
+  "@voiceProgramJoined": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramHowTo": "Köszönjük a részvételt. Egy KS-Wake felvétel beküldéséhez koppints mellette erre: {icon}.",
+  "@voiceProgramHowTo": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "{icon} is where the picture of the submit button goes. Keep it in the sentence.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    },
+    "placeholders": {
+      "icon": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceProgramFalseTitle": "Téves aktiválások",
+  "@voiceProgramFalseTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramFalseText": "A kioszk aktiválódott, de senki sem mondta ki az ébresztőszót.",
+  "@voiceProgramFalseText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramMissText": "Valaki kimondta az ébresztőszót, de a kioszk nem aktiválódott.",
+  "@voiceProgramMissText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramOff": "Köszönjük a részvételt. Engedélyezd alább az ébresztőszó-diagnosztikát az aktiválások és a közeli találatok rögzítéséhez. Ezután erről az oldalról küldheted be őket.",
+  "@voiceProgramOff": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramAgreeTitle": "Csatlakozás a KS-Wake fejlesztési programhoz",
+  "@voiceProgramAgreeTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "The name of the program. Keep KS-Wake unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramAgreeIntro": "A beküldött felvételek a Kiosk Satellite szerzőjéhez kerülnek. Csatlakozás előtt olvasd el, mire használja őket.",
+  "@voiceProgramAgreeIntro": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept to join the program. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSentText": "Csak az általad beküldött felvételeket. Mindegyik 3 másodperces, és minden rajta van, amit a mikrofon hallott, a hangokkal együtt. Vele együtt megy az ébresztőszó, a pontszámai, a mikrofon beállításai, az eszköz típusa, az alkalmazás verziója és a nyelved.",
+  "@voiceProgramSentText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept to join the program. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramLeaveNote": "A csatlakozás bekapcsolja az ébresztőszó-diagnosztikát. Bármikor kiléphetsz. A már beküldött felvételek megmaradnak.",
+  "@voiceProgramLeaveNote": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Terms people accept to join the program. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramAccept": "Elfogadás és csatlakozás",
+  "@voiceProgramAccept": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmitTitle": "Beküldöd ezt a felvételt?",
+  "@voiceProgramSubmitTitle": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmitFalse": "Küldd be a téves aktiválásokat",
+  "@voiceProgramSubmitFalse": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmitMisses": "Küldd be a közeli találatokat is",
+  "@voiceProgramSubmitMisses": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmitMissesText": "Valaki kimondta az ébresztőszót, de a kioszk nem aktiválódott. Ezek ugyanannyit segítenek.",
+  "@voiceProgramSubmitMissesText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramNotCorrect": "A helyes felismeréseket ne küldd be",
+  "@voiceProgramNotCorrect": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramNotCorrectText": "Valaki kimondta az ébresztőszót, és a kioszk a várt módon aktiválódott.",
+  "@voiceProgramNotCorrectText": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramListen": "Előbb hallgasd meg a felvételt. Csak akkor küldd be, ha mindenki beleegyezik, aki hallható rajta.",
+  "@voiceProgramListen": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramSubmit": "Beküldés",
+  "@voiceProgramSubmit": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramActivation": "Aktiválás",
+  "@voiceProgramActivation": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
+  "voiceProgramNearMiss": "Közeli találat",
+  "@voiceProgramNearMiss": {
+    "context": "Settings > Voice Satellite > Wake word diagnostics",
+    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
+    "x-locations": {
+      "device": [
+        "Settings > Voice Satellite > Wake word diagnostics"
+      ],
+      "remoteAdmin": [
+        "Voice Satellite > Wake word diagnostics"
+      ]
+    }
+  },
   "voiceSubmitAction": "Beküldés a KS-Wake fejlesztéséhez",
   "@voiceSubmitAction": {
     "context": "Settings > Voice Satellite > Wake word diagnostics",
@@ -74617,62 +74934,10 @@
       ]
     }
   },
-  "voiceSubmitHint": "Küldd be a téves aktiválásokat és a nem észlelt ébresztőszavakat, hogy segíts a KS-Wake fejlesztésében.",
-  "@voiceSubmitHint": {
-    "context": "Settings > Voice Satellite > Wake word diagnostics",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake word diagnostics"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake word diagnostics"
-      ]
-    }
-  },
-  "voiceSubmitTermsTitle": "Segíts a KS-Wake fejlesztésében",
-  "@voiceSubmitTermsTitle": {
-    "context": "Settings > Voice Satellite > Wake word diagnostics",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake word diagnostics"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake word diagnostics"
-      ]
-    }
-  },
-  "voiceSubmitTermsIntro": "A felvételed a Kiosk Satellite szerzőjéhez kerül. Az első beküldése előtt olvasd el, mire használja.",
-  "@voiceSubmitTermsIntro": {
-    "context": "Settings > Voice Satellite > Wake word diagnostics",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake word diagnostics"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake word diagnostics"
-      ]
-    }
-  },
   "voiceSubmitSentTitle": "Mit küld el",
   "@voiceSubmitSentTitle": {
     "context": "Settings > Voice Satellite > Wake word diagnostics",
     "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake word diagnostics"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake word diagnostics"
-      ]
-    }
-  },
-  "voiceSubmitSentText": "A 3 másodperces felvételt mindennel, amit a mikrofon hallott, a hangokkal együtt. Vele együtt megy az ébresztőszó, a pontszámai, a mikrofon beállításai, az eszköz típusa, az alkalmazás verziója és a nyelved.",
-  "@voiceSubmitSentText": {
-    "context": "Settings > Voice Satellite > Wake word diagnostics",
-    "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
     "x-locations": {
       "device": [
         "Settings > Voice Satellite > Wake word diagnostics"
@@ -74751,32 +75016,6 @@
   "@voiceSubmitOwnershipText": {
     "context": "Settings > Voice Satellite > Wake word diagnostics",
     "description": "Terms people accept before their first submission. Keep the exact meaning. Keep KS-Wake and Kiosk Satellite unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake word diagnostics"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake word diagnostics"
-      ]
-    }
-  },
-  "voiceSubmitListen": "Előbb hallgasd meg mindegyik felvételt. Csak akkor küldd be, ha mindenki beleegyezik, aki hallható rajta.",
-  "@voiceSubmitListen": {
-    "context": "Settings > Voice Satellite > Wake word diagnostics",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
-    "x-locations": {
-      "device": [
-        "Settings > Voice Satellite > Wake word diagnostics"
-      ],
-      "remoteAdmin": [
-        "Voice Satellite > Wake word diagnostics"
-      ]
-    }
-  },
-  "voiceSubmitAccept": "Elfogadás és beküldés",
-  "@voiceSubmitAccept": {
-    "context": "Settings > Voice Satellite > Wake word diagnostics",
-    "description": "Translate the visible label or help. Keep model names and technical identifiers unchanged.",
     "x-locations": {
       "device": [
         "Settings > Voice Satellite > Wake word diagnostics"

@@ -25,9 +25,16 @@ To review activations after they happen, turn on **Enable wake word diagnostics*
 
 ### Submitting recordings to improve KS-Wake
 
-KS-Wake is still being tuned and recordings from real rooms help the most. Next to each activation and near miss, on the device and in Remote Admin, is a button that submits the recording to the author of Kiosk Satellite. It works for KS-Wake wake words and its stop word. Submit activations that should not have happened and wake words that were missed. Nothing is ever sent without pressing it.
+Help improve KS-Wake by submitting recordings of false positives and near misses through the **KS-Wake Improvement Program**, at the top of **Settings > Voice Satellite > Wake word diagnostics** on the device and in Remote Admin.
 
-The first time, a dialog explains how recordings are used and asks you to accept:
+1. Press **Join**, read how recordings are used and press **Accept and join**. This also turns on wake word diagnostics.
+2. Press the upload button next to an activation or near miss. Listen to the recording, then press **Submit**.
+
+Submit false positives, where the kiosk activated but nobody said the wake word. Submit near misses too, where someone said the wake word but the kiosk did not activate. Do not submit correct detections. Only recordings of KS-Wake wake words and its stop word can be submitted. Nothing is ever sent without pressing **Submit**.
+
+Press **Leave** at any time to hide the upload buttons. Wake word diagnostics stays on until you turn it off. Recordings you already submitted are kept. Each kiosk joins on its own.
+
+By joining you accept the following:
 
 - Recordings are used to improve wake words. They help validate the models and some are also used to train improved versions of existing models.
 - All wake word models remain the property of the author of Kiosk Satellite, including models improved with your recordings.

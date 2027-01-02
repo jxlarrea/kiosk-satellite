@@ -110,6 +110,7 @@ import 'shizuku_settings.dart';
 import '../managers/wake_word/permission_descriptions.dart';
 import 'wake_word_tester.dart';
 import 'wake_activations.dart';
+import 'wake_program.dart';
 import 'compass/compass_settings.dart';
 import 'update_helper_settings.dart';
 import 'native_dashboard/dashboards_settings.dart';
@@ -4575,10 +4576,15 @@ class _CategoryContentState extends State<_CategoryContent> {
       ];
     }
 
-    // The switch, then what it recorded while on: activations, near misses.
+    // The improvement program, the switch, then what it recorded while on:
+    // activations, near misses.
     if (widget.category == 'Voice Satellite' &&
         subpage == 'Wake word diagnostics') {
       return [
+        WakeProgramBanner(
+          wakeWord: container.wakeWord,
+          diagnosticsOn: container.settings.get(wakeWordDiagnostics),
+        ),
         SettingsCard(
           children: [
             SettingTile(

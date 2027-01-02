@@ -25,6 +25,7 @@ import '../users/user_model.dart';
 import '../voice/wake_catalog.dart';
 import '../voice_timers/shared_timers_manager.dart';
 import '../wake_word/engine.dart';
+import '../wake_word/wake_submission.dart';
 import 'analytics_scrub.dart';
 import 'crash_journal.dart';
 import 'usage_counters.dart';
@@ -686,6 +687,10 @@ class AnalyticsManager extends Manager {
         'vs_theme': s.get(defs.voiceTheme),
         'vs_wake_word_sensitivity': s.get(defs.voiceWakeWordSensitivity),
         'wake_word_custom': customWakeWords,
+        // Joined or not, never the random ID its submissions carry.
+        'ks_wake_program': WakeSubmitter.joined(
+          s.internal(WakeSubmitter.termsKey),
+        ),
         'vs_noise_gate': s.get(defs.voiceNoiseGate),
         'vs_stop_word': s.get(defs.voiceStopWord),
         'vs_seamless_wake': s.get(defs.voiceSeamlessWake),

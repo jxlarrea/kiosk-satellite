@@ -11,6 +11,7 @@ import 'package:kiosk_satellite/managers/analytics/analytics_manager.dart';
 import 'package:kiosk_satellite/managers/analytics/usage_counters.dart';
 import 'package:kiosk_satellite/managers/settings/definitions.dart' as defs;
 import 'package:kiosk_satellite/managers/settings/settings_manager.dart';
+import 'package:kiosk_satellite/managers/wake_word/wake_submission.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Kiosk Satellite Analytics, as docs/analytics.md promises it: a daily
@@ -562,12 +563,19 @@ void main() {
     var u = await usage();
     expect(u.containsKey('vs_theme'), isFalse);
     expect(u.containsKey('wake_word_custom'), isFalse);
+    expect(u.containsKey('ks_wake_program'), isFalse);
     await settings.set(defs.voiceEnabled, true);
     u = await usage();
     expect(u['vs_muted'], isFalse);
     expect(u['vs_theme'], 'auto');
     expect(u['vs_wake_word_sensitivity'], 'moderately');
     expect(u['wake_word_custom'], 1);
+    expect(u['ks_wake_program'], isFalse);
+    await settings.setInternal(
+      WakeSubmitter.termsKey,
+      '${WakeSubmitter.termsVersion}',
+    );
+    expect((await usage())['ks_wake_program'], isTrue);
     expect(u['vs_stop_word'], isFalse);
     expect(u['vs_followup'], isTrue);
     // The speaker's entity id and the assistant's name never leave.

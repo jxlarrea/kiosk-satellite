@@ -89,12 +89,28 @@ class WakeWordManager extends Manager
 
   final WakeSubmitter _submitter;
 
-  /// The version of the submission terms someone accepted on this kiosk.
-  static const _termsKey = 'wake_submission_terms';
+  /// Whether this kiosk takes part in the KS-Wake Improvement Program, which
+  /// shows the submit buttons. Change it with [setInProgram].
+  late final ValueNotifier<bool> inProgram = ValueNotifier(
+    WakeSubmitter.joined(_settings.internal(WakeSubmitter.termsKey)),
+  );
 
-  bool get submissionTermsAccepted =>
-      (int.tryParse(_settings.internal(_termsKey)) ?? 0) >=
-      WakeSubmitter.termsVersion;
+  /// Join once someone accepted the terms, or leave. Joining turns on the
+  /// diagnostics, which are off by default and hold what can be submitted.
+  /// Leaving keeps them on.
+  Future<void> setInProgram(bool joined) async {
+    if (joined == inProgram.value) return;
+    if (joined && !_settings.get(defs.wakeWordDiagnostics)) {
+      await _settings.set(defs.wakeWordDiagnostics, true);
+    }
+    await _settings.setInternal(
+      WakeSubmitter.termsKey,
+      joined ? '${WakeSubmitter.termsVersion}' : '',
+    );
+    inProgram.value = joined;
+    log.info(name, '${joined ? 'joined' : 'left'} the improvement program');
+    bus.publish(const RemoteStatusChanged('wakeword-activations'));
+  }
 
   /// Made on the first submission and used for nothing else. Not a setting,
   /// so a kiosk set up from another one's configuration gets its own.
@@ -111,13 +127,9 @@ class WakeWordManager extends Manager
 
   final _submitting = <String>{};
 
-  /// Send the saved recording [id] to the author of Kiosk Satellite. The
-  /// first one needs [acceptTerms], from the dialog that shows them. Null
-  /// when it arrived, now or earlier.
-  Future<WakeSubmitFailure?> submitRecording(
-    String id, {
-    bool acceptTerms = false,
-  }) async {
+  /// Send the saved recording [id] to the author of Kiosk Satellite. Only
+  /// while [inProgram]. Null when it arrived, now or earlier.
+  Future<WakeSubmitFailure?> submitRecording(String id) async {
     WakeActivation? find() => [
       ...diagnostics.activations,
       ...diagnostics.nearMisses,
@@ -126,10 +138,7 @@ class WakeWordManager extends Manager
     if (entry == null) return WakeSubmitFailure.gone;
     if (entry.submitted) return null;
     if (!entry.canSubmit) return WakeSubmitFailure.notKsWake;
-    if (!submissionTermsAccepted) {
-      if (!acceptTerms) return WakeSubmitFailure.terms;
-      await _settings.setInternal(_termsKey, '${WakeSubmitter.termsVersion}');
-    }
+    if (!inProgram.value) return WakeSubmitFailure.terms;
     // Pressed on the device and in the remote admin at once.
     if (!_submitting.add(id)) return WakeSubmitFailure.busy;
     try {
@@ -1448,7 +1457,7 @@ class WakeWordManager extends Manager
           quiet: true,
           handler: (_) async => CommandResult.ok({
             'enabled': _diagnosticsOn,
-            'termsAccepted': submissionTermsAccepted,
+            'inProgram': inProgram.value,
             'activations': [
               for (final a in diagnostics.activations) _listed(a),
             ],
@@ -1477,20 +1486,33 @@ class WakeWordManager extends Manager
       )
       ..register(
         Command(
+          name: 'setWakeWordProgram',
+          description:
+              'Join or leave the KS-Wake Improvement Program, which allows '
+              'submitting wake word diagnostics recordings. Joining turns on '
+              'wake word diagnostics and leaving keeps it on. Join only after '
+              'the person accepted how recordings are used',
+          params: const {'joined': 'true to join, false to leave'},
+          handler: (p) async {
+            final joined = p['joined'];
+            if (joined is! bool) {
+              return const CommandResult.fail('joined must be true or false');
+            }
+            await setInProgram(joined);
+            return const CommandResult.ok();
+          },
+        ),
+      )
+      ..register(
+        Command(
           name: 'submitWakeWordRecording',
           description:
               'Send one saved KS-Wake activation or near miss to the author '
               'of Kiosk Satellite to improve wake word detection. Fails with '
-              'terms_required until someone accepted how recordings are used',
-          params: const {
-            'id': 'the activation id',
-            'acceptTerms': 'true once the person accepted the terms',
-          },
+              'terms_required outside the KS-Wake Improvement Program',
+          params: const {'id': 'the activation id'},
           handler: (p) async {
-            final failure = await submitRecording(
-              '${p['id']}',
-              acceptTerms: p['acceptTerms'] == true,
-            );
+            final failure = await submitRecording('${p['id']}');
             return failure == null
                 ? const CommandResult.ok()
                 : CommandResult.fail(failure.code);
@@ -2131,6 +2153,7 @@ class WakeWordManager extends Manager
   static Map<String, Object?> _listed(WakeActivation a) => {
     ...a.toJson()..remove('context'),
     'canSubmit': a.canSubmit,
+    if (a.wordInClip case (final start, final end)) 'word': [start, end],
   };
 
   void _recordActivation(WakeWordModelRef model, {required bool simulated}) {
